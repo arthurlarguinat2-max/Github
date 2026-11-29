@@ -1,0 +1,183 @@
+diff --git a/build/ntdll-unix/server_ios.c b/build/ntdll-unix/server_ios.c
+index 98d1a5c..d1e3c33 100644
+--- a/build/ntdll-unix/server_ios.c
++++ b/build/ntdll-unix/server_ios.c
+@@ -4138,9 +4138,170 @@ static void invoke_system_apc( const union apc_call *call, union apc_result *res
+ /***********************************************************************
+  *              server_select
+  */
++/* arthur (learning project): env.MADEIRA_WAIT_TRACE = N (seconds, off when unset or 0).
++ * Every server wait of the process is noted in a small table (thread, start time, op, handles); a native
++ * watchdog thread prints, once, each wait that has lasted more than N seconds, with what the handles are
++ * (type and name, read when the handle was first seen). For a game that hangs with every thread waiting:
++ * the "[wait-trace]" lines show who waits on what. Off: one getenv, then nothing. */
++#define AW_SLOTS 512
++#define AW_CACHE 2048
++struct aw_slot { volatile unsigned int tid; void *teb; uint64_t start_ms; int op, count, reported; obj_handle_t h[8]; client_ptr_t key; };
++struct aw_desc { obj_handle_t h; char text[120]; };
++static struct aw_slot aw_tab[AW_SLOTS];
++static struct aw_desc aw_cache[AW_CACHE];
++static pthread_mutex_t aw_cache_lock = PTHREAD_MUTEX_INITIALIZER;
++static int aw_secs = -1;
++
++static uint64_t aw_now_ms( void )
++{
++    struct timespec ts;
++    clock_gettime( CLOCK_MONOTONIC, &ts );
++    return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
++}
++
++static void aw_ustr( char *out, size_t cap, const UNICODE_STRING *s )
++{
++    size_t i, n = s->Buffer ? s->Length / sizeof(WCHAR) : 0;
++    const WCHAR *b = s->Buffer;
++    if (n > 40 && cap > 41) { b += n - 40; n = 40; }   /* keep the end of a long name */
++    if (n > cap - 1) n = cap - 1;
++    for (i = 0; i < n; i++) out[i] = (b[i] >= 32 && b[i] < 127) ? (char)b[i] : '?';
++    out[n] = 0;
++}
++
++/* Called on the waiting thread (a Wine thread: server calls are allowed), once per new handle value. */
++static void aw_note_handle( obj_handle_t h )
++{
++    unsigned int slot = (h >> 2) & (AW_CACHE - 1);
++    union { OBJECT_TYPE_INFORMATION t; char b[512]; } ti;
++    union { OBJECT_NAME_INFORMATION n; char b[1024]; } ni;
++    char type[40] = "?", name[44] = "";
++    ULONG len;
++    HANDLE hh = wine_server_ptr_handle( h );
++
++    if (!h || aw_cache[slot].h == h) return;
++    if (!NtQueryObject( hh, ObjectTypeInformation, &ti, sizeof(ti), &len )) aw_ustr( type, sizeof(type), &ti.t.TypeName );
++    if (!NtQueryObject( hh, ObjectNameInformation, &ni, sizeof(ni), &len ) && ni.n.Name.Length) aw_ustr( name, sizeof(name), &ni.n.Name );
++    pthread_mutex_lock( &aw_cache_lock );
++    aw_cache[slot].h = h;
++    snprintf( aw_cache[slot].text, sizeof(aw_cache[slot].text), "%s%s%s%s", type, name[0] ? " \"" : "", name, name[0] ? "\"" : "" );
++    pthread_mutex_unlock( &aw_cache_lock );
++}
++
++static void aw_describe( obj_handle_t h, char *out, size_t cap )
++{
++    unsigned int slot = (h >> 2) & (AW_CACHE - 1);
++    pthread_mutex_lock( &aw_cache_lock );
++    snprintf( out, cap, "%#x %s", h, aw_cache[slot].h == h ? aw_cache[slot].text : "(not seen)" );
++    pthread_mutex_unlock( &aw_cache_lock );
++}
++
++static void *aw_watchdog( void *arg )
++{
++    static const char *ops[] = { "none", "wait-any", "wait-all", "signal+wait", "keyed-wait", "keyed-release" };
++    (void)arg;
++    for (;;)
++    {
++        uint64_t now;
++        int i, j, any = 0;
++        sleep( 5 );
++        now = aw_now_ms();
++        for (i = 0; i < AW_SLOTS; i++)
++        {
++            struct aw_slot s = aw_tab[i];
++            char line[1600], d[160];
++            size_t off;
++            if (!s.tid || s.reported || now - s.start_ms < (uint64_t)aw_secs * 1000) continue;
++            aw_tab[i].reported = 1;
++            if (!any++) dprintf( 2, "[wait-trace] arthur: waits longer than %d s (MADEIRA_WAIT_TRACE)\n", aw_secs );
++            off = snprintf( line, sizeof(line), "[wait-trace] tid=%04x teb=%p %s for %llu s:", s.tid, s.teb,
++                            s.op >= 0 && s.op < 6 ? ops[s.op] : "?", (unsigned long long)((now - s.start_ms) / 1000) );
++            for (j = 0; j < s.count && j < 8 && off < sizeof(line) - 170; j++)
++            {
++                aw_describe( s.h[j], d, sizeof(d) );
++                off += snprintf( line + off, sizeof(line) - off, " [%s]", d );
++            }
++            if (s.op == SELECT_KEYED_EVENT_WAIT || s.op == SELECT_KEYED_EVENT_RELEASE)
++                off += snprintf( line + off, sizeof(line) - off, " key=%#llx", (unsigned long long)s.key );
++            dprintf( 2, "%s\n", line );
++        }
++    }
++    return NULL;
++}
++
++static struct aw_slot *aw_begin( const union select_op *select_op, data_size_t size )
++{
++    static pthread_once_t once = PTHREAD_ONCE_INIT;
++    struct aw_slot *s;
++    unsigned int tid;
++    int i, n = 0;
++    obj_handle_t h[8];
++
++    if (aw_secs < 0)
++    {
++        const char *e = getenv( "MADEIRA_WAIT_TRACE" );
++        aw_secs = e ? atoi( e ) : 0;
++        if (aw_secs > 0)
++        {
++            pthread_t t;
++            if (pthread_create( &t, NULL, aw_watchdog, NULL )) aw_secs = 0;
++            else
++            {
++                pthread_detach( t );
++                dprintf( 2, "[wait-trace] arthur: on, waits longer than %d s are printed\n", aw_secs );
++            }
++        }
++    }
++    (void)once;
++    if (aw_secs <= 0 || size < sizeof(select_op->op)) return NULL;
++
++    switch (select_op->op)
++    {
++    case SELECT_WAIT:
++    case SELECT_WAIT_ALL:
++        n = (size - offsetof( union select_op, wait.handles )) / sizeof(obj_handle_t);
++        for (i = 0; i < n && i < 8; i++) h[i] = select_op->wait.handles[i];
++        break;
++    case SELECT_SIGNAL_AND_WAIT:
++        n = 1; h[0] = select_op->signal_and_wait.wait;
++        break;
++    case SELECT_KEYED_EVENT_WAIT:
++    case SELECT_KEYED_EVENT_RELEASE:
++        n = 1; h[0] = select_op->keyed_event.handle;
++        break;
++    default:
++        return NULL;
++    }
++    for (i = 0; i < n && i < 8; i++) aw_note_handle( h[i] );
++
++    tid = HandleToULong( NtCurrentTeb()->ClientId.UniqueThread );
++    s = &aw_tab[(tid >> 2) & (AW_SLOTS - 1)];
++    s->tid = 0;
++    s->teb = NtCurrentTeb();
++    s->start_ms = aw_now_ms();
++    s->op = select_op->op;
++    s->count = n;
++    s->reported = 0;
++    s->key = (select_op->op == SELECT_KEYED_EVENT_WAIT || select_op->op == SELECT_KEYED_EVENT_RELEASE) ? select_op->keyed_event.key : 0;
++    for (i = 0; i < n && i < 8; i++) s->h[i] = h[i];
++    s->tid = tid;
++    return s;
++}
++
++static void aw_end( struct aw_slot *s )
++{
++    if (s && s->tid == HandleToULong( NtCurrentTeb()->ClientId.UniqueThread ))
++    {
++        if (s->reported)
++            dprintf( 2, "[wait-trace] tid=%04x ended after %llu s\n", s->tid, (unsigned long long)((aw_now_ms() - s->start_ms) / 1000) );
++        s->tid = 0;
++    }
++}
++
+ unsigned int server_select( const union select_op *select_op, data_size_t size, UINT flags,
+                             timeout_t abs_timeout, struct context_data *context, struct user_apc *user_apc )
+ {
++    struct aw_slot *aw_slot = aw_begin( select_op, size );
+ #ifdef WINE_IOS
+     { extern void ios_tls38_poll( const char * ); ios_tls38_poll( "wait" ); }
+ #endif
+@@ -4203,6 +4364,7 @@ unsigned int server_select( const union select_op *select_op, data_size_t size,
+     }
+     while (ret == STATUS_USER_APC || ret == STATUS_KERNEL_APC);
+ 
++    aw_end( aw_slot );
+     if (ret == STATUS_USER_APC) *user_apc = reply_data.call.user;
+     if (reply_size > sizeof(reply_data.call))
+     {
