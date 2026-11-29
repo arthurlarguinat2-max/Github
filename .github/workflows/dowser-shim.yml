@@ -35,7 +35,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "dowser-shim-$GITHUB_RUN_NUMBER" dowser.exe \
+          printf '\r\n--disablePDXSDK --disableModding\r\n' > dowser-shim.txt
+          gh release create "dowser-shim-$GITHUB_RUN_NUMBER" dowser.exe dowser-shim.txt \
             --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
             --title "dowser-shim (Cities: Skylines II sur BCD)" \
             --notes "Remplace Launcher\\dowser.exe de Cities: Skylines II : Steam le lance, il lance ..\\Cities2.exe. Garder l'original en dowser.original.exe."

@@ -5,11 +5,14 @@
  * Put this program in place of Launcher\dowser.exe (keep the original as dowser.original.exe): Steam starts it as
  * usual, so the game it starts inherits Steam's environment, and Cities2.exe runs from the game folder.
  *
- * The game's name can be changed with a file "dowser-shim.txt" next to this program (one line, e.g. ..\Cities2.exe).
+ * Optional file "dowser-shim.txt" next to this program:
+ *   line 1: the game to start (empty = ..\Cities2.exe)
+ *   line 2: extra arguments put before Steam's, e.g. --disablePDXSDK --disableModding
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <wchar.h>
+#include <string.h>
 
 static const WCHAR *skip_program_name(const WCHAR *cl)
 {
@@ -22,6 +25,7 @@ static const WCHAR *skip_program_name(const WCHAR *cl)
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR args, int show)
 {
     WCHAR self[MAX_PATH], dir[MAX_PATH], target[MAX_PATH] = L"..\\Cities2.exe", full[MAX_PATH], workdir[MAX_PATH], cfg[MAX_PATH];
+    WCHAR extra[1024] = L"";
     static WCHAR cmd[32768];
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
@@ -42,11 +46,18 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR args, int show)
     f = CreateFileW(cfg, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     if (f != INVALID_HANDLE_VALUE)
     {
-        char buf[MAX_PATH] = {0};
-        if (ReadFile(f, buf, MAX_PATH - 1, &n, NULL) && n)
+        char buf[4096] = {0};
+        if (ReadFile(f, buf, sizeof(buf) - 1, &n, NULL) && n)
         {
-            char *e = buf; while (*e && *e != '\r' && *e != '\n') e++; *e = 0;
+            char *line2 = buf, *e;
+            if ((unsigned char)buf[0] == 0xEF && (unsigned char)buf[1] == 0xBB && (unsigned char)buf[2] == 0xBF)
+                memmove(buf, buf + 3, sizeof(buf) - 3); /* UTF-8 BOM */
+            while (*line2 && *line2 != '\r' && *line2 != '\n') line2++;
+            if (*line2) { *line2++ = 0; while (*line2 == '\r' || *line2 == '\n') line2++; }
+            for (e = line2; *e && *e != '\r' && *e != '\n'; e++) ;
+            *e = 0;
             if (buf[0]) MultiByteToWideChar(CP_UTF8, 0, buf, -1, target, MAX_PATH);
+            if (line2[0]) MultiByteToWideChar(CP_UTF8, 0, line2, -1, extra, 1024);
         }
         CloseHandle(f);
     }
@@ -56,8 +67,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR args, int show)
     lstrcpyW(workdir, full);
     if ((slash = wcsrchr(workdir, L'\\'))) *slash = 0;
 
-    /* "<game>" followed by the arguments Steam gave us */
+    /* "<game>" <extra arguments> <the arguments Steam gave us> */
     lstrcpyW(cmd, L"\""); lstrcatW(cmd, full); lstrcatW(cmd, L"\" ");
+    if (extra[0]) { lstrcatW(cmd, extra); lstrcatW(cmd, L" "); }
     lstrcatW(cmd, skip_program_name(GetCommandLineW()));
 
     if (!CreateProcessW(full, cmd, NULL, NULL, FALSE, 0, NULL, workdir, &si, &pi))
