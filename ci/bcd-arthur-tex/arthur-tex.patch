@@ -1,0 +1,134 @@
+--- a/src/d3d11/d3d11_texture_device.cpp	2026-11-30 18:21:49.672818955 +0000
++++ b/src/d3d11/d3d11_texture_device.cpp	2026-11-30 18:21:49.674286983 +0000
+@@ -668,6 +668,95 @@
+   return bias;
+ }
+ 
++/* ---- arthur (learning project, 2026-11-30): texture census + non-BC clamp ----
++ * Census: every texture whose PHYSICAL size reaches 16 MB is logged once
++ * ([arthur-tex] big ...), and every 128 creations a cumulative summary by kind
++ * (BC sampled, other sampled, render target, depth, UAV, other) is logged, so a
++ * memory-limit kill can be traced to the textures that filled the GPU.
++ * Clamp: MADEIRA_ARTHUR_CLAMP_NONBC=N (1..4) drops the top N levels of
++ * sampled-only, mipmapped, NON-BC textures -- the same physical clamp as
++ * d3d11.mipClampBC (ml675), which only covers BC formats. Off when unset. */
++static double ArthurBytesPerPixel(uint32_t f) {
++  if ((f >= 70 && f <= 72) || (f >= 79 && f <= 81)) return 0.5;   /* BC1, BC4 */
++  if (IsBCFormatForClamp(f)) return 1.0;                           /* BC2/3/5/6H/7 */
++  if (f >= 1 && f <= 4) return 16;     /* R32G32B32A32 */
++  if (f >= 5 && f <= 8) return 12;     /* R32G32B32 */
++  if (f >= 9 && f <= 22) return 8;     /* R16G16B16A16, R32G32, R32G8X24 */
++  if (f >= 23 && f <= 47) return 4;    /* R10G10B10A2 .. R24G8 */
++  if (f >= 48 && f <= 59) return 2;    /* R8G8, R16 */
++  if (f >= 60 && f <= 65) return 1;    /* R8, A8 */
++  if (f == 85 || f == 86) return 2;    /* B5G6R5, B5G5R5A1 */
++  return 4;
++}
++
++static uint64_t ArthurTextureBytes(uint32_t fmt, uint32_t w, uint32_t h, uint32_t d, uint32_t layers,
++                                   uint32_t mips) {
++  const bool bc = IsBCFormatForClamp(fmt);
++  const double bpp = ArthurBytesPerPixel(fmt);
++  double total = 0;
++  for (uint32_t m = 0; m < std::max(1u, mips); m++) {
++    uint32_t mw = std::max(1u, w >> m), mh = std::max(1u, h >> m), md = std::max(1u, d >> m);
++    if (bc) { mw = (mw + 3) & ~3u; mh = (mh + 3) & ~3u; }
++    total += (double)mw * mh * md * bpp;
++  }
++  return (uint64_t)(total * std::max(1u, layers));
++}
++
++static int ArthurNonBcClamp() {
++  static const int v = [] {
++    const std::string s = env::getEnvVar("MADEIRA_ARTHUR_CLAMP_NONBC");
++    const int n = s.empty() ? 0 : std::max(0, std::min(4, atoi(s.c_str())));
++    ERR("[arthur-tex] census on; non-BC clamp=", n, " (MADEIRA_ARTHUR_CLAMP_NONBC)");
++    return n;
++  }();
++  return v;
++}
++
++enum ArthurKind { kArthurBC = 0, kArthurSampled, kArthurRT, kArthurDepth, kArthurUAV, kArthurOther, kArthurKinds };
++static const char *const kArthurKindName[kArthurKinds] = {"bc-sampled", "other-sampled", "render-target",
++                                                          "depth", "uav", "other"};
++static std::atomic<uint64_t> g_arthur_n{0}, g_arthur_big{0};
++static std::atomic<uint64_t> g_arthur_bytes[kArthurKinds], g_arthur_count[kArthurKinds];
++
++template <typename D>
++static void ArthurCensus(const D &phys, uint32_t logical_w, uint32_t logical_h, uint32_t bias) {
++  uint32_t depth = 1, layers = 1;
++  if constexpr (requires { phys.Depth; }) depth = phys.Depth;
++  if constexpr (requires { phys.ArraySize; }) layers = phys.ArraySize;
++  uint32_t height = 1;
++  if constexpr (requires { phys.Height; }) height = phys.Height;
++  const uint32_t fmt = (uint32_t)phys.Format;
++  const uint64_t bytes = ArthurTextureBytes(fmt, phys.Width, height, depth, layers, phys.MipLevels);
++  int kind;
++  if (phys.BindFlags & D3D11_BIND_DEPTH_STENCIL) kind = kArthurDepth;
++  else if (phys.BindFlags & D3D11_BIND_RENDER_TARGET) kind = kArthurRT;
++  else if (phys.BindFlags & D3D11_BIND_UNORDERED_ACCESS) kind = kArthurUAV;
++  else if (phys.BindFlags & D3D11_BIND_SHADER_RESOURCE) kind = IsBCFormatForClamp(fmt) ? kArthurBC : kArthurSampled;
++  else kind = kArthurOther;
++  g_arthur_bytes[kind].fetch_add(bytes, std::memory_order_relaxed);
++  g_arthur_count[kind].fetch_add(1, std::memory_order_relaxed);
++  if (bytes >= (16ull << 20)) {
++    const uint64_t b = g_arthur_big.fetch_add(1, std::memory_order_relaxed) + 1;
++    if (b <= 400)
++      ERR("[arthur-tex] big #", b, " ", kArthurKindName[kind], " ", phys.Width, "x", height, "x", depth,
++          " layers=", layers, " mips=", phys.MipLevels, " fmt=", fmt, " bind=0x", std::hex, phys.BindFlags,
++          " misc=0x", phys.MiscFlags, std::dec, " usage=", (uint32_t)phys.Usage, " bias=", bias, " (logical ",
++          logical_w, "x", logical_h, ") = ", bytes >> 20, " MB");
++  }
++  const uint64_t n = g_arthur_n.fetch_add(1, std::memory_order_relaxed) + 1;
++  if ((n % 128) == 0) {
++    uint64_t total = 0;
++    for (int k = 0; k < kArthurKinds; k++) total += g_arthur_bytes[k].load(std::memory_order_relaxed);
++    ERR("[arthur-tex] created=", n, " total=", total >> 20, " MB | ", kArthurKindName[0], "=",
++        g_arthur_bytes[0].load() >> 20, "MB/", g_arthur_count[0].load(), " ", kArthurKindName[1], "=",
++        g_arthur_bytes[1].load() >> 20, "MB/", g_arthur_count[1].load(), " ", kArthurKindName[2], "=",
++        g_arthur_bytes[2].load() >> 20, "MB/", g_arthur_count[2].load(), " ", kArthurKindName[3], "=",
++        g_arthur_bytes[3].load() >> 20, "MB/", g_arthur_count[3].load(), " ", kArthurKindName[4], "=",
++        g_arthur_bytes[4].load() >> 20, "MB/", g_arthur_count[4].load(), " ", kArthurKindName[5], "=",
++        g_arthur_bytes[5].load() >> 20, "MB/", g_arthur_count[5].load(), " (cumulative, frees not subtracted)");
++  }
++}
++
+ template <typename tag>
+ HRESULT CreateDeviceTextureInternal(MTLD3D11Device *pDevice,
+                                     const typename tag::DESC1 *pDesc,
+@@ -732,6 +821,22 @@
+        * per-slice initial-data remap below and TranslateSubresource). */
+       mip_bias = MipClampAutoBias(finalDesc.Width, finalDesc.Height, finalDesc.MipLevels);
+     }
++    /* arthur: the same physical clamp for sampled-only NON-BC textures, on request. */
++    if (!mip_bias && !IsBCFormatForClamp((uint32_t)finalDesc.Format) && ArthurNonBcClamp() &&
++        (finalDesc.Usage == D3D11_USAGE_DEFAULT || finalDesc.Usage == D3D11_USAGE_IMMUTABLE) &&
++        finalDesc.BindFlags == D3D11_BIND_SHADER_RESOURCE && !finalDesc.CPUAccessFlags &&
++        finalDesc.MipLevels >= 2 && finalDesc.SampleDesc.Count <= 1 && finalDesc.Width >= 8 &&
++        finalDesc.Height >= 8 && auto_misc_ok) {
++      mip_bias = mip_clamp::ClampBias((uint32_t)ArthurNonBcClamp(), finalDesc.Width, finalDesc.Height,
++                                      finalDesc.MipLevels, false);
++      if (mip_bias) {
++        static uint32_t arthur_clamp_n;
++        if (++arthur_clamp_n <= 8 || (arthur_clamp_n % 256) == 0)
++          ERR("[arthur-tex] non-BC clamp #", arthur_clamp_n, " fmt=", (uint32_t)finalDesc.Format, " ",
++              finalDesc.Width, "x", finalDesc.Height, " mips ", finalDesc.MipLevels, " -> ",
++              finalDesc.Width >> mip_bias, "x", finalDesc.Height >> mip_bias, " arr=", finalDesc.ArraySize);
++      }
++    }
+     if (mip_bias) {
+       physDesc.Width     = std::max(1u, finalDesc.Width  >> mip_bias);
+       physDesc.Height    = std::max(1u, finalDesc.Height >> mip_bias);
+@@ -741,6 +846,12 @@
+       info.mipmap_level_count = physDesc.MipLevels;
+     }
+   }
++  {
++    uint32_t logical_h = 1;
++    if constexpr (requires { finalDesc.Height; }) logical_h = finalDesc.Height;
++    (void)ArthurNonBcClamp();   /* logs once that the census is on */
++    ArthurCensus(physDesc, finalDesc.Width, logical_h, mip_bias);
++  }
+   bool single_subresource = info.mipmap_level_count == 1 && info.array_length == 1 &&
+                             !(physDesc.MiscFlags & D3D11_RESOURCE_MISC_TEXTURECUBE);
+   auto texture = Rc<Texture>(new Texture(info, pDevice->GetMTLDevice()));
