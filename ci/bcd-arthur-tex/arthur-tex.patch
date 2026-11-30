@@ -1,5 +1,5 @@
 --- a/src/d3d11/d3d11_texture_device.cpp	2026-11-30 18:21:49.672818955 +0000
-+++ b/src/d3d11/d3d11_texture_device.cpp	2026-11-30 18:21:49.674286983 +0000
++++ b/src/d3d11/d3d11_texture_device.cpp	2026-11-30 18:24:24.565969229 +0000
 @@ -668,6 +668,95 @@
    return bias;
  }
@@ -96,16 +96,17 @@
  template <typename tag>
  HRESULT CreateDeviceTextureInternal(MTLD3D11Device *pDevice,
                                      const typename tag::DESC1 *pDesc,
-@@ -732,6 +821,22 @@
-        * per-slice initial-data remap below and TranslateSubresource). */
-       mip_bias = MipClampAutoBias(finalDesc.Width, finalDesc.Height, finalDesc.MipLevels);
-     }
+@@ -697,6 +786,23 @@
+     static int cached_clamp = -1;
+     if (cached_clamp < 0)
+       cached_clamp = std::max(0, std::min(4, Config::getInstance().getOption<int>("d3d11.mipClampBC", 0)));
 +    /* arthur: the same physical clamp for sampled-only NON-BC textures, on request. */
 +    if (!mip_bias && !IsBCFormatForClamp((uint32_t)finalDesc.Format) && ArthurNonBcClamp() &&
 +        (finalDesc.Usage == D3D11_USAGE_DEFAULT || finalDesc.Usage == D3D11_USAGE_IMMUTABLE) &&
 +        finalDesc.BindFlags == D3D11_BIND_SHADER_RESOURCE && !finalDesc.CPUAccessFlags &&
 +        finalDesc.MipLevels >= 2 && finalDesc.SampleDesc.Count <= 1 && finalDesc.Width >= 8 &&
-+        finalDesc.Height >= 8 && auto_misc_ok) {
++        finalDesc.Height >= 8 &&
++        !(finalDesc.MiscFlags & ~(UINT)(D3D11_RESOURCE_MISC_TEXTURECUBE | D3D11_RESOURCE_MISC_RESOURCE_CLAMP))) {
 +      mip_bias = mip_clamp::ClampBias((uint32_t)ArthurNonBcClamp(), finalDesc.Width, finalDesc.Height,
 +                                      finalDesc.MipLevels, false);
 +      if (mip_bias) {
@@ -116,10 +117,10 @@
 +              finalDesc.Width >> mip_bias, "x", finalDesc.Height >> mip_bias, " arr=", finalDesc.ArraySize);
 +      }
 +    }
-     if (mip_bias) {
-       physDesc.Width     = std::max(1u, finalDesc.Width  >> mip_bias);
-       physDesc.Height    = std::max(1u, finalDesc.Height >> mip_bias);
-@@ -741,6 +846,12 @@
+     /* ml745: pInitialData is NO LONGER required. Requiring it meant the clamp
+      * could never fire for a title that creates BC textures empty and streams
+      * them later -- the case that actually matters here: 13 textures arrived
+@@ -741,6 +847,12 @@
        info.mipmap_level_count = physDesc.MipLevels;
      }
    }
