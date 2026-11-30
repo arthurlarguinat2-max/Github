@@ -1663,7 +1663,7 @@ func _effects_text(effects: Dictionary) -> String:
 # =============================================================================
 
 func _texture(icon_id: String) -> Texture2D:
-	var path := ICON_DIR + ("bakery" if icon_id == "communal_oven" else icon_id) + ".svg"
+	var path := ICON_DIR + icon_id + ".svg"
 	return load(path) if ResourceLoader.exists(path) else null
 
 
