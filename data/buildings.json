@@ -988,6 +988,40 @@
 			],
 			"build_days": 2,
 			"happiness": 8
+		},
+		"communal_oven": {
+			"name_key": "SCI_OVEN",
+			"desc_key": "SCI_OVEN_HINT",
+			"short_key": "SCI_OVEN",
+			"age": "medieval",
+			"category": "food",
+			"order": 85,
+			"priority": 2,
+			"cost": {
+				"bricks": 20,
+				"frames": 6,
+				"iron": 4
+			},
+			"workers": 2,
+			"consumes": {
+				"flour": 10,
+				"wood": 1
+			},
+			"produces": {
+				"food": 36
+			},
+			"happiness": 3,
+			"territory": 1,
+			"terrains": [
+				"plains",
+				"forest",
+				"beach",
+				"desert",
+				"hills"
+			],
+			"profession": "baker",
+			"build_days": 1.5,
+			"chapter": 4
 		}
 	},
 	"start": {

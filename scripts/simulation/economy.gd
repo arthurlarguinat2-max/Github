@@ -82,7 +82,46 @@ func season_index() -> int:
 var bronze_study := -1.0
 var first_ingot := 0.0
 var advanced_chapter := 0
-const CHAPTER_COSTS := {2: {"books": 8, "bronze": 6}, 3: {"iron": 10, "paper": 12, "bricks": 16}}
+var discoveries := {}
+const STUDIES := {
+	"rotation": {"chapter": 2, "cost": {"books": 6, "grain": 8}},
+	"masonry": {"chapter": 2, "cost": {"books": 6, "stone": 12}},
+	"milling": {"chapter": 4, "parent": "rotation", "cost": {"books": 8, "iron": 4}},
+	"guilds": {"chapter": 4, "parent": "masonry", "cost": {"books": 8, "tools": 6}},
+}
+
+
+func study_reason(id: String) -> String:
+	if not STUDIES.has(id) or discoveries.has(id):
+		return "SCI_DONE"
+	var study: Dictionary = STUDIES[id]
+	if antiquity_chapter() < int(study.chapter):
+		return "ERR_LOCKED"
+	if not open_library() or trained_count("scholar") < 1:
+		return "SCI_LIBRARY"
+	if study.has("parent") and not discoveries.has(study.parent):
+		return "SCI_PARENT"
+	return "" if can_afford(study.cost) else ERR_COST
+
+
+func learn(id: String) -> bool:
+	if study_reason(id) != "":
+		return false
+	_pay(STUDIES[id].cost)
+	discoveries[id] = true
+	return true
+
+
+func medieval_ready() -> bool:
+	if not discoveries.has("rotation") and not discoveries.has("masonry"):
+		return false
+	for cell in _building_cells:
+		if building_at(cell) == "forum" and is_active(cell):
+			return true
+	return false
+
+
+const CHAPTER_COSTS := {4: {"books": 12, "boards": 16, "iron": 8}, 2: {"books": 8, "bronze": 6}, 3: {"iron": 10, "paper": 12, "bricks": 16}}
 
 
 func antiquity_chapter() -> int:
@@ -93,6 +132,8 @@ func enter_chapter(next: int) -> bool:
 	if next != antiquity_chapter() + 1 or not CHAPTER_COSTS.has(next):
 		return false
 	if (next == 2 and bronze_equipment.is_empty()) or (next == 3 and last_trade < 0):
+		return false
+	if next == 4 and not medieval_ready():
 		return false
 	if not can_afford(CHAPTER_COSTS[next]):
 		return false
@@ -945,6 +986,8 @@ func _flow(dt_days: float, inventory: Dictionary, staffing: Dictionary, apply: b
 					sowing.erase(cell)
 			if mult <= 0.0:
 				continue
+		if discoveries.has("rotation") and building_at(cell) == "field":
+			mult *= 1.15
 		if extra_plots.has(cell):
 			mult *= 1.25
 		mult *= 1.0 - 0.5 * minf(1.0, mentoring_days(cell) / dt_days)
@@ -1090,6 +1133,7 @@ func to_dict() -> Dictionary:
 		"bronze_study": bronze_study,
 		"first_ingot": first_ingot,
 		"advanced_chapter": advanced_chapter,
+		"discoveries": discoveries.duplicate(),
 		"bronze_equipment": bronze_equipment.duplicate(),
 		"market_days": market_days, "last_trade": last_trade,
 		"pantry_days": pantry_days, "seed_target": seed_target, "extra_plots": extra_plots.duplicate(),
@@ -1115,7 +1159,11 @@ func from_dict(data: Dictionary) -> void:
 		trade_auto[offer.sell] = bool(data.get("trade_auto", {}).get(offer.sell, false))
 	bronze_study = clampf(float(data.get("bronze_study", -1.0)), -1.0, 2.0)
 	first_ingot = clampf(float(data.get("first_ingot", 0.0)), 0.0, 1.0)
-	advanced_chapter = clampi(int(data.get("advanced_chapter", 0)), 0, 3) if first_ingot >= 1.0 else 0
+	advanced_chapter = clampi(int(data.get("advanced_chapter", 0)), 0, 4) if first_ingot >= 1.0 else 0
+	discoveries.clear()
+	for id in STUDIES:
+		if data.get("discoveries", {}).get(id, false):
+			discoveries[id] = true
 	bronze_equipment.clear()
 	for sector in ["field", "quarry"]:
 		if data.get("bronze_equipment", {}).get(sector, false):
@@ -1226,21 +1274,21 @@ func _start_site(cell: int, days: float) -> void:
 
 
 func _build_speed() -> float:
-	var speed := 1.0
+	var speed := 1.2 if discoveries.has("masonry") else 1.0
 	for perk in perks():
 		speed *= float(perk.get("build_speed", 1.0))
 	return speed
 
 
 func _train_speed() -> float:
-	var speed := 1.0
+	var speed := 1.25 if discoveries.has("guilds") else 1.0
 	for perk in perks():
 		speed *= float(perk.get("training_speed", 1.0))
 	return speed
 
 
 func _perk_production(res: String) -> float:
-	var mult := 1.0
+	var mult := 1.25 if res == "flour" and discoveries.has("milling") else 1.0
 	for perk in perks():
 		mult *= float(perk.get("production", {}).get(res, 1.0))
 	return mult

@@ -545,7 +545,8 @@
 				"metal_mine": 3,
 				"foundry": 2,
 				"market": 1,
-				"forum": 1
+				"forum": 1,
+				"communal_oven": 2
 			},
 			"professions": [
 				"water_carrier",

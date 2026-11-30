@@ -92,10 +92,13 @@ static func create(id: String, level: int = 1, crop: String = "grain") -> Node3D
 			_add(root, _torus(0.013, 0.017), "stone", Vector3(0, 0.0145, 0))
 			_add(root, _capsule(0.0018, 0.034), "log", Vector3(0, 0.026, 0))
 			_add(root, _capsule(0.0018, 0.034), "log", Vector3(0, 0.03, 0), Vector3(0, 0, PI / 2))
-		"bakery":
+		"bakery", "communal_oven":
 			_add(root, _dome(0.021, 0.02), "clay", Vector3(0, 0.0, 0))
 			_add(root, _sphere(0.006, 8), "fire", Vector3(0, 0.005, 0.017), Vector3.ZERO, Vector3(1, 0.8, 0.5))
 			_add(root, _cylinder(0.004, 0.005, 0.016, 10), "stone", Vector3(0.009, 0.022, -0.007))
+			if id == "communal_oven":
+				_add(root, _dome(0.017, 0.016), "clay", Vector3(-0.027, 0, 0))
+				_add(root, _sphere(0.005, 8), "fire", Vector3(-0.027, 0.004, 0.014))
 		"well":
 			_add(root, _cylinder(0.013, 0.014, 0.011, 16), "stone", Vector3(0, 0.0055, 0))
 			_add(root, _torus(0.011, 0.0145), "rock", Vector3(0, 0.011, 0))

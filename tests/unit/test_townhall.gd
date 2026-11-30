@@ -895,3 +895,39 @@ func test_contract_protects_pantry_and_only_pays_once() -> void:
 		eco.daily_update()
 	assert_true(eco.contract.is_empty())
 	assert_almost_eq(eco.stock("tools"),tools_before+2)
+
+
+func test_library_branches_and_first_medieval_borough() -> void:
+	var sim := _policy_village()
+	var eco := sim.economy
+	eco.advanced_chapter = 3
+	var legacy := sim.to_dict()
+	legacy.economy.erase("discoveries")
+	sim.from_dict(JSON.parse_string(JSON.stringify(legacy)))
+	eco = sim.economy
+	assert_true(eco.discoveries.is_empty())
+	assert_false(eco.learn("rotation"))
+	_policy_site(sim, "library")
+	eco.trained.scholar = 1
+	var field := _policy_site(sim, "field")
+	eco.trained.farmer = 2
+	var base_rate := float(eco.forecast(-1, 0.01).outputs[field].grain)
+	assert_true(eco.learn("rotation"))
+	assert_almost_eq(eco.forecast(-1, 0.01).outputs[field].grain, base_rate * 1.15)
+	var books := eco.stock("books")
+	assert_false(eco.learn("rotation"))
+	assert_eq(eco.stock("books"), books)
+	assert_false(eco.enter_chapter(4))
+	assert_false(eco.learn("milling"))
+	_policy_site(sim, "forum")
+	assert_true(eco.enter_chapter(4))
+	assert_false(eco.learn("guilds"))
+	assert_true(eco.learn("milling"))
+	var oven := _policy_site(sim, "communal_oven")
+	eco.trained.baker = 1
+	assert_true(float(eco.forecast(-1, 0.01).outputs[oven].food) > 0)
+	var saved := sim.to_dict()
+	sim.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	assert_eq(sim.economy.antiquity_chapter(), 4)
+	assert_true(sim.economy.discoveries.has("milling"))
+	assert_false(sim.economy.enter_chapter(4))

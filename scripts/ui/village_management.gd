@@ -80,6 +80,7 @@ func refresh() -> void:
 		"recipes": _recipes(eco)
 		"bronze": _bronze(eco)
 		"chapters": _chapters(eco)
+		"science": _science(eco)
 		"market": _market(eco)
 		"trade_rules": _trade_rules(eco)
 		"priority": _priority(eco)
@@ -390,7 +391,7 @@ func _chapters(eco) -> void:
 	title.text = tr("CH_PAGE")
 	var chapter: int = eco.antiquity_chapter()
 	var lines := PackedStringArray()
-	for index in range(1,4):
+	for index in range(1,5):
 		var mark := "✓ " if index < chapter else ("▸ " if index == chapter else "")
 		lines.append(mark + tr("CH_%d" % index))
 	if chapter == 0:
@@ -408,12 +409,18 @@ func _chapters(eco) -> void:
 			lines.append("%s · %d/%d" % [_res(res), floori(eco.stock(res)), costs[res]])
 		action("advance%d" % next,tr("CH_IRON" if next == 2 else "CH_CHARTER"), _enter_chapter.bind(next))
 		_buttons["advance%d" % next].disabled = not met or not eco.can_afford(costs)
-	else:
+	elif chapter == 3:
 		lines.append(tr("CH_CITIES_HINT"))
 		for cell in eco.building_cells():
 			if eco.building_at(cell) == "forum" and eco.is_active(cell):
 				lines.append(tr("CH_FINISHED"))
 				break
+		lines.append(tr("SCI_GATE") + " · " + hud._cost_text(eco.CHAPTER_COSTS[4]))
+		action("middle", tr("SCI_ENTER"), _enter_chapter.bind(4))
+		_buttons.middle.disabled = not eco.medieval_ready() or not eco.can_afford(eco.CHAPTER_COSTS[4])
+	else:
+		lines.append(tr("SCI_OVEN_HINT"))
+	action("research", tr("SCI_TREE"), open.bind("science"))
 	detail.text = "\n".join(lines)
 	action("work_bronze",tr("ANT_PAGE"),open.bind("bronze"))
 
@@ -425,8 +432,9 @@ func _enter_chapter(next: int) -> void:
 
 
 func _bronze(eco) -> void:
+	action("research",tr("SCI_TREE"),open.bind("science"))
 	action("chapters",tr("CH_PAGE"),open.bind("chapters"))
-	title.text = tr("ANT_AGE") if eco.first_ingot >= 1.0 else tr("ANT_PAGE")
+	title.text = tr("CH_4") if eco.antiquity_chapter() == 4 else (tr("ANT_AGE") if eco.first_ingot >= 1.0 else tr("ANT_PAGE"))
 	if eco.bronze_study != 0.0:
 		var block: String = eco.study_blocker()
 		detail.text = tr("ANT_INTRO") if eco.bronze_study < 0.0 else tr("ANT_STUDY") % hud._format_days(eco.bronze_study)
@@ -687,4 +695,31 @@ func _sign(visit: int) -> void:
 
 func _deliver() -> void:
 	GameState.sim.economy.deliver_contract()
+	refresh()
+
+func _science(eco) -> void:
+	title.text = tr("SCI_TREE")
+	var lines := PackedStringArray()
+	for id in eco.STUDIES:
+		var study: Dictionary = eco.STUDIES[id]
+		var name_key := "SCI_" + str(id).to_upper()
+		var reason: String = eco.study_reason(id)
+		var requirement := tr("CH_%d" % int(study.chapter))
+		if study.has("parent"):
+			requirement += " · " + tr("SCI_" + str(study.parent).to_upper())
+		lines.append("%s · %s\n%s" % [requirement, tr(name_key), tr(name_key + "_EFFECT")])
+		if eco.discoveries.has(id):
+			lines.append(tr("SCI_DONE"))
+		else:
+			lines.append(hud._cost_text(study.cost))
+			if reason != "" and reason != "ERR_LOCKED":
+				lines.append(tr(reason))
+			action("learn"+id, tr(name_key), _learn.bind(id))
+			_buttons["learn"+id].disabled = reason != ""
+	detail.text = "\n".join(lines)
+	action("chapters",tr("CH_PAGE"),open.bind("chapters"))
+
+
+func _learn(id: String) -> void:
+	GameState.sim.economy.learn(id)
 	refresh()
