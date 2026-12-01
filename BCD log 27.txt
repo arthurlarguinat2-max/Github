@@ -1,0 +1,91 @@
+[04:08:00.944] [INFO] [recs] in use: built-in list v98 (2026-11-24), 422 rules, build 721
+[04:08:01.136] [INFO] [session] the last session of Cities: Skylines did not end cleanly (in front, last start-up phase wine-start 0 s after the start); not asking (turned off)
+[04:08:01.152] [INFO] [prev-tail] the last 60 line(s) of the previous run's log (Cities.exe-2026-12-01_03-59-26.txt), scrubbed:
+[04:08:01.153] [INFO] [prev-tail] [window]   tag100  359 MB
+[04:08:01.153] [INFO] [prev-tail] [window]   tag0    17610 MB
+[04:08:01.153] [INFO] [prev-tail] [window]   tag1    14 MB
+[04:08:01.153] [INFO] [prev-tail] [window]   tag2    48 MB
+[04:08:01.154] [INFO] [prev-tail] [window]   tag88   7 MB
+[04:08:01.154] [INFO] [prev-tail] [window]   tag11   0 MB
+[04:08:01.154] [INFO] [prev-tail] [window]   tag30   14 MB
+[04:08:01.154] [INFO] [prev-tail] [window]   tag51   0 MB
+[04:08:01.154] [INFO] [prev-tail] [bigres-use] ranges=3 reserved=1024 MB committed=1024 MB (100%) touched=3/3 (periodic)
+[04:08:01.154] [INFO] [prev-tail] [bigres-use]   0x72363a0000 +341MB committed=341MB in 1 calls
+[04:08:01.155] [INFO] [prev-tail] [bigres-use]   0x724b900000 +341MB committed=341MB in 1 calls
+[04:08:01.155] [INFO] [prev-tail] [bigres-use]   0x7260e60000 +341MB committed=341MB in 1 calls
+[04:08:01.155] [INFO] [prev-tail] [bigres-hw] r669 highest commit end, MB from each range's base, ranges of 256 MB or more in the order made: 341 341 341
+[04:08:01.155] [INFO] [prev-tail] [fex-arena] r669 fill (periodic): 2701 MB in 766 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +3316 MB, largest free gap 13068 MB
+[04:08:01.156] [INFO] [prev-tail] [waiters] parked=12 over60s=4 rev=ml444
+[04:08:01.156] [INFO] [prev-tail] [waiters]  tid=00c4 addr=0x70b344d5b8 age=308s INF w0=00000088 w1=00000000
+[04:08:01.156] [INFO] [prev-tail] [waiters]  tid=00c0 addr=0x70b344d5b8 age=308s INF w0=00000088 w1=00000000
+[04:08:01.156] [INFO] [prev-tail] [waiters]  tid=0204 addr=0x70b344d5b8 age=308s INF w0=00000088 w1=00000000
+[04:08:01.156] [INFO] [prev-tail] [waiters]  tid=0278 addr=0x70b344d5b8 age=308s INF w0=00000088 w1=00000000
+[04:08:01.157] [INFO] [prev-tail] [ca-shmem-probe] rev=ml896 tag51+purg: kr=0 0x11e5b4000 | tag51: kr=0 0x11e5d0000 | purg: kr=0 0x11e5ec000 | plain: kr=0 0x11e608000 (cycle=240)
+[04:08:01.157] [INFO] [prev-tail] [phys-map] rev=ml359 cycle=240 regions=89416 total_dirty=5352 MB (walk 276 ms; next in 30 cycles, MADEIRA_WARMER_SWEEP_CYCLES)
+[04:08:01.157] [INFO] [prev-tail] [phys-map]   0x179524000+0x2000000 dirty=32 MB res=0 MB swap=31 MB tag=100
+[04:08:01.157] [INFO] [prev-tail] [phys-map]   0x721e330000+0x2730000 dirty=38 MB res=38 MB swap=0 MB tag=0
+[04:08:01.158] [INFO] [prev-tail] [phys-map]   0x7027000000+0x20000000 dirty=197 MB res=12 MB swap=184 MB tag=0
+[04:08:01.158] [INFO] [prev-tail] [phys-map]   0x70f9a70000+0x1c84000 dirty=28 MB res=0 MB swap=28 MB tag=0
+[04:08:01.158] [INFO] [prev-tail] [phys-map]   0x7047000000+0x20000000 dirty=165 MB res=24 MB swap=140 MB tag=0
+[04:08:01.158] [INFO] [prev-tail] [phys-map]   0x7067000000+0x20000000 dirty=230 MB res=28 MB swap=202 MB tag=0
+[04:08:01.159] [INFO] [prev-tail] [phys-map]   0x7087000000+0x20000000 dirty=256 MB res=13 MB swap=243 MB tag=0
+[04:08:01.159] [INFO] [prev-tail] [phys-map]   0x724b900000+0x2aac0000 dirty=387 MB res=682 MB swap=0 MB tag=0
+[04:08:01.159] [INFO] [prev-tail] [phys-map]   0x7219860000+0x1558000 dirty=21 MB res=21 MB swap=0 MB tag=0
+[04:08:01.159] [INFO] [prev-tail] [phys-map]   0x7212d80000+0x1558000 dirty=21 MB res=21 MB swap=0 MB tag=0
+[04:08:01.159] [INFO] [prev-tail] [phys-map]   0x7400400000+0x2000000 dirty=32 MB res=32 MB swap=0 MB tag=100
+[04:08:01.160] [INFO] [prev-tail] [phys-map]   0x7224a80000+0x2730000 dirty=39 MB res=39 MB swap=0 MB tag=0
+[04:08:01.160] [INFO] [prev-tail] [phys-map]   tag 0 totals rev=ml677 dirty=4785 MB res=3729 MB swap=2596 MB
+[04:08:01.160] [INFO] [prev-tail] [phys-map]   tag 2 totals rev=ml677 dirty=123 MB res=29 MB swap=94 MB
+[04:08:01.160] [INFO] [prev-tail] [phys-map]   tag 100 totals rev=ml677 dirty=406 MB res=65 MB swap=341 MB
+[04:08:01.160] [INFO] [prev-tail] [phys-map] bands rev=ml360 (dirty/res MB): poolRX=624/331 poolRW=624/331 hostlow=548/559 guest=2925/2542 pa=32/32 fex=597/46 other=0/0
+[04:08:01.161] [INFO] [prev-tail] [phys-map]   ml1074 hostlow dirtiest: 0x125400000+0x494000=4MB(tag3,prot3) 0x125930000+0x484000=4MB(tag54,prot1) 0x179524000+0x2000000=32MB(tag100,prot3) 0x1216f8000+0x400000=4MB(tag100,prot3)
+[04:08:01.161] [INFO] [prev-tail] [phys-map]   ml1074 pa dirtiest: 0x7400400000+0x2000000=32MB(tag100,prot3)
+[04:08:01.161] [INFO] [prev-tail] [holes<64G] rev=ml894 free=61 MB largest=19 MB gaps>=128K=33 lowest=0x11e5b4000+0x14c000 (cycle=240)
+[04:08:01.162] [INFO] [prev-tail] [swap] ml1077 stats: 7466 MB file-backed now (peak 7626), 2153 extents, file used 5741 of 131072 MB, backs 3387 releases 1235 unbacks 0 refused 110 | coverage broad: disk 4361 MB of 4096 cap, reservations 3312, holes 13170, disk-full refusals 110 | ml1258 churn: 5 sizes, 397 blocks left anonymous | committed data in the file 5160 MB (peak 5318), 0 MB kept in memory by swap-mb, 0 MB committed past 
+[04:08:01.162] [INFO] [prev-tail] [swap] ml1150 pool: 2031 MB in use (peak 2047), 923 takes, 0 guarded, 29407 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 141 reservations under the file's floor (35 MB) | 920 FEX arena reservations (5351 MB) | system has 2197 MB available
+[04:08:01.163] [INFO] [prev-tail] [swap] swap-images: 107 MB of image sections in the file (peak 107), 73 sections moved, 0 refused
+[04:08:01.163] [INFO] [prev-tail] [swap] census file-backed now=7466MB peak=7626MB extents=2153 file=5741/4096MB free=149 merges=581 | commit MB by reason: backed=2597 small=418 band=0 fex/jit=11 prot=875 view=0 recommit=0 present=237604 refused=396 mapfail=0 churn=610 | reserve-backed 3312 (14201MB) holes=13170 disk=4361MB committed=5160MB kept-in-memory=0MB past-cap=0MB churn-sizes=5 | reservations not taken whole MB: prot=836 v
+[04:08:01.163] [INFO] [prev-tail] [malloc-zones] ml1071 9 zones (>=4 MB in use shown): DefaultMallocZone:used=116MB/alloc=146MB/blocks=370895
+[04:08:01.164] [INFO] [prev-tail] E 1B4 [fexlock] STUCK write-wait on mutex 0x7c3f8f0108 word=40010001 (write-owned=false read-waiter=true write-waiters=1 read-owners=1) expected=40010001 | owner teb=0 tid=0000 depth=197218
+[04:08:01.164] [INFO] [prev-tail] E 1B4 [fexlock]   read-holder[0] teb=71ffe50000 tid=00a4
+[04:08:01.164] [INFO] [prev-tail] E A8 [cb-sample] a 7201fbab08
+[04:08:01.164] [INFO] [prev-tail] E A8 [cb-sample] a 7201fbab61
+[04:08:01.164] [INFO] [prev-tail] E A8 [cb-sample] a 7201fbab61
+[04:08:01.165] [INFO] [prev-tail] [xp-api-top] 04:07:28.671 2012 samples: kernelbase.dll+0x4001c=59549/s ntdll.dll+0x67dcc=11848/s kernel32.dll+0x26678=11165/s ntdll.dll+0x6784c=11041/s kernelbase.dll+0x6d470=7382/s ntdll.dll+0x281ac=5086/s ntdll.dll+0x27cc8=4032/s ntdll.dll+0x71d04=2419/s kernel32.dll+0x23e2c=1489/s kernelbase.dll+0x68c50=1365/s kernelbase.dll+0x51d48=1303/s kernelbase.dll+0x68ac8=1303/s kernelbase.dll+0x690f4=12
+[04:08:01.165] [INFO] [prev-tail] [xp-api-qpc] 04:07:28.671 QPC 2059/s gaps <1us 80% <10us 13% <100us 3% <1ms 1% >=1ms 3%; top threads: 0144=1241/s(<1us 97% <10us 1%) 00a8=532/s(<1us 60% <10us 31%) 00a4=106/s(<1us 49% <10us 19%) 01a0=89/s(<1us 52% <10us 36%)
+[04:08:01.166] [INFO] [prev-tail] [xp-api-cs] 04:07:28.671 6 sampled contended enters (process heap 0x70a7e30000): 0x70bc09beb0=50%(spin 0 contention 0) 0x14e3e0940=33%(spin 0 contention 2993 ntdll.dll+0xd0940 ../dlls/ntdll/threadpool.c: timerqueue.cs) 0x71f2f6ece0=17%(spin 4000 contention 0 mono.dll+0x2bece0)
+[04:08:01.166] [INFO] [prev-tail] E A4 [cb-sample] a 70b8b67133
+[04:08:01.166] [INFO] [prev-tail] E A4 [cb-sample] a 70b8b67133
+[04:08:01.167] [INFO] [prev-tail] E A4 [CB_SUMMARY] total=6078464 real_compiles=158683 cache_hits=5919781 hit_rate=97%  hottest_rip≈0x71f5791ce0 repeats~18446744073703489724 L1ptr=0x7c39010000 L1mask=0x1ffff0 cacheL1=0x7c39010000
+[04:08:01.167] [INFO] [prev-tail] E A4 [CB_COST] compiles=158683 compile_ms=52932 avg_us=333 max_us=13096414 flush_ms=34 flush_calls=158614 link_flushes=90971 samples_file=270 samples_anon=1170 freq=1000000000
+[04:08:01.167] [INFO] [prev-tail] [04:07:29.030] [INFO] [hud] layout=4 fps=0 cpu=30 mem=5976/6143 jit=331/624 swap=4409 thermal=serious lpm=0 batt=95 t=08:06
+[04:08:01.168] [INFO] [prev-tail] E A4 [iOS-xrem] via=aligned #2048 tracker=0x14e819fd8 0x727e8e0000-0x727ea60000
+[04:08:01.168] [INFO] [prev-tail] [srv-suspend] ml730 RESUME  #2048 tid=0170 by=00a4 count 1->0 held=0
+[04:08:01.195] [INFO] [prev-end] last footprint "[footprint] rev=ml1060 fast phys=6112 MB compressed=1941 MB internal=2012 MB" | last alive "[freeze] alive t+481s beats=16 gaps=0 iter=1905 gen=1 threads=120 resident=3283MB dbg=DEBUGGED rev=ml525" | last summary none | verdict: unknown
+[04:08:01.225] [INFO] [epic-install] start installed=0 refused=0
+[04:08:01.375] [INFO] [xinput] ml1920 physical controllers enabled=1
+[04:08:01.376] [INFO] [touch-xinput] ml1930 enabled=1
+[04:08:01.376] [INFO] [controllers] hub started: 0 connected, XInput on, keys and mouse off
+[04:08:01.385] [INFO] [steam-library] start signed-in=1 cached=17
+[04:08:01.437] [INFO] [bcd-ui] shown games=18 downloads=0
+[04:08:01.437] [INFO] CS_DEBUGGED flag: NOT SET (flags=0x22003305)
+[04:08:01.438] [INFO] SIGTRAP handler installed (no debugger)
+[04:08:01.438] [INFO] Checking entitlements...
+[04:08:01.438] [DBG]   allow-jit: false (macOS-only, inert on iOS)
+[04:08:01.438] [OK]   increased-memory-limit: true
+[04:08:01.438] [DBG]   extended-virtual-addressing: false
+[04:08:01.438] [DBG]   increased-debugging-memory-limit: false
+[04:08:01.439] [INFO] [build] v0.1.721 (721)
+[04:08:01.439] [INFO] [device] model=iPhone18,5 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=7709MB available=6119MB cores=6
+[04:08:01.439] [INFO] [device] address-map=[0x100924000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[04:08:01.441] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[04:08:01.442] [INFO] [jit-nodebug] debugger-less JIT pool: not here (iOS 27: every device is a TXM device); env.MADEIRA_JIT_NO_DEBUGGER_POOL=1
+[04:08:01.472] [INFO] [device] settings: low-power=0 thermal=serious screen=1170x2532@3.0x max-fps=60 utc-offset=+01:00 free-disk=96GB stikdebug-url=0
+[04:08:01.480] [INFO] [device] gpu="Apple A19 GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[04:08:01.637] [INFO] [steam-games] installed=2 ready=2
+[04:08:01.644] [INFO] MetalLayer: displaySyncEnabled=false (private API, MeloNX pattern)
+[04:08:01.694] [INFO] [gog-library] start signed-in=0 cached=0 installed=0
+[04:08:01.695] [INFO] [epic-auth] start signed-in=0
+[04:08:01.695] [INFO] [epic-library] start cached=0 listed=0
+[04:08:10.853] [INFO] [autotune] Cities: Skylines: killed at stage 5 after 481 s; matched swap-8gb-memory-kill-sure,swap-8gb-memory-kill,swap-8gb-more; status stuck; next nothing; kept swap-mb = 3072, swap-mode = 2, swap-min-mb = 1, pool-window-cut = 1; skipped swap-8gb-memory-kill-sure (tried), swap-8gb-memory-kill (its lines were tried), swap-8gb-more (a key you set); read bcd-log.prev.txt (63424 lines; swap-8gb-memory-kill-sure from line 687, swap-8gb-memory-kill from line 687, swap-8gb-more from line 367)
+[04:08:10.854] [INFO] [autotune] the unfinished session's analysis waited 0 ms and took 9773 ms
