@@ -1,0 +1,44 @@
+--- a/app/Madeira/MemoryPool.m	2026-12-01 00:22:25.900272911 +0000
++++ b/app/Madeira/MemoryPool.m	2026-12-01 00:22:25.945247982 +0000
+@@ -107,11 +107,13 @@
+     return own.length ? own : fallback;
+ }
+ 
+-/// Blocks for at most ~15 s. Returns the MB registered with the tier.
+-long MadeiraMemoryPoolStart(long megabytes) {
++/// arthur (learning project, 2026-12-01): one run of the memory host extension. On an iPhone 17e (iOS 27.2.1) one run
++/// stopped at 8 regions (4 GB) whatever mempool-mb asked for, so MadeiraMemoryPoolStart below starts the extension again
++/// for the regions still missing. Returns the regions this run registered.
++static long MPHostSession(long regions, long session) {
+     const uint64_t region = 512ull << 20;
+     const int64_t timeout = 10 * NSEC_PER_SEC;
+-    long regions = megabytes / 512, added = 0;
++    long added = 0;
+     if (regions <= 0) return 0;
+     NSString *identifier = MadeiraMemoryHostIdentifier();
+     Class<MPExtensionClass> cls = (Class<MPExtensionClass>)NSClassFromString(@"NSExtension");
+@@ -156,7 +158,21 @@
+     [(id<MHMemoryServer>)[connection remoteObjectProxyWithErrorHandler:^(NSError *e) {}] exitWithReply:^{}];
+     BOOL gone = dispatch_semaphore_wait(exited, dispatch_time(DISPATCH_TIME_NOW, timeout)) == 0;
+     [connection invalidate];
+-    fprintf(stderr, "[swap] ml1150 pool: %ld x 512 MB registered, extension %s\n", added, gone ? "exited" : "did NOT report exiting");
+-    if (added) MPStartPressureSource();
+-    return added * 512;
++    fprintf(stderr, "[swap] ml1150 pool: %ld x 512 MB registered, extension %s (arthur: run %ld)\n", added,
++            gone ? "exited" : "did NOT report exiting", session);
++    return added;
++}
++
++/// Blocks for at most ~15 s per extension run. Returns the MB registered with the tier.
++long MadeiraMemoryPoolStart(long megabytes) {
++    long regions = megabytes / 512, total = 0;
++    if (regions <= 0) return 0;
++    for (long session = 1; session <= 4 && total < regions; session++) {
++        long got = MPHostSession(regions - total, session);
++        total += got;
++        if (got == 0) break;   /* this run gave nothing: another one would not either */
++    }
++    fprintf(stderr, "[swap] ml1150 pool: arthur: %ld x 512 MB in all (%ld asked)\n", total, regions);
++    if (total) MPStartPressureSource();
++    return total * 512;
+ }
