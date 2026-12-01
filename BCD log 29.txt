@@ -1,0 +1,96 @@
+[12:26:43.356] [INFO] [recs] in use: built-in list v98 (2026-11-24), 422 rules, build 721
+[12:26:43.531] [INFO] [session] the last session of Cities: Skylines did not end cleanly (in front, last start-up phase wine-start 0 s after the start); not asking (turned off)
+[12:26:43.545] [INFO] [prev-tail] the last 60 line(s) of the previous run's log (Cities.exe-2026-12-01_12-17-55.txt), scrubbed:
+[12:26:43.546] [INFO] [prev-tail] err:   [gpu-perf] ml1254 64 frames in 93540 ms (0.7 fps): GPU busy 582 ms = 1% (9.1 ms/frame), 2.1 cmdbufs/frame | readback Map waits 0.00/frame, 0.0 ms/frame (0.00/frame on unsubmitted work) | not-ready polls/frame: event 8.1, other 0.0 | draws/frame 39, tess 0, GS 0 | game-thread BC decode 0.00 ms/frame (0 ms per 64 frames), lost-level refill 0.00 ms/frame | async refill: worker 0.00 ms/frame, q
+[12:26:43.546] [INFO] [prev-tail] E 15C [cb-sample] a 7201f00726
+[12:26:43.546] [INFO] [prev-tail] [waiters] parked=7 over60s=0 rev=ml444
+[12:26:43.546] [INFO] [prev-tail] [census-hold] idx=75 port=0x12b2f teb=0x70c0eb0000 tid=015c HOLDS fexlock @0x7c3f8f0108 run_state=1 susp=0 pc=0x14e46bd1c lr=0x14e46bad0 sp=0x71f143f7c0 bt: 7201f0100a 7201f00d66 7201f009aa 7201f00551 7201effe89 7201effc10 7201effa48 7201efe6be
+[12:26:43.546] [INFO] [prev-tail] [lock-reap] dead port=0x1c9ab teb=0x70c0eb0000 stamp=0x7c3f8f0108 SKIPPED (teb recycled to live thread) rev=ml445
+[12:26:43.547] [INFO] [prev-tail] [census-hold] idx=68 port=0x1c9ab teb=0x70c0eb0000 tid=015c HOLDS fexlock @0x7c3f8f0108 run_state=0 susp=0 pc=0x0 lr=0x0 sp=0x0 bt: 0 0 0 0 0 0 0 0
+[12:26:43.547] [INFO] [prev-tail] E 15C [cb-sample] a 7201effaa8
+[12:26:43.547] [INFO] [prev-tail] E 15C [cb-sample] a 7201f0177b
+[12:26:43.547] [INFO] [prev-tail] E 15C [cb-sample] a 7201f00726
+[12:26:43.547] [INFO] [prev-tail] E 15C [cb-sample] a 7201f0177b
+[12:26:43.547] [INFO] [prev-tail] E 15C [cb-sample] a 7105ea64b9
+[12:26:43.548] [INFO] [prev-tail] E 15C [cb-sample] a 7105ea8218
+[12:26:43.548] [INFO] [prev-tail] E 15C [cb-sample] a 7105ea8683
+[12:26:43.548] [INFO] [prev-tail] E 15C [cb-sample] a 7105ea9648
+[12:26:43.548] [INFO] [prev-tail] E 15C [cb-sample] a 7201f03241
+[12:26:43.548] [INFO] [prev-tail] E 15C [cb-sample] a 7201f0194d
+[12:26:43.548] [INFO] [prev-tail] [12:25:21.893] [INFO] detach-wait: presents=6790 running=1 elapsed=450s
+[12:26:43.549] [INFO] [prev-tail] E 15C [CB_SUMMARY] total=7028736 real_compiles=164911 cache_hits=6863825 hit_rate=97%  hottest_rip≈0x12d37468d repeats~18446744073702780712 L1ptr=0x7c85410000 L1mask=0x1ffff0 cacheL1=0x7c85410000
+[12:26:43.549] [INFO] [prev-tail] E 15C [CB_COST] compiles=164911 compile_ms=16752 avg_us=101 max_us=2109129 flush_ms=36 flush_calls=164824 link_flushes=90579 samples_file=266 samples_anon=1078 freq=1000000000
+[12:26:43.549] [INFO] [prev-tail] E 15C [cb-sample] a 7201ef8ab7
+[12:26:43.549] [INFO] [prev-tail] E 15C [cb-sample] a 7201ef8ba0
+[12:26:43.550] [INFO] [prev-tail] E 15C [cb-sample] a 7201f0850a
+[12:26:43.550] [INFO] [prev-tail] E 15C [cb-sample] a 7201efd248
+[12:26:43.550] [INFO] [prev-tail] [fault-cost] ml685 emulated-store faults=8113135 total=35042 ms avg=4319 ns dropped=0 (one handler thread serves all threads)
+[12:26:43.550] [INFO] [prev-tail] E 15C [cb-sample] a 7201f03241
+[12:26:43.550] [INFO] [prev-tail] [swap] ml1257 decommit 0x7c8b004000+0x7fc000 punched in place (3072 holes)
+[12:26:43.550] [INFO] [prev-tail] E 15C [callret] ml610 resets=29696 bytes=237568MB per_reset=8192KB site=core by_site core=29640 cpubackend=56 jit-rollover=0
+[12:26:43.551] [INFO] [prev-tail] E 15C [cb-sample] a 7201f0c8c0
+[12:26:43.551] [INFO] [prev-tail] E 15C [cb-sample] a 7201f0e708
+[12:26:43.551] [INFO] [prev-tail] E 15C [cb-sample] a 7201f0f382
+[12:26:43.551] [INFO] [prev-tail] E 15C [cb-sample] a 7201f105ad
+[12:26:43.551] [INFO] [prev-tail] E 15C [cb-sample] a 7201f135c3
+[12:26:43.551] [INFO] [prev-tail] E 15C [cb-sample] a 7201f15928
+[12:26:43.551] [INFO] [prev-tail] E 15C [cb-sample] a 7201f15928
+[12:26:43.552] [INFO] [prev-tail] E 15C [cb-sample] a 7201f15928
+[12:26:43.552] [INFO] [prev-tail] E 15C [cb-sample] a 7201f15928
+[12:26:43.552] [INFO] [prev-tail] err:   [bc-census] ml653 periodic: 12992 BC resources, 55761 subresources
+[12:26:43.552] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM n=6968 75552KB max=4096x1024 mips=10 arr=1 cube=0 | use def=4359 imm=0 dyn=0 stg=2609 | data y=4359 n=2609 | cpu r=0 w=2609 | bind srv=4359 rt=0 uav=0
+[12:26:43.552] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM_SRGB n=2684 163130KB max=2240x1260 mips=12 arr=1 cube=0 | use def=2684 imm=0 dyn=0 stg=0 | data y=2684 n=0 | cpu r=0 w=0 | bind srv=2684 rt=0 uav=0
+[12:26:43.553] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM n=3052 16455KB max=512x512 mips=10 arr=1 cube=0 | use def=274 imm=0 dyn=0 stg=2778 | data y=274 n=2778 | cpu r=0 w=2778 | bind srv=274 rt=0 uav=0
+[12:26:43.553] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM_SRGB n=288 8393KB max=1024x1024 mips=10 arr=1 cube=0 | use def=288 imm=0 dyn=0 stg=0 | data y=288 n=0 | cpu r=0 w=0 | bind srv=288 rt=0 uav=0
+[12:26:43.553] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 71 (BC1_UNORM) x4359
+[12:26:43.553] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 72 (BC1_UNORM_SRGB) x2683
+[12:26:43.553] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 77 (BC3_UNORM) x274
+[12:26:43.554] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 78 (BC3_UNORM_SRGB) x288
+[12:26:43.554] [INFO] [prev-tail] err:   [bc-census] ml653   RUNTIME OPS on BC textures: UpdateSubresource=0 CopyResource=0 CopySubresourceRegion=5387 Map=0
+[12:26:43.554] [INFO] [prev-tail] err:   [bc-census] ml653   TOTAL logical BC bytes = 263532KB
+[12:26:43.554] [INFO] [prev-tail] err:   [bc-census] ml653 periodic: 13056 BC resources, 56077 subresources
+[12:26:43.554] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM n=7012 75571KB max=4096x1024 mips=10 arr=1 cube=0 | use def=4403 imm=0 dyn=0 stg=2609 | data y=4403 n=2609 | cpu r=0 w=2609 | bind srv=4403 rt=0 uav=0
+[12:26:43.555] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM_SRGB n=2704 163137KB max=2240x1260 mips=12 arr=1 cube=0 | use def=2704 imm=0 dyn=0 stg=0 | data y=2704 n=0 | cpu r=0 w=0 | bind srv=2704 rt=0 uav=0
+[12:26:43.555] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM n=3052 16455KB max=512x512 mips=10 arr=1 cube=0 | use def=274 imm=0 dyn=0 stg=2778 | data y=274 n=2778 | cpu r=0 w=2778 | bind srv=274 rt=0 uav=0
+[12:26:43.555] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM_SRGB n=288 8393KB max=1024x1024 mips=10 arr=1 cube=0 | use def=288 imm=0 dyn=0 stg=0 | data y=288 n=0 | cpu r=0 w=0 | bind srv=288 rt=0 uav=0
+[12:26:43.555] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 71 (BC1_UNORM) x4402
+[12:26:43.555] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 72 (BC1_UNORM_SRGB) x2704
+[12:26:43.556] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 77 (BC3_UNORM) x274
+[12:26:43.556] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 78 (BC3_UNORM_SRGB) x288
+[12:26:43.556] [INFO] [prev-tail] err:   [bc-census] ml653   RUNTIME OPS on BC textures: UpdateSubresource=0 CopyResource=0 CopySubresourceRegion=5387 Map=0
+[12:26:43.556] [INFO] [prev-tail] err:   [bc-census] ml653   TOTAL logical BC bytes = 263557KB
+[12:26:43.556] [INFO] [prev-tail] [freeze] alive t+451s beats=15 gaps=0 iter=1787 gen=1 threads=122 resident=2399MB dbg=DEBUGGED rev=ml525
+[12:26:43.557] [INFO] [prev-tail] 01a4:6/8:1.6/2.2:36 m23109:3/6:1.6/2.2:28 -00b8:8/1:1.6/2.2:27 m151929:4/3:1.6/2.2:17 m152849:3/2:1.6/2.3:16 -00d4:2/2:1.6/2.3:9 -00d0:2/2:1.6/2.2:8 -00d8:2/2:1.6/2.3:8
+[12:26:43.581] [INFO] [prev-end] last footprint "[footprint] rev=ml1060 fast phys=6000 MB compressed=2079 MB internal=1540 MB" | last alive "[freeze] alive t+451s beats=15 gaps=0 iter=1787 gen=1 threads=122 resident=2399MB dbg=DEBUGGED rev=ml525" | last summary none | verdict: unknown
+[12:26:43.606] [INFO] [epic-install] start installed=0 refused=0
+[12:26:43.721] [INFO] [xinput] ml1920 physical controllers enabled=1
+[12:26:43.721] [INFO] [touch-xinput] ml1930 enabled=1
+[12:26:43.722] [INFO] [controllers] hub started: 0 connected, XInput on, keys and mouse off
+[12:26:43.729] [INFO] [steam-library] start signed-in=1 cached=17
+[12:26:43.760] [INFO] [bcd-ui] shown games=18 downloads=0
+[12:26:43.761] [INFO] CS_DEBUGGED flag: NOT SET (flags=0x22003305)
+[12:26:43.761] [INFO] SIGTRAP handler installed (no debugger)
+[12:26:43.762] [INFO] Checking entitlements...
+[12:26:43.762] [DBG]   allow-jit: false (macOS-only, inert on iOS)
+[12:26:43.762] [OK]   increased-memory-limit: true
+[12:26:43.762] [DBG]   extended-virtual-addressing: false
+[12:26:43.762] [DBG]   increased-debugging-memory-limit: false
+[12:26:43.762] [INFO] [build] v0.1.721 (721)
+[12:26:43.763] [INFO] [device] model=iPhone18,5 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=7709MB available=6118MB cores=6
+[12:26:43.763] [INFO] [device] address-map=[0x10498c000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[12:26:43.764] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[12:26:43.764] [INFO] [jit-nodebug] debugger-less JIT pool: not here (iOS 27: every device is a TXM device); env.MADEIRA_JIT_NO_DEBUGGER_POOL=1
+[12:26:43.778] [INFO] [device] settings: low-power=0 thermal=fair screen=1170x2532@3.0x max-fps=60 utc-offset=+01:00 free-disk=97GB stikdebug-url=0
+[12:26:43.784] [INFO] [device] gpu="Apple A19 GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[12:26:43.861] [INFO] [steam-games] installed=2 ready=2
+[12:26:43.866] [INFO] MetalLayer: displaySyncEnabled=false (private API, MeloNX pattern)
+[12:26:43.893] [INFO] [gog-library] start signed-in=0 cached=0 installed=0
+[12:26:43.894] [INFO] [epic-auth] start signed-in=0
+[12:26:43.894] [INFO] [epic-library] start cached=0 listed=0
+[12:26:44.462] [INFO] [recs] up to date: online v98, in use built-in v98
+[12:26:44.822] [INFO] [steam-playtime] apps=15
+[12:26:44.823] [INFO] [steam-cloud] sync games=2 automatic=1
+[12:26:45.623] [INFO] [steam-cloud] app=255710 cloud-change=0 cloud-files=0 same=0 differ=0 missing-local=0 local-only=0 unmapped=0 patterns=0 roots=- overrides=0 | plan download=0 upload=0 ask=0
+[12:26:46.436] [INFO] [steam-cloud] app=1927780 cloud-change=0 cloud-files=0 same=0 differ=0 missing-local=0 local-only=0 unmapped=0 patterns=0 roots=- overrides=0 | plan download=0 upload=0 ask=0
+[12:26:48.567] [INFO] [autotune] Cities: Skylines: killed at stage 5 after 451 s; matched swap-8gb-memory-kill-sure,swap-8gb-memory-kill,swap-8gb-more; status stuck; next nothing; kept swap-mb = 3072, swap-mode = 2, swap-min-mb = 1, pool-window-cut = 1; skipped swap-8gb-memory-kill-sure (tried), swap-8gb-memory-kill (its lines were tried), swap-8gb-more (a key you set); read bcd-log.prev.txt (61172 lines; swap-8gb-memory-kill-sure from line 653, swap-8gb-memory-kill from line 653, swap-8gb-more from line 369)
+[12:26:48.568] [INFO] [autotune] the unfinished session's analysis waited 0 ms and took 5083 ms
