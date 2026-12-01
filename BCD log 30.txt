@@ -1,0 +1,95 @@
+[12:49:42.551] [INFO] [recs] in use: built-in list v98 (2026-11-24), 422 rules, build 721
+[12:49:42.728] [INFO] [session] the last session of Cities: Skylines did not end cleanly (in front, last start-up phase wine-start 0 s after the start); not asking (turned off)
+[12:49:42.741] [INFO] [prev-tail] the last 60 line(s) of the previous run's log (Cities.exe-2026-12-01_12-36-29.txt), scrubbed:
+[12:49:42.742] [INFO] [prev-tail] [fault-class]   pc=0x169a1f978 blockRIP=0x70c3bd73a0 hits=38442 page=0x70ba080000 pages2slot=662 | ml725 span=[0x70ba08112a..0x70ba1cceec] =1327KB stride=2 restarts=154 pages>=64
+[12:49:42.742] [INFO] [prev-tail] [fault-class]   pc=0x169144b48 blockRIP=0x71f2d5398f hits=21249 page=0x70c3bd0000 pages2slot=703 | ml725 span=[0x70ba080080..0x70c3bd03cd] =159040KB stride=3 restarts=223 pages>=64
+[12:49:42.742] [INFO] [prev-tail] [fault-class]   pc=0x169188df4 blockRIP=0x71f2c78069 hits=2721 page=0x70c3bd0000 pages2slot=55 | ml725 span=[0x70c3bd00f0..0x70c3c6ff98] =639KB stride=15 restarts=0 pages=40
+[12:49:42.743] [INFO] [prev-tail] [fault-class]   pc=0x169188ba0 blockRIP=0x71f2c78069 hits=8330 page=0x70c3bd0000 pages2slot=79 | ml725 span=[0x70c3bd0dd8..0x70c3c70104] =636KB stride=55 restarts=0 pages=41
+[12:49:42.743] [INFO] [prev-tail] [fault-class]   pc=0x16914486c blockRIP=0x71f2d53813 hits=28199 page=0x70c3bd0000 pages2slot=955 | ml725 span=[0x70ba080590..0x70c3c70125] =159678KB stride=1 restarts=336 pages>=64
+[12:49:42.743] [INFO] [prev-tail] [fault-class]   pc=0x1614df358 blockRIP=0x70c3ca3e35 hits=13826893 page=0x70ba0bc000 pages2slot=2 | ml725 span=[0x70ba0bd020..0x70ba0c101f] =15KB stride=1 restarts=0 pages=2
+[12:49:42.743] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975f640 rcx/dst=0x7 rdx/src=0xe r8/len=0x0 addr=0x70c3750005
+[12:49:42.744] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975db00 rcx/dst=0x10c rdx/src=0x86 r8/len=0x2 addr=0x70ba081d58
+[12:49:42.744] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975dad0 rcx/dst=0x0 rdx/src=0x14e566fe8 r8/len=0x0 addr=0x70ba081aa0
+[12:49:42.744] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975dad0 rcx/dst=0x0 rdx/src=0x14e566fe8 r8/len=0x0 addr=0x70ba081aa8
+[12:49:42.744] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975dad0 rcx/dst=0x0 rdx/src=0x14e566fe8 r8/len=0x0 addr=0x70ba081ab0
+[12:49:42.744] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975dad0 rcx/dst=0x0 rdx/src=0x14e566fe8 r8/len=0x0 addr=0x70ba081cb8
+[12:49:42.745] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975db40 rcx/dst=0x70ba081ab4 rdx/src=0x70b8e02d0c r8/len=0xc addr=0x70ba081ab4
+[12:49:42.745] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975db40 rcx/dst=0x70ba081ac0 rdx/src=0x70ba081d5c r8/len=0x10c addr=0x70ba081ac0
+[12:49:42.745] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975db40 rcx/dst=0x650068 rdx/src=0x70ba081d5c r8/len=0x10c addr=0x70ba081ac4
+[12:49:42.745] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975db40 rcx/dst=0x730020 rdx/src=0x70ba081d5c r8/len=0x10c addr=0x70ba081ac8
+[12:49:42.745] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975db40 rcx/dst=0x610068 rdx/src=0x70ba081d5c r8/len=0x10c addr=0x70ba081acc
+[12:49:42.746] [INFO] [prev-tail] [fault-args] ml726 pc=0x1614df358 @0k rsp=0x70b975db40 rcx/dst=0x610068 rdx/src=0x70ba081d5c r8/len=0x10c addr=0x70ba081ad0
+[12:49:42.746] [INFO] [prev-tail] [fault-class]   pc=0x169644db4 blockRIP=0x71f2d4985d hits=534 page=0x70ba088000 pages2slot=18 | ml725 span=[0x70ba08a3e0..0x70ba1ace88] =1162KB stride=8 restarts=6 pages=17
+[12:49:42.746] [INFO] [prev-tail] [fault-class]   pc=0x169159f4c blockRIP=0x71f2d88584 hits=908 page=0x70ba084000 pages2slot=25 | ml725 span=[0x70ba086030..0x70ba1d5c40] =1343KB stride=0 restarts=8 pages=24
+[12:49:42.747] [INFO] [prev-tail] [fault-class]   pc=0x1699e1498 blockRIP=0x71f2cd3056 hits=13510 page=0x70ba084000 pages2slot=20 | ml725 span=[0x70ba085010..0x70ba16efd0] =935KB stride=48 restarts=13 pages=17
+[12:49:42.747] [INFO] [prev-tail] [fault-class]   pc=0x169ed1ce8 blockRIP=0x71f2d85ffc hits=12176 page=0x70ba084000 pages2slot=20 | ml725 span=[0x70ba085010..0x70ba16efd0] =935KB stride=48 restarts=13 pages=17
+[12:49:42.747] [INFO] [prev-tail] [fault-class]   pc=0x1696acdf8 blockRIP=0x71f2d85d98 hits=8042 page=0x70ba094000 pages2slot=362 | ml725 span=[0x70ba080000..0x70ba1b8e40] =1251KB stride=48 restarts=132 pages=62
+[12:49:42.747] [INFO] [prev-tail] [fault-class]   pc=0x169faab5c blockRIP=0x71f2d85f45 hits=9724 page=0x70ba090000 pages2slot=44 | ml725 span=[0x70ba080ec0..0x70ba19ee0e] =1143KB stride=2 restarts=21 pages=17
+[12:49:42.748] [INFO] [prev-tail] [fault-class]   pc=0x169f3f238 blockRIP=0x71f2d85f45 hits=416 page=0x70ba090000 pages2slot=8 | ml725 span=[0x70ba093510..0x70ba19ebf4] =1069KB stride=4 restarts=4 pages=8
+[12:49:42.748] [INFO] [prev-tail] [fault-class]   pc=0x1697ecb0c blockRIP=0x71f2d92f78 hits=2155 page=0x70ba0c4000 pages2slot=59 | ml725 span=[0x70ba0ab480..0x70ba1d2f60] =1182KB stride=8 restarts=27 pages=18
+[12:49:42.748] [INFO] [prev-tail] [fault-class]   pc=0x1698ca4cc blockRIP=0x71f2d85f45 hits=5264 page=0x70ba0c4000 pages2slot=1032 | ml725 span=[0x70ba085020..0x70ba1b5f90] =1219KB stride=8 restarts=466 pages=36
+[12:49:42.749] [INFO] [prev-tail] [fault-class]   pc=0x16162399c blockRIP=0x71f2d82e24 hits=1904 page=0x70ba1a0000 pages2slot=568 | ml725 span=[0x70ba081000..0x70ba1eef50] =1463KB stride=40 restarts=251 pages=53
+[12:49:42.749] [INFO] [prev-tail] [fault-class]   pc=0x169faac54 blockRIP=0x71f2d85f45 hits=682 page=0x70ba0b8000 pages2slot=1 | ml725 span=[0x70ba0bb638..0x70ba0bb6aa] =0KB stride=2 restarts=0 pages=1
+[12:49:42.749] [INFO] [prev-tail] [fault-class]   pc=0x16107add8 blockRIP=0x71f2d85d98 hits=9936 page=0x70ba138000 pages2slot=918 | ml725 span=[0x70ba080780..0x70ba1bad68] =1257KB stride=56 restarts=177 pages>=64
+[12:49:42.749] [INFO] [prev-tail] [fault-class]   pc=0x16130ff1c blockRIP=0x71f2d88584 hits=1392 page=0x70ba168000 pages2slot=22 | ml725 span=[0x70ba086030..0x70ba1bbf00] =1239KB stride=0 restarts=14 pages=16
+[12:49:42.750] [INFO] [prev-tail] [fault-class]   pc=0x16115ea3c blockRIP=0x71f2d92f78 hits=6997 page=0x70ba10c000 pages2slot=312 | ml725 span=[0x70ba0c4520..0x70ba1eeec8] =1194KB stride=8 restarts=152 pages=10
+[12:49:42.750] [INFO] [prev-tail] [fault-class]   pc=0x1611d8e6c blockRIP=0x71f2d8ca4b hits=4055 page=0x70ba0a4000 pages2slot=96 | ml725 span=[0x70ba09c550..0x70ba1eef50] =1354KB stride=40 restarts=15 pages=44
+[12:49:42.751] [INFO] [prev-tail] [xp-api-top] 12:42:17.513 4096 samples: ntdll.dll+0x67dcc=125082/s ntdll.dll+0x6784c=122497/s kernelbase.dll+0x6d470=52770/s kernel32.dll+0x26678=2585/s ntdll.dll+0x27cc8=1673/s ntdll.dll+0x281ac=1445/s kernelbase.dll+0x23d88=684/s kernelbase.dll+0x1e49c=608/s kernelbase.dll+0x51d48=456/s kernelbase.dll+0x68ac8=456/s ntdll.dll+0x29488=456/s kernelbase.dll+0x22b7c=380/s kernelbase.dll+0x68c50=380/s
+[12:49:42.751] [INFO] [prev-tail] [xp-api-qpc] 12:42:17.513 QPC 487/s gaps <1us 48% <10us 21% <100us 4% <1ms 2% >=1ms 26%; top threads: 014c=266/s(<1us 83% <10us 4%) 0154=185/s(<1us 1% <10us 47%) 00a4=17/s(<1us 45% <10us 15%) 01c8=16/s(<1us 0% <10us 0%)
+[12:49:42.751] [INFO] [prev-tail] [xp-api-cs] 12:42:17.513 18 sampled contended enters (process heap 0x70a3e30000): 0x71f2eeece0=61%(spin 4000 contention 0 mono.dll+0x2bece0) 0x70c158beb0=33%(spin 0 contention 0) 0x14e3e0940=6%(spin 0 contention 2599 ntdll.dll+0xd0940 ../dlls/ntdll/threadpool.c: timerqueue.cs)
+[12:49:42.751] [INFO] [prev-tail] D A4 Add SMC interval: 7221210000 - 7222211000
+[12:49:42.752] [INFO] [prev-tail] [waiters] parked=5 over60s=4 rev=ml444
+[12:49:42.752] [INFO] [prev-tail] [waiters]  tid=00c0 addr=0x1513d7408 age=327s INF w0=00000003 w1=00000000
+[12:49:42.752] [INFO] [prev-tail] [waiters]  tid=00bc addr=0x1513d41c8 age=327s INF w0=00000003 w1=00000000
+[12:49:42.752] [INFO] [prev-tail] [waiters]  tid=00cc addr=0x70af2ed5b8 age=327s INF w0=0000000a w1=00000000
+[12:49:42.752] [INFO] [prev-tail] [waiters]  tid=00c8 addr=0x70af2ed5b8 age=327s INF w0=0000000a w1=00000000
+[12:49:42.753] [INFO] [prev-tail] [xp-api-top] 12:42:18.708 4096 samples: ntdll.dll+0x67dcc=491395/s ntdll.dll+0x6784c=475025/s kernelbase.dll+0x6d470=233346/s kernel32.dll+0x26678=5357/s kernelbase.dll+0x22b7c=2083/s kernelbase.dll+0x51d48=1786/s kernelbase.dll+0x68ac8=1488/s kernelbase.dll+0x68c50=1488/s kernelbase.dll+0x690f4=1488/s ntdll.dll+0x27cc8=1488/s kernel32.dll+0x23e2c=1191/s ntdll.dll+0x281ac=1191/s ntdll.dll+0x71aac=
+[12:49:42.753] [INFO] [prev-tail] [xp-api-qpc] 12:42:18.708 QPC 510/s gaps <1us 12% <10us 25% <100us 10% <1ms 11% >=1ms 42%; top threads: 014c=244/s(<1us 23% <10us 18%) 0154=186/s(<1us 1% <10us 46%) 01c8=70/s(<1us 0% <10us 0%) 01d4=2/s(<1us 0% <10us 0%)
+[12:49:42.753] [INFO] [prev-tail] [xp-api-cs] 12:42:18.708 44 sampled contended enters (process heap 0x70a3e30000): 0x70c158beb0=66%(spin 0 contention 0) 0x71f2eeece0=32%(spin 4000 contention 0 mono.dll+0x2bece0) 0x14e3e0940=2%(spin 0 contention 2608 ntdll.dll+0xd0940 ../dlls/ntdll/threadpool.c: timerqueue.cs)
+[12:49:42.754] [INFO] [prev-tail] [ios_audio] ml1067 slot=0 first 12 words of the last buffer (941 frames asked): 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000
+[12:49:42.754] [INFO] [prev-tail] [ios_audio] ml1065 slot=0 source: 880588 samples, mean|x|=0.0000 peak=0.000 clipped=0 (rate 44100 ch 2 float=0 bits=16)
+[12:49:42.754] [INFO] [prev-tail] [12:42:19.471] [INFO] [hud] layout=4 fps=0 cpu=48 mem=6142/6143 jit=326/560 swap=67 thermal=serious lpm=0 batt=95 t=05:54
+[12:49:42.755] [INFO] [prev-tail] [xp-api-top] 12:42:19.892 4096 samples: ntdll.dll+0x6784c=542360/s ntdll.dll+0x67dcc=541004/s kernelbase.dll+0x6d470=267790/s kernel32.dll+0x26678=9830/s ntdll.dll+0x281ac=5085/s ntdll.dll+0x27cc8=3390/s kernelbase.dll+0x68ac8=2712/s kernelbase.dll+0x1e49c=2034/s kernelbase.dll+0x22b7c=2034/s kernelbase.dll+0x23d88=2034/s kernelbase.dll+0x51d48=1695/s kernelbase.dll+0x68c50=1695/s kernelbase.dll+0
+[12:49:42.755] [INFO] [prev-tail] [xp-api-qpc] 12:42:19.892 QPC 506/s gaps <1us 13% <10us 25% <100us 8% <1ms 13% >=1ms 42%; top threads: 014c=243/s(<1us 23% <10us 18%) 0154=188/s(<1us 5% <10us 43%) 01c8=67/s(<1us 0% <10us 0%) 01d4=2/s(<1us 0% <10us 0%)
+[12:49:42.755] [INFO] [prev-tail] [xp-api-cs] 12:42:19.892 55 sampled contended enters (process heap 0x70a3e30000): 0x71f2eeece0=55%(spin 4000 contention 0 mono.dll+0x2bece0) 0x70c158beb0=38%(spin 0 contention 0) 0x14e3e0940=7%(spin 0 contention 2616 ntdll.dll+0xd0940 ../dlls/ntdll/threadpool.c: timerqueue.cs)
+[12:49:42.756] [INFO] [prev-tail] [ios_audio] get_render_buffer #35000
+[12:49:42.756] [INFO] [prev-tail] [ios_audio] get_current_padding #35000
+[12:49:42.756] [INFO] [prev-tail] D A4 Add SMC interval: 7222220000 - 7223221000
+[12:49:42.756] [INFO] [prev-tail] [waiters] parked=5 over60s=4 rev=ml444
+[12:49:42.756] [INFO] [prev-tail] [waiters]  tid=00c0 addr=0x1513d7408 age=329s INF w0=00000003 w1=00000000
+[12:49:42.756] [INFO] [prev-tail] [waiters]  tid=00bc addr=0x1513d41c8 age=329s INF w0=00000003 w1=00000000
+[12:49:42.757] [INFO] [prev-tail] [waiters]  tid=00cc addr=0x70af2ed5b8 age=329s INF w0=0000000a w1=00000000
+[12:49:42.757] [INFO] [prev-tail] [waiters]  tid=00c8 addr=0x70af2ed5b8 age=329s INF w0=0000000a w1=00000000
+[12:49:42.757] [INFO] [prev-tail] [fault-cost] ml685 emulated-store faults=26576559 total=140360 ms avg=5281 ns dropped=0 (one handler thread serves all threads)
+[12:49:42.781] [INFO] [prev-end] last footprint "[footprint] rev=ml358 phys=6142 MB (peak 6142) internal=3762 MB compressed=2512 MB external=73 MB reusable=1 MB (cycle=176)" | last alive "[freeze] alive t+331s beats=11 gaps=0 iter=1313 gen=1 threads=116 resident=4633MB dbg=DEBUGGED rev=ml525" | last summary none | verdict: unknown
+[12:49:42.805] [INFO] [epic-install] start installed=0 refused=0
+[12:49:42.971] [INFO] [xinput] ml1920 physical controllers enabled=1
+[12:49:42.971] [INFO] [touch-xinput] ml1930 enabled=1
+[12:49:42.972] [INFO] [controllers] hub started: 0 connected, XInput on, keys and mouse off
+[12:49:42.978] [INFO] [steam-library] start signed-in=1 cached=17
+[12:49:43.007] [INFO] [bcd-ui] shown games=18 downloads=0
+[12:49:43.008] [INFO] CS_DEBUGGED flag: NOT SET (flags=0x22003305)
+[12:49:43.008] [INFO] SIGTRAP handler installed (no debugger)
+[12:49:43.008] [INFO] Checking entitlements...
+[12:49:43.008] [DBG]   allow-jit: false (macOS-only, inert on iOS)
+[12:49:43.009] [OK]   increased-memory-limit: true
+[12:49:43.009] [DBG]   extended-virtual-addressing: false
+[12:49:43.009] [DBG]   increased-debugging-memory-limit: false
+[12:49:43.009] [INFO] [build] v0.1.721 (721)
+[12:49:43.010] [INFO] [device] model=iPhone18,5 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=7709MB available=6118MB cores=6
+[12:49:43.010] [INFO] [device] address-map=[0x104454000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[12:49:43.010] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[12:49:43.011] [INFO] [jit-nodebug] debugger-less JIT pool: not here (iOS 27: every device is a TXM device); env.MADEIRA_JIT_NO_DEBUGGER_POOL=1
+[12:49:43.022] [INFO] [device] settings: low-power=0 thermal=nominal screen=1170x2532@3.0x max-fps=60 utc-offset=+01:00 free-disk=101GB stikdebug-url=0
+[12:49:43.026] [INFO] [device] gpu="Apple A19 GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[12:49:43.100] [INFO] [steam-games] installed=2 ready=2
+[12:49:43.104] [INFO] MetalLayer: displaySyncEnabled=false (private API, MeloNX pattern)
+[12:49:43.130] [INFO] [gog-library] start signed-in=0 cached=0 installed=0
+[12:49:43.131] [INFO] [epic-auth] start signed-in=0
+[12:49:43.131] [INFO] [epic-library] start cached=0 listed=0
+[12:49:45.557] [INFO] [steam-playtime] apps=15
+[12:49:45.559] [INFO] [steam-cloud] sync games=2 automatic=1
+[12:49:46.909] [INFO] [steam-cloud] app=255710 cloud-change=0 cloud-files=0 same=0 differ=0 missing-local=0 local-only=0 unmapped=0 patterns=0 roots=- overrides=0 | plan download=0 upload=0 ask=0
+[12:49:46.970] [INFO] [autotune] Cities: Skylines: killed at stage 5 after 331 s; matched swap-8gb-memory-kill-sure,swap-8gb-memory-kill; status stuck; next nothing; kept swap-mb = 3072, swap-mode = 2, swap-min-mb = 1, pool-window-cut = 1; skipped swap-8gb-memory-kill-sure (tried), swap-8gb-memory-kill (its lines were tried); read bcd-log.prev.txt (52323 lines; swap-8gb-memory-kill-sure from line 625, swap-8gb-memory-kill from line 625)
+[12:49:46.971] [INFO] [autotune] the unfinished session's analysis waited 0 ms and took 4290 ms
+[12:49:48.162] [INFO] [steam-cloud] app=1927780 cloud-change=0 cloud-files=0 same=0 differ=0 missing-local=0 local-only=0 unmapped=0 patterns=0 roots=- overrides=0 | plan download=0 upload=0 ask=0
