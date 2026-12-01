@@ -1,0 +1,91 @@
+[04:37:12.117] [INFO] [recs] in use: built-in list v98 (2026-11-24), 422 rules, build 721
+[04:37:12.277] [INFO] [session] the last session of Cities: Skylines did not end cleanly (in front, last start-up phase wine-start 0 s after the start); not asking (turned off)
+[04:37:12.291] [INFO] [prev-tail] the last 60 line(s) of the previous run's log (Cities.exe-2026-12-01_04-24-57.txt), scrubbed:
+[04:37:12.291] [INFO] [prev-tail] err:   [dyn-census]   #31 len=65536 depth=2 eligible=2/0MB inelig=0/0MB wfa=[38568..38570] push(update=19266 recycle=0) reuse=19263/19266 dup=0
+[04:37:12.291] [INFO] [prev-tail] err:   [dyn-census]   #6 len=160 depth=1 eligible=1/0MB inelig=0/0MB wfa=[38564..38564] push(update=3548 recycle=0) reuse=3546/3548 dup=0
+[04:37:12.292] [INFO] [prev-tail] err:   [dyn-census]   #7 len=384 depth=1 eligible=1/0MB inelig=0/0MB wfa=[38570..38570] push(update=6671 recycle=0) reuse=6669/6671 dup=0
+[04:37:12.292] [INFO] [prev-tail] err:   [dyn-census]   #15 len=64 depth=1 eligible=1/0MB inelig=0/0MB wfa=[38558..38558] push(update=2453 recycle=0) reuse=2451/2453 dup=0
+[04:37:12.292] [INFO] [prev-tail] err:   [dyn-census]   #23 len=96 depth=1 eligible=1/0MB inelig=0/0MB wfa=[38564..38564] push(update=3420 recycle=0) reuse=3418/3420 dup=0
+[04:37:12.292] [INFO] [prev-tail] err:   [buf-site] ml683 live buffer bytes by creation site -- sites total 320MB vs owner census 320MB (unaccounted 0MB)
+[04:37:12.292] [INFO] [prev-tail] err:   [buf-site]   d3d11_buffer:CreateBuffer live=274MB / 6700 buffers  avg=41KB  (ever: 7480 / 296MB)
+[04:37:12.293] [INFO] [prev-tail] err:   [buf-site]   StagingResource::pool live=34MB / 136 buffers  avg=256KB  (ever: 15205 / 3383MB)
+[04:37:12.293] [INFO] [prev-tail] err:   [buf-site]   DynamicBuffer::allocate live=12MB / 18 buffers  avg=696KB  (ever: 295 / 21MB)
+[04:37:12.293] [INFO] [prev-tail] err:   [mem-census]   dynamic recycle: reuse-hit=62697 fresh=295 hit-rate=99% | fifo depth=1 max=2 | seq current=38572 coherent=38571 lag-max=6
+[04:37:12.293] [INFO] [prev-tail] err:   [bc-census] ml653 periodic: 13824 BC resources, 59866 subresources
+[04:37:12.293] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM n=7523 83696KB max=512x512 mips=10 arr=1 cube=0 | use def=4688 imm=0 dyn=0 stg=2835 | data y=4688 n=2835 | cpu r=0 w=2835 | bind srv=4688 rt=0 uav=0
+[04:37:12.294] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM_SRGB n=2829 166099KB max=2240x1260 mips=12 arr=1 cube=0 | use def=2829 imm=0 dyn=0 stg=0 | data y=2829 n=0 | cpu r=0 w=0 | bind srv=2829 rt=0 uav=0
+[04:37:12.294] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM n=3178 25337KB max=4096x1024 mips=12 arr=1 cube=0 | use def=288 imm=0 dyn=0 stg=2890 | data y=288 n=2890 | cpu r=0 w=2890 | bind srv=288 rt=0 uav=0
+[04:37:12.294] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM_SRGB n=294 10932KB max=2048x1024 mips=12 arr=1 cube=0 | use def=294 imm=0 dyn=0 stg=0 | data y=294 n=0 | cpu r=0 w=0 | bind srv=294 rt=0 uav=0
+[04:37:12.294] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 71 (BC1_UNORM) x4687
+[04:37:12.294] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 72 (BC1_UNORM_SRGB) x2829
+[04:37:12.294] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 77 (BC3_UNORM) x288
+[04:37:12.295] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 78 (BC3_UNORM_SRGB) x294
+[04:37:12.295] [INFO] [prev-tail] err:   [bc-census] ml653   RUNTIME OPS on BC textures: UpdateSubresource=0 CopyResource=0 CopySubresourceRegion=5725 Map=0
+[04:37:12.295] [INFO] [prev-tail] err:   [bc-census] ml653   TOTAL logical BC bytes = 286066KB
+[04:37:12.295] [INFO] [prev-tail] err:   [bc-census] ml653 periodic: 13888 BC resources, 60292 subresources
+[04:37:12.295] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM n=7561 84841KB max=512x512 mips=10 arr=1 cube=0 | use def=4726 imm=0 dyn=0 stg=2835 | data y=4726 n=2835 | cpu r=0 w=2835 | bind srv=4726 rt=0 uav=0
+[04:37:12.296] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM_SRGB n=2855 166898KB max=2240x1260 mips=12 arr=1 cube=0 | use def=2855 imm=0 dyn=0 stg=0 | data y=2855 n=0 | cpu r=0 w=0 | bind srv=2855 rt=0 uav=0
+[04:37:12.296] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM n=3178 25337KB max=4096x1024 mips=12 arr=1 cube=0 | use def=288 imm=0 dyn=0 stg=2890 | data y=288 n=2890 | cpu r=0 w=2890 | bind srv=288 rt=0 uav=0
+[04:37:12.296] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM_SRGB n=294 10932KB max=2048x1024 mips=12 arr=1 cube=0 | use def=294 imm=0 dyn=0 stg=0 | data y=294 n=0 | cpu r=0 w=0 | bind srv=294 rt=0 uav=0
+[04:37:12.296] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 71 (BC1_UNORM) x4725
+[04:37:12.296] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 72 (BC1_UNORM_SRGB) x2855
+[04:37:12.296] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 77 (BC3_UNORM) x288
+[04:37:12.297] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 78 (BC3_UNORM_SRGB) x294
+[04:37:12.297] [INFO] [prev-tail] err:   [bc-census] ml653   RUNTIME OPS on BC textures: UpdateSubresource=0 CopyResource=0 CopySubresourceRegion=5725 Map=0
+[04:37:12.297] [INFO] [prev-tail] err:   [bc-census] ml653   TOTAL logical BC bytes = 288010KB
+[04:37:12.297] [INFO] [prev-tail] err:   [bc-census] ml653 periodic: 13952 BC resources, 60687 subresources
+[04:37:12.297] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM n=7602 85209KB max=512x512 mips=10 arr=1 cube=0 | use def=4767 imm=0 dyn=0 stg=2835 | data y=4767 n=2835 | cpu r=0 w=2835 | bind srv=4767 rt=0 uav=0
+[04:37:12.298] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM_SRGB n=2878 167282KB max=2240x1260 mips=12 arr=1 cube=0 | use def=2878 imm=0 dyn=0 stg=0 | data y=2878 n=0 | cpu r=0 w=0 | bind srv=2878 rt=0 uav=0
+[04:37:12.298] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM n=3178 25337KB max=4096x1024 mips=12 arr=1 cube=0 | use def=288 imm=0 dyn=0 stg=2890 | data y=288 n=2890 | cpu r=0 w=2890 | bind srv=288 rt=0 uav=0
+[04:37:12.298] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM_SRGB n=294 10932KB max=2048x1024 mips=12 arr=1 cube=0 | use def=294 imm=0 dyn=0 stg=0 | data y=294 n=0 | cpu r=0 w=0 | bind srv=294 rt=0 uav=0
+[04:37:12.298] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 71 (BC1_UNORM) x4766
+[04:37:12.298] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 72 (BC1_UNORM_SRGB) x2878
+[04:37:12.298] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 77 (BC3_UNORM) x288
+[04:37:12.299] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 78 (BC3_UNORM_SRGB) x294
+[04:37:12.299] [INFO] [prev-tail] err:   [bc-census] ml653   RUNTIME OPS on BC textures: UpdateSubresource=0 CopyResource=0 CopySubresourceRegion=5725 Map=0
+[04:37:12.299] [INFO] [prev-tail] err:   [bc-census] ml653   TOTAL logical BC bytes = 288762KB
+[04:37:12.299] [INFO] [prev-tail] err:   [mip-clamp] ml675 #8192 logical 8x8 mips 4 -> physical 4x4 mips 3 arr=1
+[04:37:12.299] [INFO] [prev-tail] err:   [bc-census] ml653 periodic: 14016 BC resources, 61094 subresources
+[04:37:12.299] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM n=7642 85666KB max=512x512 mips=10 arr=1 cube=0 | use def=4807 imm=0 dyn=0 stg=2835 | data y=4807 n=2835 | cpu r=0 w=2835 | bind srv=4807 rt=0 uav=0
+[04:37:12.300] [INFO] [prev-tail] err:   [bc-census] ml653   BC1_UNORM_SRGB n=2900 168088KB max=2240x1260 mips=12 arr=1 cube=0 | use def=2900 imm=0 dyn=0 stg=0 | data y=2900 n=0 | cpu r=0 w=0 | bind srv=2900 rt=0 uav=0
+[04:37:12.300] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM n=3178 25337KB max=4096x1024 mips=12 arr=1 cube=0 | use def=288 imm=0 dyn=0 stg=2890 | data y=288 n=2890 | cpu r=0 w=2890 | bind srv=288 rt=0 uav=0
+[04:37:12.300] [INFO] [prev-tail] err:   [bc-census] ml653   BC3_UNORM_SRGB n=296 10979KB max=2048x1024 mips=12 arr=1 cube=0 | use def=296 imm=0 dyn=0 stg=0 | data y=296 n=0 | cpu r=0 w=0 | bind srv=296 rt=0 uav=0
+[04:37:12.300] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 71 (BC1_UNORM) x4807
+[04:37:12.300] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 72 (BC1_UNORM_SRGB) x2899
+[04:37:12.301] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 77 (BC3_UNORM) x288
+[04:37:12.301] [INFO] [prev-tail] err:   [bc-census] ml653   SRV view fmt 78 (BC3_UNORM_SRGB) x296
+[04:37:12.301] [INFO] [prev-tail] err:   [bc-census] ml653   RUNTIME OPS on BC textures: UpdateSubresource=0 CopyResource=0 CopySubresourceRegion=5725 Map=0
+[04:37:12.301] [INFO] [prev-tail] err:   [bc-census] ml653   TOTAL logical BC bytes = 290072KB
+[04:37:12.301] [INFO] [prev-tail] [waiters] parked=8 over60s=4 rev=ml444
+[04:37:12.301] [INFO] [prev-tail] [waiters]  tid=00c8 addr=0x70b244d5b8 age=246s INF w0=00000088 w1=00000000
+[04:37:12.302] [INFO] [prev-tail] [waiters]  tid=00c4 addr=0x70b244d5b8 age=246s INF w0=00000088 w1=00000000
+[04:37:12.302] [INFO] [prev-tail] [waiters]  tid=0204 addr=0x70b244d5b8 age=246s INF w0=00000088 w1=00000000
+[04:37:12.302] [INFO] [prev-tail] [waiters]  tid=0288 addr=0x70b244d5b8 age=246s INF w0=00000088 w1=00000000
+[04:37:12.326] [INFO] [prev-end] last footprint "[footprint] rev=ml358 phys=6014 MB (peak 6014) internal=1835 MB compressed=1885 MB external=974 MB reusable=0 MB (cycle=272)" | last alive "[freeze] alive t+541s beats=18 gaps=0 iter=2136 gen=1 threads=119 resident=3344MB dbg=DEBUGGED rev=ml525" | last summary none | verdict: unknown
+[04:37:12.351] [INFO] [epic-install] start installed=0 refused=0
+[04:37:12.472] [INFO] [xinput] ml1920 physical controllers enabled=1
+[04:37:12.473] [INFO] [touch-xinput] ml1930 enabled=1
+[04:37:12.474] [INFO] [controllers] hub started: 0 connected, XInput on, keys and mouse off
+[04:37:12.485] [INFO] [steam-library] start signed-in=1 cached=17
+[04:37:12.524] [INFO] [bcd-ui] shown games=18 downloads=0
+[04:37:12.525] [INFO] CS_DEBUGGED flag: NOT SET (flags=0x22003305)
+[04:37:12.525] [INFO] SIGTRAP handler installed (no debugger)
+[04:37:12.525] [INFO] Checking entitlements...
+[04:37:12.526] [DBG]   allow-jit: false (macOS-only, inert on iOS)
+[04:37:12.526] [OK]   increased-memory-limit: true
+[04:37:12.526] [DBG]   extended-virtual-addressing: false
+[04:37:12.526] [DBG]   increased-debugging-memory-limit: false
+[04:37:12.526] [INFO] [build] v0.1.721 (721)
+[04:37:12.526] [INFO] [device] model=iPhone18,5 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=7709MB available=6118MB cores=6
+[04:37:12.527] [INFO] [device] address-map=[0x104540000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[04:37:12.527] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[04:37:12.528] [INFO] [jit-nodebug] debugger-less JIT pool: not here (iOS 27: every device is a TXM device); env.MADEIRA_JIT_NO_DEBUGGER_POOL=1
+[04:37:12.548] [INFO] [device] settings: low-power=0 thermal=fair screen=1170x2532@3.0x max-fps=60 utc-offset=+01:00 free-disk=97GB stikdebug-url=0
+[04:37:12.553] [INFO] [device] gpu="Apple A19 GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[04:37:12.660] [INFO] [steam-games] installed=2 ready=2
+[04:37:12.664] [INFO] MetalLayer: displaySyncEnabled=false (private API, MeloNX pattern)
+[04:37:12.701] [INFO] [gog-library] start signed-in=0 cached=0 installed=0
+[04:37:12.702] [INFO] [epic-auth] start signed-in=0
+[04:37:12.702] [INFO] [epic-library] start cached=0 listed=0
+[04:37:20.828] [INFO] [autotune] Cities: Skylines: killed at stage 5 after 541 s; matched swap-8gb-memory-kill-sure,swap-8gb-memory-kill; status stuck; next nothing; kept swap-mb = 3072, swap-mode = 2, swap-min-mb = 1, pool-window-cut = 1; skipped swap-8gb-memory-kill-sure (tried), swap-8gb-memory-kill (its lines were tried); read bcd-log.prev.txt (67110 lines; swap-8gb-memory-kill-sure from line 700, swap-8gb-memory-kill from line 700)
+[04:37:20.829] [INFO] [autotune] the unfinished session's analysis waited 0 ms and took 8601 ms
