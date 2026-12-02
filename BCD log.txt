@@ -1,0 +1,94 @@
+[17:34:31.104] [INFO] [recs] in use: built-in list v98 (2026-11-24), 422 rules, build 721
+[17:34:31.181] [INFO] [session] the last session of Cities: Skylines II did not end cleanly (in the background, last start-up phase wine-start 0 s after the start); asking whether to send its log
+[17:34:31.196] [INFO] [prev-tail] the last 60 line(s) of the previous run's log (vswhere.exe-2026-12-02_17-30-59.txt), scrubbed:
+[17:34:31.196] [INFO] [prev-tail] [waiters] parked=227 over60s=215 rev=ml444
+[17:34:31.196] [INFO] [prev-tail] [waiters]  tid=0138 addr=0x15265f4c8 age=201s INF w0=0000008f w1=00000000
+[17:34:31.197] [INFO] [prev-tail] [waiters]  tid=0134 addr=0x15265e888 age=201s INF w0=0000008e w1=00000000
+[17:34:31.197] [INFO] [prev-tail] [waiters]  tid=0144 addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.197] [INFO] [prev-tail] [waiters]  tid=0140 addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.197] [INFO] [prev-tail] [waiters]  tid=01d0 addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.197] [INFO] [prev-tail] [waiters]  tid=01ec addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.197] [INFO] [prev-tail] [waiters]  tid=01f0 addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.198] [INFO] [prev-tail] [waiters]  tid=01dc addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.198] [INFO] [prev-tail] [waiters]  tid=01e4 addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.198] [INFO] [prev-tail] [waiters]  tid=01e8 addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.198] [INFO] [prev-tail] [waiters]  tid=01e0 addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.198] [INFO] [prev-tail] [waiters]  tid=01f4 addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.198] [INFO] [prev-tail] [waiters]  tid=01d8 addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.199] [INFO] [prev-tail] [waiters]  tid=0228 addr=0x714ab655a8 age=203s INF w0=00000190 w1=00000000
+[17:34:31.199] [INFO] [prev-tail] [waiters]  tid=023c addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.199] [INFO] [prev-tail] [waiters]  tid=0240 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.199] [INFO] [prev-tail] [waiters]  tid=0244 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.199] [INFO] [prev-tail] [waiters]  tid=0238 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.200] [INFO] [prev-tail] [waiters]  tid=0248 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.200] [INFO] [prev-tail] [waiters]  tid=024c addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.200] [INFO] [prev-tail] [waiters]  tid=0250 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.200] [INFO] [prev-tail] [waiters]  tid=0254 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.200] [INFO] [prev-tail] [waiters]  tid=0258 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.200] [INFO] [prev-tail] [waiters]  tid=025c addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.201] [INFO] [prev-tail] [waiters]  tid=0260 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.201] [INFO] [prev-tail] [waiters]  tid=0264 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.201] [INFO] [prev-tail] [waiters]  tid=0268 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.201] [INFO] [prev-tail] [waiters]  tid=026c addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.201] [INFO] [prev-tail] [waiters]  tid=0270 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.202] [INFO] [prev-tail] [waiters]  tid=0274 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.202] [INFO] [prev-tail] [waiters]  tid=0278 addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.202] [INFO] [prev-tail] [waiters]  tid=027c addr=0x72920a0f70 age=202s INF w0=00000000 w1=00000000
+[17:34:31.202] [INFO] [prev-tail] [ca-shmem-probe] rev=ml896 tag51+purg: kr=0 0x111fc4000 | tag51: kr=0 0x11b4e0000 | purg: kr=0 0x11b4fc000 | plain: kr=0 0x11b5f4000 (cycle=120)
+[17:34:31.202] [INFO] [prev-tail] [phys-map] rev=ml359 cycle=120 regions=86667 total_dirty=3106 MB (walk 128 ms; next in 30 cycles, MADEIRA_WARMER_SWEEP_CYCLES)
+[17:34:31.203] [INFO] [prev-tail] [phys-map]   0x70b3d54000+0xc2ac000 dirty=194 MB res=106 MB swap=87 MB tag=0
+[17:34:31.203] [INFO] [prev-tail] [phys-map]   0x133c00000+0x2000000 dirty=32 MB res=0 MB swap=31 MB tag=100
+[17:34:31.203] [INFO] [prev-tail] [phys-map]   0x131c00000+0x2000000 dirty=32 MB res=0 MB swap=32 MB tag=100
+[17:34:31.203] [INFO] [prev-tail] [phys-map]   0x1277e0000+0x2000000 dirty=32 MB res=0 MB swap=32 MB tag=100
+[17:34:31.203] [INFO] [prev-tail] [phys-map]   0x7073d4c000+0xc2b4000 dirty=40 MB res=32 MB swap=7 MB tag=0
+[17:34:31.204] [INFO] [prev-tail] [phys-map]   0x73f5ba0000+0x49dc000 dirty=73 MB res=2 MB swap=71 MB tag=0
+[17:34:31.204] [INFO] [prev-tail] [phys-map]   0x12fc00000+0x2000000 dirty=32 MB res=0 MB swap=32 MB tag=100
+[17:34:31.204] [INFO] [prev-tail] [phys-map]   0x70b0000000+0x3d54000 dirty=59 MB res=54 MB swap=5 MB tag=0
+[17:34:31.204] [INFO] [prev-tail] [phys-map]   0x7070000000+0x3d4c000 dirty=58 MB res=42 MB swap=16 MB tag=0
+[17:34:31.204] [INFO] [prev-tail] [phys-map]   0x12dc00000+0x2000000 dirty=32 MB res=0 MB swap=32 MB tag=100
+[17:34:31.204] [INFO] [prev-tail] [phys-map]   0x71e9ab0000+0x3b58000 dirty=59 MB res=0 MB swap=59 MB tag=0
+[17:34:31.205] [INFO] [prev-tail] [phys-map]   0x12bc00000+0x2000000 dirty=32 MB res=0 MB swap=32 MB tag=100
+[17:34:31.205] [INFO] [prev-tail] [phys-map]   tag 0 totals rev=ml677 dirty=2782 MB res=6067 MB swap=998 MB
+[17:34:31.205] [INFO] [prev-tail] [phys-map]   tag 2 totals rev=ml677 dirty=66 MB res=56 MB swap=12 MB
+[17:34:31.205] [INFO] [prev-tail] [phys-map]   tag 100 totals rev=ml677 dirty=217 MB res=24 MB swap=192 MB
+[17:34:31.205] [INFO] [prev-tail] [phys-map] bands rev=ml360 (dirty/res MB): poolRX=592/536 poolRW=592/536 hostlow=335/1298 guest=1206/1056 pa=10/14 fex=370/2745 other=0/0
+[17:34:31.206] [INFO] [prev-tail] [phys-map]   ml1074 hostlow dirtiest: 0x12bc00000+0x2000000=32MB(tag100,prot3) 0x1277e0000+0x2000000=32MB(tag100,prot3) 0x12dc00000+0x2000000=32MB(tag100,prot3) 0x12fc00000+0x2000000=32MB(tag100,prot3)
+[17:34:31.206] [INFO] [prev-tail] [phys-map]   ml1074 pa dirtiest: 0x797b9c0000+0xb8000=0MB(tag0,prot1) 0x797bb6c000+0x1e4000=1MB(tag0,prot1) 0x797b8b4000+0xf8000=0MB(tag0,prot1) 0x797b800000+0xb0000=0MB(tag0,prot1)
+[17:34:31.206] [INFO] [prev-tail] [holes<64G] rev=ml894 free=427 MB largest=278 MB gaps>=128K=19 lowest=0x11b4e0000+0x40000 (cycle=120)
+[17:34:31.207] [INFO] [prev-tail] [swap] ml1077 stats: 20156 MB file-backed now (peak 21115), 1654 extents, file used 14965 of 131072 MB, backs 1937 releases 286 unbacks 2 refused 0 | coverage broad: disk 695 MB of 4096 cap, reservations 1937, holes 10201, disk-full refusals 0 | ml1258 churn: 1 sizes, 160 blocks left anonymous | committed data in the file 5002 MB (peak 5373), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[17:34:31.207] [INFO] [prev-tail] [swap] ml1150 pool: 5866 MB in use (peak 6143), 679 takes, 0 guarded, 29041 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 124 reservations under the file's floor (32 MB) | 1687 FEX arena reservations (9666 MB) | system has 6604 MB available
+[17:34:31.208] [INFO] [prev-tail] [swap] census file-backed now=20156MB peak=21115MB extents=1654 file=14965/4096MB free=23 merges=42 | commit MB by reason: backed=2488 small=400 band=0 fex/jit=10 prot=11 view=0 recommit=6 present=115409 refused=0 mapfail=0 churn=0 | reserve-backed 1937 (30945MB) holes=10201 disk=695MB committed=5002MB kept-in-memory=0MB past-cap=0MB churn-sizes=1 | reservations not taken whole MB: prot=11 view=0 
+[17:34:31.208] [INFO] [prev-tail] [malloc-zones] ml1071 9 zones (>=4 MB in use shown): DefaultMallocZone:used=60MB/alloc=124MB/blocks=292568
+[17:34:31.208] [INFO] [prev-tail] [ios_audio] bg keepalive=0 mute=1 halt=1 clients=0 -> endpoint stopped
+[17:34:31.208] [INFO] [prev-tail] [17:34:23.560] [INFO] [session] length=243s partial=1 play=6s frames=30 avg=13.5 worst=4268ms stalls=1/4s peak=2720MB limit=12287MB thermal=nominal lpm=0 res=1152x800 cap=60 game=Cities: Skylines II
+[17:34:31.234] [INFO] [prev-end] last footprint "[footprint] rev=ml358 phys=2189 MB (peak 2697) internal=1849 MB compressed=1130 MB external=2976 MB reusable=2 MB (cycle=120)" | last alive "[freeze] alive t+241s beats=8 gaps=0 iter=952 gen=1 threads=278 resident=4828MB dbg=DEBUGGED rev=ml525" | last summary "[INFO] [session] length=243s partial=1 play=6s frames=30 avg=13.5 worst=4268ms stalls=1/4s peak=2720MB limit=12287MB thermal=nominal lpm=0 res=1152x800 cap=60 g" | verdict: no memory pressure (17 % of the limit)
+[17:34:31.255] [INFO] [epic-install] start installed=0 refused=0
+[17:34:31.353] [INFO] [xinput] ml1920 physical controllers enabled=1
+[17:34:31.354] [INFO] [touch-xinput] ml1930 enabled=1
+[17:34:31.354] [INFO] [controllers] hub started: 0 connected, XInput on, keys and mouse off
+[17:34:31.364] [INFO] [steam-library] start signed-in=1 cached=17
+[17:34:31.397] [INFO] [bcd-ui] shown games=18 downloads=0
+[17:34:31.398] [INFO] CS_DEBUGGED flag: NOT SET (flags=0x22003305)
+[17:34:31.398] [INFO] SIGTRAP handler installed (no debugger)
+[17:34:31.398] [INFO] Checking entitlements...
+[17:34:31.398] [DBG]   allow-jit: false (macOS-only, inert on iOS)
+[17:34:31.398] [OK]   increased-memory-limit: true
+[17:34:31.399] [DBG]   extended-virtual-addressing: false
+[17:34:31.399] [DBG]   increased-debugging-memory-limit: false
+[17:34:31.399] [INFO] [build] v0.1.721 (721)
+[17:34:31.399] [INFO] [device] model=iPad16,8 idiom=pad os=iPadOS Version 27.2 (Build 24B119) ram=11862MB available=12262MB cores=8
+[17:34:31.399] [INFO] [device] address-map=[0x1004fc000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[17:34:31.400] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[17:34:31.400] [INFO] [jit-nodebug] debugger-less JIT pool: not here (iOS 27: every device is a TXM device); env.MADEIRA_JIT_NO_DEBUGGER_POOL=1
+[17:34:31.420] [INFO] [device] settings: low-power=0 thermal=nominal screen=1640x2360@2.0x max-fps=60 utc-offset=+01:00 free-disk=100GB stikdebug-url=0
+[17:34:31.423] [INFO] [device] gpu="Apple M4 GPU" family=apple9 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[17:34:31.535] [INFO] [steam-games] installed=2 ready=2
+[17:34:31.569] [INFO] [gog-library] start signed-in=0 cached=0 installed=0
+[17:34:31.569] [INFO] [epic-auth] start signed-in=0
+[17:34:31.569] [INFO] [epic-library] start cached=0 listed=0
+[17:34:31.585] [INFO] MetalLayer: displaySyncEnabled=false (private API, MeloNX pattern)
+[17:34:33.180] [INFO] [steam-playtime] apps=15
+[17:34:33.181] [INFO] [steam-cloud] sync games=2 automatic=1
+[17:34:33.936] [INFO] [steam-cloud] app=255710 cloud-change=0 cloud-files=0 same=0 differ=0 missing-local=0 local-only=0 unmapped=0 patterns=0 roots=- overrides=0 | plan download=0 upload=0 ask=0
+[17:34:34.454] [INFO] [autotune] the unfinished session's analysis waited 0 ms and took 3275 ms
+[17:34:34.725] [INFO] [steam-cloud] app=949230 cloud-change=0 cloud-files=0 same=0 differ=0 missing-local=0 local-only=0 unmapped=0 patterns=0 roots=- overrides=0 | plan download=0 upload=0 ask=0
