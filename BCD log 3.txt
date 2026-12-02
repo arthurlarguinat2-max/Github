@@ -1,0 +1,94 @@
+[22:03:28.651] [INFO] [recs] in use: built-in list v98 (2026-11-24), 422 rules, build 721
+[22:03:28.730] [INFO] [session] the last session of Cities: Skylines II did not end cleanly (in the background, last start-up phase wine-start 0 s after the start); asking whether to send its log
+[22:03:28.744] [INFO] [prev-tail] the last 60 line(s) of the previous run's log (vswhere.exe-2026-12-02_21-55-43.txt), scrubbed:
+[22:03:28.745] [INFO] [prev-tail] [waiters]  tid=0214 addr=0x714d1d55a8 age=457s INF w0=00000190 w1=00000000
+[22:03:28.745] [INFO] [prev-tail] [waiters]  tid=0220 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.745] [INFO] [prev-tail] [waiters]  tid=021c addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.745] [INFO] [prev-tail] [waiters]  tid=0224 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.746] [INFO] [prev-tail] [waiters]  tid=0228 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.746] [INFO] [prev-tail] [waiters]  tid=022c addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.746] [INFO] [prev-tail] [waiters]  tid=0230 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.746] [INFO] [prev-tail] [waiters]  tid=0234 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.746] [INFO] [prev-tail] [waiters]  tid=0238 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.746] [INFO] [prev-tail] [waiters]  tid=023c addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.747] [INFO] [prev-tail] [waiters]  tid=0240 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.747] [INFO] [prev-tail] [waiters]  tid=0244 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.747] [INFO] [prev-tail] [waiters]  tid=0248 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.747] [INFO] [prev-tail] [waiters]  tid=024c addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.747] [INFO] [prev-tail] [waiters]  tid=0250 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.747] [INFO] [prev-tail] [waiters]  tid=0254 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.748] [INFO] [prev-tail] [waiters]  tid=0258 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.748] [INFO] [prev-tail] [waiters]  tid=025c addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.748] [INFO] [prev-tail] [waiters]  tid=0260 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.748] [INFO] [prev-tail] [waiters]  tid=0264 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.748] [INFO] [prev-tail] [waiters]  tid=0268 addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.748] [INFO] [prev-tail] [waiters]  tid=026c addr=0x72940a0f70 age=456s INF w0=00000000 w1=00000000
+[22:03:28.749] [INFO] [prev-tail] 01ac:err:sync:RtlpWaitForCriticalSection section 00000071EF894128 "?" wait timed out in thread 01ac, blocked by 00ac, retrying (60 sec)
+[22:03:28.749] [INFO] [prev-tail] [hwinput] keyboard focus: elsewhere (app inactive)
+[22:03:28.749] [INFO] [prev-tail] [waiters] parked=224 over60s=212 rev=ml444
+[22:03:28.749] [INFO] [prev-tail] [waiters]  tid=0138 addr=0x15265fa88 age=458s INF w0=0000008d w1=00000000
+[22:03:28.749] [INFO] [prev-tail] [waiters]  tid=0134 addr=0x15265c508 age=458s INF w0=0000008d w1=00000000
+[22:03:28.750] [INFO] [prev-tail] [waiters]  tid=0144 addr=0x714d1d55a8 age=459s INF w0=00000190 w1=00000000
+[22:03:28.750] [INFO] [prev-tail] [waiters]  tid=0140 addr=0x714d1d55a8 age=459s INF w0=00000190 w1=00000000
+[22:03:28.750] [INFO] [prev-tail] [waiters]  tid=01c8 addr=0x714d1d55a8 age=459s INF w0=00000190 w1=00000000
+[22:03:28.750] [INFO] [prev-tail] [waiters]  tid=01cc addr=0x714d1d55a8 age=459s INF w0=00000190 w1=00000000
+[22:03:28.750] [INFO] [prev-tail] [waiters]  tid=01d4 addr=0x714d1d55a8 age=459s INF w0=00000190 w1=00000000
+[22:03:28.750] [INFO] [prev-tail] [waiters]  tid=01dc addr=0x714d1d55a8 age=459s INF w0=00000190 w1=00000000
+[22:03:28.751] [INFO] [prev-tail] [waiters]  tid=01d8 addr=0x714d1d55a8 age=459s INF w0=00000190 w1=00000000
+[22:03:28.751] [INFO] [prev-tail] [waiters]  tid=01d0 addr=0x714d1d55a8 age=459s INF w0=00000190 w1=00000000
+[22:03:28.751] [INFO] [prev-tail] [waiters]  tid=0214 addr=0x714d1d55a8 age=459s INF w0=00000190 w1=00000000
+[22:03:28.751] [INFO] [prev-tail] [waiters]  tid=0220 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.751] [INFO] [prev-tail] [waiters]  tid=021c addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.752] [INFO] [prev-tail] [waiters]  tid=0224 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.752] [INFO] [prev-tail] [waiters]  tid=0228 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.752] [INFO] [prev-tail] [waiters]  tid=022c addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.752] [INFO] [prev-tail] [waiters]  tid=0230 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.752] [INFO] [prev-tail] [waiters]  tid=0234 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.752] [INFO] [prev-tail] [waiters]  tid=0238 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.753] [INFO] [prev-tail] [waiters]  tid=023c addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.753] [INFO] [prev-tail] [waiters]  tid=0240 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.753] [INFO] [prev-tail] [waiters]  tid=0244 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.753] [INFO] [prev-tail] [waiters]  tid=0248 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.753] [INFO] [prev-tail] [waiters]  tid=024c addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.754] [INFO] [prev-tail] [waiters]  tid=0250 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.754] [INFO] [prev-tail] [waiters]  tid=0254 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.754] [INFO] [prev-tail] [waiters]  tid=0258 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.754] [INFO] [prev-tail] [waiters]  tid=025c addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.754] [INFO] [prev-tail] [waiters]  tid=0260 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.754] [INFO] [prev-tail] [waiters]  tid=0264 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.755] [INFO] [prev-tail] [waiters]  tid=0268 addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.755] [INFO] [prev-tail] [waiters]  tid=026c addr=0x72940a0f70 age=458s INF w0=00000000 w1=00000000
+[22:03:28.755] [INFO] [prev-tail] 01a0:err:sync:RtlpWaitForCriticalSection section 00000071EF894128 "?" wait timed out in thread 01a0, blocked by 00ac, retrying (60 sec)
+[22:03:28.755] [INFO] [prev-tail] [ios_audio] bg keepalive=0 mute=1 halt=1 clients=0 -> endpoint stopped
+[22:03:28.756] [INFO] [prev-tail] [22:03:24.779] [INFO] [session] length=498s partial=1 play=6s frames=30 avg=14.5 worst=4128ms stalls=1/4s peak=2628MB limit=12287MB thermal=nominal lpm=0 res=1152x800 cap=60 game=Cities: Skylines II
+[22:03:28.781] [INFO] [prev-end] last footprint "[footprint] rev=ml358 phys=2124 MB (peak 2606) internal=1770 MB compressed=1051 MB external=2928 MB reusable=2 MB (cycle=245)" | last alive "[freeze] alive t+482s beats=16 gaps=0 iter=1904 gen=1 threads=273 resident=4701MB dbg=DEBUGGED rev=ml525" | last summary "[INFO] [session] length=498s partial=1 play=6s frames=30 avg=14.5 worst=4128ms stalls=1/4s peak=2628MB limit=12287MB thermal=nominal lpm=0 res=1152x800 cap=60 g" | verdict: no memory pressure (17 % of the limit)
+[22:03:28.796] [INFO] [epic-install] start installed=0 refused=0
+[22:03:28.896] [INFO] [xinput] ml1920 physical controllers enabled=1
+[22:03:28.896] [INFO] [touch-xinput] ml1930 enabled=1
+[22:03:28.897] [INFO] [controllers] hub started: 0 connected, XInput on, keys and mouse off
+[22:03:28.907] [INFO] [steam-library] start signed-in=1 cached=17
+[22:03:28.938] [INFO] [bcd-ui] shown games=18 downloads=0
+[22:03:28.939] [INFO] CS_DEBUGGED flag: NOT SET (flags=0x22003305)
+[22:03:28.939] [INFO] SIGTRAP handler installed (no debugger)
+[22:03:28.939] [INFO] Checking entitlements...
+[22:03:28.939] [DBG]   allow-jit: false (macOS-only, inert on iOS)
+[22:03:28.939] [OK]   increased-memory-limit: true
+[22:03:28.939] [DBG]   extended-virtual-addressing: false
+[22:03:28.939] [DBG]   increased-debugging-memory-limit: false
+[22:03:28.940] [INFO] [build] v0.1.721 (721)
+[22:03:28.940] [INFO] [device] model=iPad16,8 idiom=pad os=iPadOS Version 27.2 (Build 24B119) ram=11862MB available=12263MB cores=8
+[22:03:28.940] [INFO] [device] address-map=[0x102058000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[22:03:28.941] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[22:03:28.941] [INFO] [jit-nodebug] debugger-less JIT pool: not here (iOS 27: every device is a TXM device); env.MADEIRA_JIT_NO_DEBUGGER_POOL=1
+[22:03:28.960] [INFO] [device] settings: low-power=0 thermal=nominal screen=1640x2360@2.0x max-fps=60 utc-offset=+01:00 free-disk=93GB stikdebug-url=0
+[22:03:28.963] [INFO] [device] gpu="Apple M4 GPU" family=apple9 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[22:03:29.064] [INFO] [steam-games] installed=2 ready=2
+[22:03:29.070] [INFO] MetalLayer: displaySyncEnabled=false (private API, MeloNX pattern)
+[22:03:29.100] [INFO] [gog-library] start signed-in=0 cached=0 installed=0
+[22:03:29.101] [INFO] [epic-auth] start signed-in=0
+[22:03:29.101] [INFO] [epic-library] start cached=0 listed=0
+[22:03:30.002] [INFO] [steam-playtime] apps=15
+[22:03:30.002] [INFO] [steam-cloud] sync games=2 automatic=1
+[22:03:30.853] [INFO] [steam-cloud] app=255710 cloud-change=0 cloud-files=0 same=0 differ=0 missing-local=0 local-only=0 unmapped=0 patterns=0 roots=- overrides=0 | plan download=0 upload=0 ask=0
+[22:03:31.773] [INFO] [steam-cloud] app=949230 cloud-change=0 cloud-files=0 same=0 differ=0 missing-local=0 local-only=0 unmapped=0 patterns=0 roots=- overrides=0 | plan download=0 upload=0 ask=0
+[22:03:33.242] [INFO] [autotune] the unfinished session's analysis waited 0 ms and took 4516 ms
