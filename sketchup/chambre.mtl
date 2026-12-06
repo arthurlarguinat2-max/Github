@@ -1,0 +1,68 @@
+newmtl mur
+Kd 0.9255 0.9020 0.8431
+d 1.0
+
+newmtl sol
+Kd 0.6667 0.6353 0.5961
+d 1.0
+
+newmtl blanc
+Kd 0.9608 0.9608 0.9529
+d 1.0
+
+newmtl pin
+Kd 0.8392 0.6745 0.4706
+d 1.0
+
+newmtl matelas
+Kd 0.4314 0.4235 0.4157
+d 1.0
+
+newmtl couette
+Kd 0.9333 0.9098 0.8431
+d 1.0
+
+newmtl oreiller
+Kd 0.8706 0.8314 0.7255
+d 1.0
+
+newmtl coussin
+Kd 0.1569 0.3725 0.4314
+d 1.0
+
+newmtl rideau
+Kd 0.5882 0.5961 0.6078
+d 1.0
+
+newmtl vitre
+Kd 0.6667 0.7843 0.8627
+d 0.35
+
+newmtl bureau
+Kd 0.1765 0.1843 0.1961
+d 1.0
+
+newmtl noir
+Kd 0.1176 0.1176 0.1255
+d 1.0
+
+newmtl gris
+Kd 0.6863 0.6863 0.6863
+d 1.0
+
+newmtl bleu
+Kd 0.4314 0.5490 0.6275
+d 1.0
+
+newmtl rouge
+Kd 0.7843 0.1373 0.1569
+d 1.0
+
+newmtl fonce
+Kd 0.3137 0.3216 0.3333
+d 1.0
+
+newmtl porte
+Kd 0.9412 0.9333 0.9098
+d 1.0
+
