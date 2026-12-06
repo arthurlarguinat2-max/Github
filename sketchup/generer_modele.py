@@ -24,6 +24,8 @@ MATS = {
     'porte': ((240, 238, 232), 1.0),
     'carrelage': ((70, 72, 75), 1.0), 'miroir': ((200, 215, 220), 1.0),
     'laiton': ((190, 160, 90), 1.0), 'carton': ((190, 160, 120), 1.0),
+    'bois_fonce': ((105, 72, 45), 1.0), 'tapis': ((70, 70, 70), 1.0),
+    'faience': ((235, 228, 205), 1.0), 'canape': ((225, 222, 215), 1.0),
 }
 
 
@@ -194,6 +196,7 @@ def build():
     cs.box('Arceau', sx - 0.28, sy - 0.02, 0.45, 0.02, 0.04, 0.50, 'blanc')
 
     couloir(e)
+    appartement(e)
     return e
 
 
@@ -250,9 +253,10 @@ def couloir(e):
 
     # Portes (fermées)
     p = c.sub('Portes couloir')
-    p.box("Porte d'entrée", CX_E - 0.06, d0, 0, 0.04, d1 - d0, ph - 0.01, 'porte')
+    p.box('Porte chambre 2', CX_E - 0.06, d0, 0, 0.04, d1 - d0, ph - 0.01, 'porte')
     p.box('Porte salon', CX_S + 0.03, d0, 0, 0.04, d1 - d0, ph - 0.01, 'porte')
-    p.box('Porte face (pièce ?)', pw0, yb + 0.03, 0, pw1 - pw0, 0.04, ph - 0.01, 'porte')
+    p.box('Imposte vitrée SdB', pw0 + 0.15, yb + 0.025, 1.55, 0.40, 0.05, 0.35, 'vitre')
+    p.box('Porte salle de bain', pw0, yb + 0.03, 0, pw1 - pw0, 0.04, ph - 0.01, 'porte')
     p.box('Porte WC (imposte)', PI_X0, -0.07, 0, PI_X1 - PI_X0, 0.04, ph - 0.01, 'porte')
     p.box('Imposte vitrée', PI_X0 + 0.15, -0.075, 1.55, 0.40, 0.05, 0.35, 'vitre')
 
@@ -283,6 +287,156 @@ def couloir(e):
     wc.box('Lave-mains', WC_X0, wf - 0.85, 0.75, 0.25, 0.40, 0.12, 'blanc')
     wc.box('Miroir', WC_X0, wf - 0.90, 1.15, 0.01, 0.50, 0.38, 'miroir')
     wc.cyl('Plafonnier WC', xm, wf / 2, H - 0.06, 0.14, 0.05, 'blanc')
+
+
+# ---------------- Reste de l'appartement (d'après la vidéo ; dimensions estimées) ----------------
+# Toutes les pièces à vivre donnent sur la même façade (Y = D, côté fenêtres), dans l'ordre :
+#   chambre 2 (X-)  |  WC  |  ma chambre  |  salon  |  cuisine (X+)
+# Derrière : le couloir, la salle de bain, le placard, puis l'entrée (porte d'entrée) côté cuisine.
+SAL_X0, SAL_X1 = W + EP, 7.40        # salon (le mur droit de ma chambre est le mur TV)
+CUI_X0, CUI_X1 = 7.50, 9.80          # cuisine + entrée
+ENT_Y1 = 0.50                        # l'entrée va de CY0 à ENT_Y1, la cuisine de ENT_Y1+EP à D
+CH2_X0 = -3.60                       # chambre 2 : de CH2_X0 au mur des WC / de ma chambre
+SDB_Y0 = -2.90                       # salle de bain : de SDB_Y0 au mur du couloir
+
+
+def mur_x(g, name, xa, xb, y, ouvertures=()):
+    """Mur le long de X (Y de y à y+EP) ; ouvertures = [(x0, x1, z0, z1), ...]."""
+    xs = xa
+    for (o0, o1, z0, z1) in sorted(ouvertures):
+        if o0 > xs:
+            g.box(name, xs, y, 0, o0 - xs, EP, H, 'mur')
+        if z0 > 0:
+            g.box(name + ' allège', o0, y, 0, o1 - o0, EP, z0, 'mur')
+        g.box(name + ' linteau', o0, y, z1, o1 - o0, EP, H - z1, 'mur')
+        xs = o1
+    if xb > xs:
+        g.box(name, xs, y, 0, xb - xs, EP, H, 'mur')
+
+
+def mur_y(g, name, ya, yb_, x, ouvertures=()):
+    """Mur le long de Y (X de x à x+EP)."""
+    ys = ya
+    for (o0, o1, z0, z1) in sorted(ouvertures):
+        if o0 > ys:
+            g.box(name, x, ys, 0, EP, o0 - ys, H, 'mur')
+        if z0 > 0:
+            g.box(name + ' allège', x, o0, 0, EP, o1 - o0, z0, 'mur')
+        g.box(name + ' linteau', x, o0, z1, EP, o1 - o0, H - z1, 'mur')
+        ys = o1
+    if yb_ > ys:
+        g.box(name, x, ys, 0, EP, yb_ - ys, H, 'mur')
+
+
+def baie(g, name, x0, x1, z0, z1, y=D):
+    """Châssis + vitrage dans le mur de façade."""
+    g.box(name + ' cadre bas', x0, y, z0, x1 - x0, 0.06, 0.05, 'blanc')
+    g.box(name + ' cadre haut', x0, y, z1 - 0.05, x1 - x0, 0.06, 0.05, 'blanc')
+    g.box(name + ' cadre G', x0, y, z0, 0.05, 0.06, z1 - z0, 'blanc')
+    g.box(name + ' cadre D', x1 - 0.05, y, z0, 0.05, 0.06, z1 - z0, 'blanc')
+    g.box(name + ' vitrage', x0 + 0.05, y + 0.03, z0 + 0.05, x1 - x0 - 0.1, 0.01, z1 - z0 - 0.1, 'vitre')
+
+
+def appartement(e):
+    a = e.sub('Appartement')
+    ph = 2.04
+    yb = CY0 - EP
+
+    # ---- Sols ----
+    a.box('Sol salon', SAL_X0, CY0, -0.02, SAL_X1 - SAL_X0, D - CY0, 0.02, 'sol')
+    a.box('Sol coin salon', CX_S + EP, CY0, -0.02, SAL_X0 - CX_S - EP, -EP - CY0, 0.02, 'sol')
+    a.box('Sol entrée', CUI_X0, CY0, -0.02, CUI_X1 - CUI_X0, ENT_Y1 - CY0, 0.02, 'sol')
+    a.box('Sol cuisine', CUI_X0, ENT_Y1 + EP, -0.02, CUI_X1 - CUI_X0, D - ENT_Y1 - EP, 0.02, 'carrelage')
+    a.box('Sol chambre 2', CH2_X0, CY0, -0.02, CX_E - EP - CH2_X0, D - CY0, 0.02, 'sol')
+    a.box('Sol salle de bain', WC_X0, SDB_Y0, -0.02, PL_X0 - EP - WC_X0, yb - SDB_Y0, 0.02, 'carrelage')
+
+    m = a.sub('Murs appartement')
+    # Façade côté fenêtres (ma chambre a déjà la sienne)
+    mur_x(m, 'Façade chambre 2', CH2_X0 - EP, -EP, D, [(CH2_X0 + 0.45, -0.75, 0.88, 2.40)])
+    mur_x(m, 'Façade salon', W + EP, CUI_X0, D, [(3.60, 5.90, 0.88, 2.40), (6.10, 6.95, 0.0, 2.40)])
+    mur_x(m, 'Façade cuisine', CUI_X0, CUI_X1 + EP, D, [(7.80, 8.70, 0.95, 2.40), (8.85, 9.65, 0.0, 2.40)])
+    # Murs arrière
+    mur_x(m, 'Mur arrière chambre 2', CH2_X0 - EP, CX_E - EP, yb)
+    mur_x(m, 'Mur arrière salon', CX_S + EP, CUI_X0, yb)
+    mur_x(m, 'Mur arrière entrée', CUI_X0, CUI_X1 + EP, yb, [(8.75, 9.60, 0.0, 2.10)])
+    # Pignons
+    mur_y(m, 'Pignon chambre 2', yb, D + EP, CH2_X0 - EP)
+    mur_y(m, 'Pignon cuisine', yb, D + EP, CUI_X1)
+    # Salon / entrée+cuisine (passage vers l'entrée + passe-plat)
+    mur_y(m, 'Mur salon/cuisine', yb, D, SAL_X1, [(CY0 + 0.05, CY0 + 0.95, 0.0, ph), (2.00, 2.70, 1.00, 1.50)])
+    # Entrée / cuisine
+    mur_x(m, 'Mur entrée/cuisine', CUI_X0, CUI_X1, ENT_Y1, [(7.70, 8.50, 0.0, ph)])
+    # Salle de bain
+    mur_y(m, 'SdB - côté chambre 2', SDB_Y0 - EP, yb, WC_X0 - EP)
+    mur_x(m, 'SdB - fond', WC_X0 - EP, PL_X0, SDB_Y0 - EP)
+    mur_y(m, 'SdB - côté placard', SDB_Y0, yb - PL_P - EP, PL_X0 - EP)
+
+    # ---- Fenêtres ----
+    f = a.sub('Fenêtres appartement')
+    baie(f, 'Chambre 2', CH2_X0 + 0.45, -0.75, 0.88, 2.40)
+    baie(f, 'Salon', 3.60, 5.90, 0.88, 2.40)
+    baie(f, 'Salon porte-fenêtre', 6.10, 6.95, 0.0, 2.40)
+    baie(f, 'Cuisine', 7.80, 8.70, 0.95, 2.40)
+    baie(f, 'Cuisine porte-fenêtre', 8.85, 9.65, 0.0, 2.40)
+    a.box("Porte d'entrée", 8.75, yb + 0.03, 0, 0.85, 0.05, 2.09, 'porte')
+    a.box('Balcon - dalle', W + EP, D + EP, -0.15, CUI_X1 - W, 1.20, 0.13, 'sol')
+    a.box('Balcon - garde-corps', W + EP, D + EP + 1.15, 0, CUI_X1 - W, 0.05, 1.00, 'blanc')
+
+    # ---- Salon ----
+    s = a.sub('Salon')
+    tx = SAL_X0
+    s.box('Meuble TV', tx, 1.40, 0, 0.42, 1.60, 0.45, 'bois_fonce')
+    s.box('Télévision', tx + 0.10, 1.55, 0.50, 0.05, 1.30, 0.75, 'noir')
+    s.cyl('Applique 1', tx + 0.05, 1.00, 1.90, 0.12, 0.08, 'blanc')
+    s.cyl('Applique 2', tx + 0.05, 3.40, 1.90, 0.12, 0.08, 'blanc')
+    s.box('Étagère bois 1', tx, 0.10, 0, 0.35, 1.10, 1.50, 'bois_fonce')
+    s.box('Étagère bois 2', tx, -0.90, 0, 0.35, 0.80, 1.10, 'bois_fonce')
+    s.box('Tapis', 4.00, 1.30, 0, 1.40, 2.00, 0.01, 'tapis')
+    s.box('Table basse', 4.20, 1.75, 0, 0.60, 1.10, 0.42, 'bois_fonce')
+    s.box('Table basse - verre', 4.25, 1.80, 0.42, 0.50, 1.00, 0.01, 'vitre')
+    s.box('Canapé - assise', 5.30, 1.20, 0, 0.90, 2.10, 0.45, 'canape')
+    s.box('Canapé - dossier', 6.00, 1.20, 0.45, 0.20, 2.10, 0.40, 'canape')
+    s.box('Plaid', 5.40, 1.80, 0.45, 0.60, 1.30, 0.04, 'fonce')
+    s.box('Fauteuil', 3.70, 3.60, 0, 0.70, 0.70, 0.80, 'oreiller')
+    s.box('Étagère blanche', 4.60, CY0, 0, 0.77, 0.39, 1.47, 'blanc')
+    t = s.sub('Table DJ')
+    t.box('Plateau', 5.60, CY0 + 0.05, 0.73, 1.20, 0.60, 0.03, 'pin')
+    for xx in (5.65, 6.71):
+        t.box('Tréteau', xx, CY0 + 0.10, 0, 0.04, 0.50, 0.73, 'pin')
+    t.box('Contrôleur DJ', 5.75, CY0 + 0.15, 0.76, 0.60, 0.35, 0.05, 'noir')
+
+    # ---- Entrée ----
+    en = a.sub('Entrée')
+    en.box('Étagère à chaussures', CUI_X1 - 0.39, -0.60, 0, 0.39, 0.77, 1.47, 'blanc')
+    en.cyl('Portemanteau', 8.20, CY0 + 0.35, 0, 0.02, 1.75, 'noir', 8)
+    en.cyl('Portemanteau - pied', 8.20, CY0 + 0.35, 0, 0.18, 0.30, 'noir', 16)
+    en.box('Tableau électrique', CUI_X0 + 0.01, -0.20, 1.40, 0.08, 0.40, 0.50, 'gris')
+
+    # ---- Cuisine (en longueur, fenêtre + porte-fenêtre au fond) ----
+    k = a.sub('Cuisine')
+    ky0, ky1 = ENT_Y1 + EP, D - 0.95   # s'arrête avant la porte-fenêtre
+    kx = CUI_X1 - 0.60
+    k.box('Plan de travail - caissons', kx, ky0 + 0.30, 0, 0.60, ky1 - ky0 - 0.30, 0.87, 'blanc')
+    k.box('Plan de travail', kx, ky0 + 0.30, 0.87, 0.60, ky1 - ky0 - 0.30, 0.04, 'bureau')
+    k.box('Cuisinière', kx, ky0 + 0.30, 0, 0.60, 0.60, 0.91, 'blanc')
+    k.box('Meubles hauts', CUI_X1 - 0.35, ky0 + 0.30, 1.50, 0.35, 2.40, 0.70, 'blanc')
+    k.box('Hotte', CUI_X1 - 0.45, ky0 + 0.30, 1.40, 0.45, 0.60, 0.10, 'gris')
+    k.box('Faïence', CUI_X1 - 0.01, ky0 + 0.30, 0.91, 0.01, ky1 - ky0 - 0.30, 0.59, 'faience')
+    k.box('Radiateur cuisine', 7.85, D - 0.10, 0.15, 0.80, 0.07, 0.60, 'blanc')
+
+    # ---- Chambre 2 (vide) ----
+    c2 = a.sub('Chambre 2')
+    c2.box('Sac', CH2_X0 + 0.30, 3.60, 0, 0.50, 0.35, 0.35, 'bleu')
+    c2.box('Radiateur chambre 2', CH2_X0 + 0.55, D - 0.10, 0.12, 2.10, 0.07, 0.62, 'blanc')
+
+    # ---- Salle de bain ----
+    b = a.sub('Salle de bain')
+    bx0, bx1 = WC_X0, PL_X0 - EP
+    b.box('Baignoire', bx0, SDB_Y0, 0, 1.70, 0.72, 0.55, 'blanc')
+    b.box('Faïence', bx0, SDB_Y0, 0.55, 1.70, 0.01, 1.20, 'faience')
+    b.box('Lavabo', bx1 - 0.45, SDB_Y0 + 0.85, 0.78, 0.45, 0.55, 0.15, 'blanc')
+    b.box('Miroir', bx1 - 0.01, SDB_Y0 + 0.80, 1.15, 0.01, 0.65, 0.55, 'miroir')
+    b.box('Rideau de douche', bx0 + 1.65, SDB_Y0, 0.55, 0.02, 0.72, 1.45, 'blanc')
 
 
 # ---------------- export COLLADA ----------------
@@ -379,7 +533,8 @@ MM = 1000.0  # ces deux formats sont écrits en millimètres
 ACI = {'mur': 255, 'sol': 253, 'blanc': 7, 'pin': 41, 'matelas': 251, 'couette': 255,
        'oreiller': 51, 'coussin': 140, 'rideau': 9, 'vitre': 151, 'bureau': 250, 'noir': 250,
        'gris': 9, 'bleu': 152, 'rouge': 1, 'fonce': 251, 'porte': 7,
-       'carrelage': 250, 'miroir': 254, 'laiton': 42, 'carton': 32}
+       'carrelage': 250, 'miroir': 254, 'laiton': 42, 'carton': 32,
+       'bois_fonce': 22, 'tapis': 251, 'faience': 51, 'canape': 254}
 
 
 def iter_faces(root):
