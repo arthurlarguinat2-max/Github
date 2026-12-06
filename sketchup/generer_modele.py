@@ -540,10 +540,10 @@ def write_stl(root, path):
 
 
 def write_dxf(root, path):
-    """DXF R12 où chaque objet (mur, meuble, pièce de meuble) est un bloc.
-    SketchUp importe chaque bloc comme un composant séparé, nommé, que l'on peut
-    sélectionner, déplacer, modifier ou supprimer. Chaque pièce de l'appartement
-    est un composant qui contient ses meubles, et chaque pièce a son calque (balise)."""
+    """DXF R12 où chaque objet (mur, meuble, porte, fenêtre, sol) est un bloc à un seul niveau.
+    SketchUp importe chaque bloc comme un composant séparé et nommé : un toucher le
+    sélectionne, on peut le déplacer, le tourner, le supprimer ou l'éclater pour le modifier.
+    Chaque pièce de l'appartement a son calque (balise)."""
     import unicodedata
 
     def ascii_name(s):
@@ -584,34 +584,36 @@ def write_dxf(root, path):
 
     blocks = []
 
-    def define(item, layer):
-        """Écrit le bloc de l'objet et renvoie (nom, point de base)."""
-        pts = list(points(item))
-        base = tuple(min(p[i] for p in pts) for i in range(3))
-        body = []
+    def faces_of(item):
         if isinstance(item, Group):
-            name = block_name(item.name)
             for c in item.children:
-                body.extend(insert(c, layer))
+                yield from faces_of(c)
         else:
-            name = block_name(item[0])
-            body.extend(faces_dxf(item[1], item[2], layer))
-        # Les coordonnées restent absolues : point de base = point d'insertion.
-        blocks.append(f'0\nBLOCK\n8\n{layer}\n2\n{name}\n70\n0\n' + pt(0, base) + f'3\n{name}\n')
-        blocks.extend(body)
-        blocks.append(f'0\nENDBLK\n8\n{layer}\n')
-        return name, base
+            for f in item[2]:
+                yield item[1], f
 
     def insert(item, layer):
-        if not list(points(item)):
+        """Un objet = un bloc à un seul niveau (ses morceaux sont des faces simples)."""
+        pts = list(points(item))
+        if not pts:
             return []
-        name, base = define(item, layer)
+        base = tuple(min(p[i] for p in pts) for i in range(3))
+        name = block_name(item.name if isinstance(item, Group) else item[0])
+        blocks.append(f'0\nBLOCK\n8\n{layer}\n2\n{name}\n70\n0\n' + pt(0, base) + f'3\n{name}\n')
+        for mat, f in faces_of(item):
+            blocks.extend(faces_dxf(mat, [f], layer))
+        blocks.append(f'0\nENDBLK\n8\n{layer}\n')
+        # Coordonnées absolues : point de base = point d'insertion.
         return [f'0\nINSERT\n8\n{layer}\n2\n{name}\n' + pt(0, base)]
 
+    # Chaque meuble, mur, sol, porte ou fenêtre est un composant posé directement dans le modèle ;
+    # la pièce à laquelle il appartient est donnée par son calque (balise).
     entities = []
     for room in root.children:
         layer = ascii_name(room.name if isinstance(room, Group) else room[0])
-        entities.extend(insert(room, layer))
+        objets = room.children if isinstance(room, Group) else [room]
+        for obj in objets:
+            entities.extend(insert(obj, layer))
 
     out = ['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n',
            '0\nSECTION\n2\nBLOCKS\n'] + blocks + ['0\nENDSEC\n', '0\nSECTION\n2\nENTITIES\n'] + entities
