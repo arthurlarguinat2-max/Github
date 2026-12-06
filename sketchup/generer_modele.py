@@ -200,17 +200,17 @@ def build():
 # ---------------- Couloir, placard, niche et WC (devant la porte de la chambre, Y < 0) ----------------
 # Disposition reconstituée d'après les photos ; dimensions estimées (aucune mesure).
 # Le couloir longe le mur de la chambre (axe X). En sortant de la chambre :
-#   - à droite (X-) : la niche à balai (dans le coin de la chambre), puis le couloir jusqu'à
-#     la porte d'entrée, avec une porte à imposte vitrée côté chambre près du fond ;
-#   - en face : le placard (penderie), puis la porte des WC un peu plus loin ;
-#   - à gauche (X+) : la porte du salon au bout du palier.
+#   - à gauche (X+), juste à côté : la porte du salon ;
+#   - en face : le placard (penderie) ;
+#   - à droite (X-) : la niche à balai (dans le coin de la chambre), la porte à imposte
+#     vitrée, puis la porte d'entrée au bout ; les WC de l'autre côté, juste avant l'entrée.
 PORTE_X0 = 1.20                # porte de la chambre : X 1.20 .. 2.03
 NI_X1, NI_Y1 = 0.80, 0.60      # niche à balai : X 0..0.80, Y -EP..0.60
 CY0, CY1 = -1.00, -EP          # couloir : largeur 0.90 m
-CX_E, CX_S = -2.80, 2.40       # porte d'entrée (X-) .. porte du salon (X+)
-PL_X0, PL_X1, PL_P = 0.00, 0.85, 0.70     # placard : X, profondeur
-WC_X0, WC_X1, WC_P = -1.05, -0.10, 1.20   # WC : X, profondeur
-PI_X0, PI_X1 = -2.65, -1.92               # porte à imposte vitrée (côté chambre)
+CX_E, CX_S = -1.00, 2.15       # porte d'entrée (X-) .. porte du salon (X+, à côté de la chambre)
+PL_X0, PL_X1, PL_P = 1.10, 1.95, 0.70     # placard : en face de la porte de la chambre
+WC_X0, WC_X1, WC_P = -1.00, -0.10, 1.20   # WC : au fond à gauche, avant la porte d'entrée
+PI_X0, PI_X1 = -0.88, -0.15               # porte à imposte vitrée : juste après la niche
 
 
 def couloir(e):
@@ -243,8 +243,9 @@ def couloir(e):
     # Placard
     m.box('Placard - fond', PL_X0 - EP, yb - PL_P - EP, 0, PL_X1 - PL_X0 + 2 * EP, EP, H, 'mur')
     m.box('Placard - côté salon', PL_X1, yb - PL_P, 0, EP, PL_P, H, 'mur')
-    # WC (le mur entre WC et placard est commun)
-    m.box('WC/placard', WC_X1, yb - WC_P - EP, 0, EP, WC_P + EP, H, 'mur')
+    m.box('Placard - côté WC', PL_X0 - EP, yb - PL_P, 0, EP, PL_P, H, 'mur')
+    # WC
+    m.box('WC - côté placard', WC_X1, yb - WC_P - EP, 0, EP, WC_P + EP, H, 'mur')
     m.box('WC - fond', WC_X0 - EP, yb - WC_P - EP, 0, WC_X1 - WC_X0 + EP, EP, H, 'mur')
     m.box('WC - côté entrée', WC_X0 - EP, yb - WC_P, 0, EP, WC_P, H, 'mur')
 
@@ -266,8 +267,10 @@ def couloir(e):
     pl.cyl('Ventilateur', PL_X0 + 0.20, yf + 0.20, 0, 0.12, 0.60, 'gris', 12)
     pl.cyl('Applique placard', PL_X0 + 0.02, yb - 0.35, 2.10, 0.15, 0.03, 'blanc')
 
-    # Niche à balai
+    # Niche à balai : balai, étagère à chaussures, aspirateur
     c.cyl('Balai', 0.08, NI_Y1 - 0.05, 0, 0.012, 1.30, 'rouge', 8)
+    c.box('Étagère à chaussures', NI_X1 - 0.30, 0.0, 0, 0.28, 0.58, 0.60, 'blanc')
+    c.box('Aspirateur', 0.15, -0.05, 0, 0.25, 0.40, 0.25, 'rouge')
 
     # WC
     wc = c.sub('WC')
