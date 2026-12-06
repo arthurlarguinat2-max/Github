@@ -9,8 +9,8 @@
 # ajustez les constantes ci-dessous avec vos vraies mesures.
 
 module Chambre
-  W  = 2.60   # largeur de la pièce
-  D  = 3.60   # profondeur de la pièce
+  W  = 3.00   # largeur de la pièce
+  D  = 4.50   # longueur de la pièce (porte -> fenêtre)
   H  = 2.60   # hauteur sous plafond
   EP = 0.10   # épaisseur des murs
 
@@ -91,7 +91,7 @@ module Chambre
     box(murs, 'Mur droit',   W,  -EP, 0, EP, D + 2 * EP, H, m[:mur])
 
     # Mur du fond avec baie (fenêtre)
-    fx0, fx1, fz0, fz1 = 0.35, 2.15, 0.90, 2.40
+    fx0, fx1, fz0, fz1 = 0.45, W - 0.55, 0.90, 2.40
     box(murs, 'Fond - allège',  0,   D, 0,   W,       EP, fz0,     m[:mur])
     box(murs, 'Fond - linteau', 0,   D, fz1, W,       EP, H - fz1, m[:mur])
     box(murs, 'Fond - gauche',  0,   D, fz0, fx0,     EP, fz1 - fz0, m[:mur])
@@ -122,12 +122,12 @@ module Chambre
     box(fen, 'Appui de fenêtre', fx0 - 0.05, D - 0.18, fz0 - 0.03, fx1 - fx0 + 0.10, 0.20, 0.03, m[:pin])
 
     # Radiateur sous la fenêtre
-    box(e, 'Radiateur', 0.45, D - 0.10, 0.15, 1.60, 0.07, 0.60, m[:blanc])
+    box(e, 'Radiateur', fx0 + 0.10, D - 0.10, 0.15, fx1 - fx0 - 0.20, 0.07, 0.60, m[:blanc])
 
     # Rideaux + tringle
     box(e, 'Tringle', fx0 - 0.15, D - 0.14, 2.45, fx1 - fx0 + 0.30, 0.02, 0.02, m[:fonce])
-    box(e, 'Rideau gauche', 0.95, D - 0.15, 0.60, 0.55, 0.04, 1.85, m[:rideau])
-    box(e, 'Rideau droit',  1.65, D - 0.15, 0.60, 0.60, 0.04, 1.85, m[:rideau])
+    box(e, 'Rideau gauche', fx0 + 0.65, D - 0.15, 0.60, 0.55, 0.04, 1.85, m[:rideau])
+    box(e, 'Rideau droit',  fx1 - 0.65, D - 0.15, 0.60, 0.60, 0.04, 1.85, m[:rideau])
 
     # ----- Étagère à cases (type cube 4 x 5) contre le mur gauche -----
     et = sub(e, 'Étagère à cases')
@@ -135,7 +135,7 @@ module Chambre
     ncol, nrow = 4, 5
     ly = 2 * te + ncol * cell + (ncol - 1) * ti
     lz = 2 * te + nrow * cell + (nrow - 1) * ti
-    y0 = 1.25
+    y0 = D - 0.55 - ly
     box(et, 'Côté avant',  0, y0, 0, prof, te, lz, m[:blanc])
     box(et, 'Côté arrière',0, y0 + ly - te, 0, prof, te, lz, m[:blanc])
     box(et, 'Socle',       0, y0 + te, 0, prof, ly - 2 * te, te, m[:blanc])
@@ -167,7 +167,8 @@ module Chambre
 
     # ----- Lit 140 x 200 (tête contre le mur droit) -----
     lit = sub(e, 'Lit')
-    lx0, ly0, ll, lw = 0.50, 1.75, 2.00, 1.40
+    ll, lw = 2.00, 1.40
+    lx0, ly0 = W - 0.04 - ll, D - 0.45 - lw   # tête contre le mur droit
     hp = 0.30 # hauteur du cadre
     [[lx0, ly0], [lx0 + ll - 0.07, ly0], [lx0, ly0 + lw - 0.07], [lx0 + ll - 0.07, ly0 + lw - 0.07],
      [lx0 + ll / 2 - 0.035, ly0], [lx0 + ll / 2 - 0.035, ly0 + lw - 0.07]].each_with_index do |(x, y), i|
@@ -192,7 +193,8 @@ module Chambre
 
     # ----- Bureau contre le mur droit, côté porte -----
     bu = sub(e, 'Bureau')
-    bx0, by0, bw, bd, bz = W - 0.70, 0.25, 0.70, 1.45, 0.73
+    bw, bd, bz = 0.70, 1.45, 0.73
+    bx0, by0 = W - bw, ly0 - bd - 0.05   # juste avant le lit
     box(bu, 'Plateau', bx0, by0, bz, bw, bd, 0.025, m[:bureau])
     [by0 + 0.08, by0 + bd - 0.12].each_with_index do |y, i|
       tr = sub(bu, "Tréteau #{i + 1}")
@@ -204,7 +206,7 @@ module Chambre
 
     # ----- Chaise de bureau pivotante (tournée vers le bureau) -----
     cs = sub(e, 'Chaise')
-    sx, sy = 1.55, 0.95
+    sx, sy = W - 1.05, by0 + 0.70
     cyl(cs, 'Piètement', sx, sy, 0.04, 0.30, 0.03, m[:blanc])
     cyl(cs, 'Vérin',     sx, sy, 0.07, 0.03, 0.38, m[:blanc], 12)
     cyl(cs, 'Assise',    sx, sy, 0.45, 0.23, 0.06, m[:gris])
