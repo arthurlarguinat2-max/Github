@@ -277,9 +277,75 @@ def write_obj(root, path_obj, path_mtl):
             fh.write(f'newmtl {k}\nKd {r/255:.4f} {g/255:.4f} {b/255:.4f}\nd {a}\n\n')
 
 
+# ---------------- export STL / DXF (importables dans SketchUp pour iPad) ----------------
+MM = 1000.0  # ces deux formats sont écrits en millimètres
+
+# Couleurs AutoCAD (ACI) approchées pour chaque matériau
+ACI = {'mur': 255, 'sol': 253, 'blanc': 7, 'pin': 41, 'matelas': 251, 'couette': 255,
+       'oreiller': 51, 'coussin': 140, 'rideau': 9, 'vitre': 151, 'bureau': 250, 'noir': 250,
+       'gris': 9, 'bleu': 152, 'rouge': 1, 'fonce': 251, 'porte': 7}
+
+
+def iter_faces(root):
+    def walk(item, path):
+        if isinstance(item, Group):
+            for c in item.children:
+                yield from walk(c, path + [item.name])
+            return
+        name, mat, faces = item
+        for f in faces:
+            yield path, name, mat, f
+    yield from walk(root, [])
+
+
+def triangles(f):
+    for i in range(1, len(f) - 1):
+        yield f[0], f[i], f[i + 1]
+
+
+def write_stl(root, path):
+    out = ['solid chambre\n']
+    for _, _, _, f in iter_faces(root):
+        for a, b, c in triangles(f):
+            u = [b[i] - a[i] for i in range(3)]
+            v = [c[i] - a[i] for i in range(3)]
+            n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+            ln = math.sqrt(sum(x * x for x in n)) or 1.0
+            out.append('facet normal %.6f %.6f %.6f\n outer loop\n' % tuple(x / ln for x in n))
+            for p in (a, b, c):
+                out.append('  vertex %.2f %.2f %.2f\n' % tuple(x * MM for x in p))
+            out.append(' endloop\nendfacet\n')
+    out.append('endsolid chambre\n')
+    with open(path, 'w', encoding='ascii') as fh:
+        fh.write(''.join(out))
+
+
+def write_dxf(root, path):
+    def ascii_name(s):
+        import unicodedata
+        s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()
+        return ''.join(ch if ch.isalnum() else '_' for ch in s)
+
+    out = ['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n',
+           '0\nSECTION\n2\nENTITIES\n']
+    for path_names, _, mat, f in iter_faces(root):
+        layer = ascii_name(path_names[1] if len(path_names) > 1 else 'Chambre')
+        quads = [f] if len(f) == 4 else [(a, b, c, c) for a, b, c in triangles(f)]
+        for q in quads:
+            out.append(f'0\n3DFACE\n8\n{layer}\n62\n{ACI[mat]}\n')
+            for k, p in enumerate(q):
+                x, y, z = (v * MM for v in p)
+                out.append(f'1{k}\n{x:.2f}\n2{k}\n{y:.2f}\n3{k}\n{z:.2f}\n')
+    out.append('0\nENDSEC\n0\nEOF\n')
+    with open(path, 'w', encoding='ascii') as fh:
+        fh.write(''.join(out))
+
+
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))
     room = build()
     write_dae(room, os.path.join(here, 'chambre.dae'))
     write_obj(room, os.path.join(here, 'chambre.obj'), os.path.join(here, 'chambre.mtl'))
-    print('chambre.dae, chambre.obj et chambre.mtl générés.')
+    write_stl(room, os.path.join(here, 'chambre.stl'))
+    write_dxf(room, os.path.join(here, 'chambre.dxf'))
+    print('chambre.dae, .obj/.mtl, .stl et .dxf générés.')
