@@ -10,7 +10,7 @@ Repère (celui du plan) : X vers l'intérieur depuis la façade (X = 0, côté b
 Y le long de la façade, Z vers le haut, en mètres.
 Pièces (lettres du plan) :
   A chambre   B chambre 2   C+G couloir   D WC   E rangement   F salle de bain
-  H placard   K salon       I cuisine     J entrée
+  H placard (vide)   K salon       I cuisine     J entrée
 """
 import math
 import os
@@ -143,11 +143,7 @@ def structure(e):
         ys = o1
     m.rect('Façade', 0, ys, EP, 9.85, 0, H, 'mur')
 
-    s = e.sub('Sols')
-    s.rect('Dalle', 0, -3.5, 7.1, 6.45, -0.10, -0.01, 'sol')
-    s.rect('Dalle', 0, 6.45, 6.1, 10.0, -0.10, -0.01, 'sol')
-    for nom, (x0, y0, x1, y1), mat in PIECES:
-        s.rect('Sol ' + nom, x0, y0, x1, y1, -0.01, 0, mat)
+    # Pas de sols : ton fichier SketchUp a déjà sa dalle (les deux sols superposés scintillaient).
 
     p = e.sub('Portes')
     for (x0, y0, x1, y1), nom, vantail, imposte in PORTES:
@@ -316,15 +312,6 @@ def couloir(root):
     c.cyl('Plafonnier couloir 2', 5.70, 1.86, H - 0.06, 0.14, 0.05, 'blanc')
 
 
-def placard(root):
-    p = root.sub('Placard (H)')
-    p.rect('Tablette', 4.45, 2.90, 6.95, 3.35, 1.90, 1.92, 'blanc')
-    p.rect('Tringle', 4.45, 3.05, 6.95, 3.075, 1.75, 1.775, 'laiton')
-    p.rect('Carton', 4.60, 2.95, 5.00, 3.33, 1.92, 2.14, 'carton')
-    p.rect('Panneaux appuyés', 6.40, 3.25, 6.82, 3.33, 0, 1.10, 'noir')
-    p.cyl('Ventilateur', 6.65, 2.85, 0, 0.12, 0.60, 'gris', 12)
-
-
 def wc(root):
     w = root.sub('WC (D)')
     xm = 6.50
@@ -398,7 +385,6 @@ def build():
     chambre(root)
     chambre2(root)
     couloir(root)
-    placard(root)
     wc(root)
     salle_de_bain(root)
     salon(root)
