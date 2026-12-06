@@ -90,9 +90,12 @@ def build():
     murs.box('Fond - linteau', 0, D, fz1, W, EP, H - fz1, 'mur')
     murs.box('Fond - gauche', 0, D, fz0, fx0, EP, fz1 - fz0, 'mur')
     murs.box('Fond - droite', fx1, D, fz0, W - fx1, EP, fz1 - fz0, 'mur')
-    px0, pl, ph = 0.60, 0.83, 2.04
+    px0, pl, ph = PORTE_X0, 0.83, 2.04
     px1 = px0 + pl
-    murs.box('Porte - gauche', 0, -EP, 0, px0, EP, H, 'mur')
+    # Niche à balai : ouverte sur le couloir, elle entre dans le coin de la chambre
+    murs.box('Pilier niche/porte', NI_X1, -EP, 0, px0 - NI_X1, EP, H, 'mur')
+    murs.box('Niche - côté', NI_X1, 0, 0, EP, NI_Y1 + EP, H, 'mur')
+    murs.box('Niche - fond', 0, NI_Y1, 0, NI_X1, EP, H, 'mur')
     murs.box('Porte - droite', px1, -EP, 0, W - px1, EP, H, 'mur')
     murs.box('Porte - imposte', px0, -EP, ph, pl, EP, H - ph, 'mur')
     murs.box('Retombée plafond', W - 0.30, 0, H - 0.18, 0.30, D, 0.18, 'mur')
@@ -194,85 +197,89 @@ def build():
     return e
 
 
-# ---------------- Couloir, placard et WC (côté porte de la chambre, Y < 0) ----------------
-# Disposition estimée d'après les photos (aucune mesure) : à ajuster.
-#   Palier devant la porte de la chambre, placard ouvert à gauche en sortant (côté X < 0),
-#   couloir droit jusqu'à la porte d'entrée, une porte à gauche au début du couloir,
-#   le WC à droite au fond.
-PAL_X1, PAL_Y = 2.30, -1.10          # palier : X 0..PAL_X1, Y PAL_Y..-EP
-COU_X0, COU_X1 = 0.70, 1.60          # couloir : largeur 0.90 m
-COU_Y = -4.10                        # fond du couloir (porte d'entrée)
-WC_X0, WC_Y1 = -0.30, -2.90          # WC : X WC_X0..COU_X0-EP, Y COU_Y..WC_Y1
-PLA_X0 = -0.75                       # placard : X PLA_X0..0, Y PAL_Y..-EP
-
-
-def porte_fermee(g, name, x, y, w, d, ph=2.04):
-    """Vantail fermé + chambranle dans une ouverture (w ou d = largeur de l'ouverture)."""
-    g.box(name, x, y, 0, w, d, ph - 0.01, 'porte')
+# ---------------- Couloir, placard, niche et WC (devant la porte de la chambre, Y < 0) ----------------
+# Disposition reconstituée d'après les photos ; dimensions estimées (aucune mesure).
+# Le couloir longe le mur de la chambre (axe X). En sortant de la chambre :
+#   - à droite (X-) : la niche à balai (dans le coin de la chambre), puis le couloir jusqu'à
+#     la porte d'entrée, avec une porte à imposte vitrée côté chambre près du fond ;
+#   - en face : le placard (penderie), puis la porte des WC un peu plus loin ;
+#   - à gauche (X+) : la porte du salon au bout du palier.
+PORTE_X0 = 1.20                # porte de la chambre : X 1.20 .. 2.03
+NI_X1, NI_Y1 = 0.80, 0.60      # niche à balai : X 0..0.80, Y -EP..0.60
+CY0, CY1 = -1.00, -EP          # couloir : largeur 0.90 m
+CX_E, CX_S = -2.80, 2.40       # porte d'entrée (X-) .. porte du salon (X+)
+PL_X0, PL_X1, PL_P = 0.00, 0.85, 0.70     # placard : X, profondeur
+WC_X0, WC_X1, WC_P = -1.05, -0.10, 1.20   # WC : X, profondeur
+PI_X0, PI_X1 = -2.65, -1.92               # porte à imposte vitrée (côté chambre)
 
 
 def couloir(e):
     c = e.sub('Couloir')
     ph = 2.04
+    yb = CY0 - EP                       # face arrière du mur côté placard/WC
 
-    # Sols
-    c.box('Sol palier', 0, PAL_Y, -0.02, PAL_X1, -EP - PAL_Y, 0.02, 'sol')
-    c.box('Sol couloir', COU_X0, COU_Y, -0.02, COU_X1 - COU_X0, PAL_Y - COU_Y, 0.02, 'sol')
-    c.box('Sol placard', PLA_X0, PAL_Y, -0.02, -PLA_X0, -EP - PAL_Y, 0.02, 'sol')
+    c.box('Sol couloir', CX_E, CY0, -0.02, CX_S - CX_E, CY1 - CY0, 0.02, 'sol')
+    c.box('Sol niche', 0, -EP, -0.02, NI_X1, NI_Y1 + EP, 0.02, 'sol')
+    c.box('Sol placard', PL_X0, yb - PL_P, -0.02, PL_X1 - PL_X0, PL_P + EP, 0.02, 'sol')
 
     m = c.sub('Murs couloir')
-    # Fond du placard prolongeant le mur de la chambre
-    m.box('Mur chambre (placard)', PLA_X0 - EP, -EP, 0, -PLA_X0, EP, H, 'mur')
-    m.box('Placard - fond', PLA_X0 - EP, PAL_Y - EP, 0, EP, -PAL_Y + EP, H, 'mur')
-    # Mur du palier côté couloir, avec l'entrée du couloir
-    m.box('Palier - mur gauche', PLA_X0 - EP, PAL_Y - EP, 0, COU_X0 - PLA_X0 + EP, EP, H, 'mur')
-    m.box('Palier - mur droit', COU_X1, PAL_Y - EP, 0, PAL_X1 + EP - COU_X1, EP, H, 'mur')
-    m.box('Palier - mur du fond', PAL_X1, PAL_Y - EP, 0, EP, -PAL_Y, H, 'mur')
-    # Couloir côté gauche (X+) avec une porte au début
-    pg0, pg1 = PAL_Y - 0.15 - 0.83, PAL_Y - 0.15
-    m.box('Couloir gauche 1', COU_X1, pg1, 0, EP, PAL_Y - EP - pg1, H, 'mur')
-    m.box('Couloir gauche 2', COU_X1, COU_Y, 0, EP, pg0 - COU_Y, H, 'mur')
-    m.box('Couloir gauche imposte', COU_X1, pg0, ph, EP, pg1 - pg0, H - ph, 'mur')
-    # Couloir côté droit (X-) avec la porte du WC au fond
-    pw0, pw1 = COU_Y + 0.12, COU_Y + 0.12 + 0.73
-    m.box('Couloir droit 1', COU_X0 - EP, pw1, 0, EP, PAL_Y - EP - pw1, H, 'mur')
-    m.box('Couloir droit 2', COU_X0 - EP, COU_Y, 0, EP, pw0 - COU_Y, H, 'mur')
-    m.box('Couloir droit imposte', COU_X0 - EP, pw0, ph, EP, pw1 - pw0, H - ph, 'mur')
-    # Mur du fond avec la porte d'entrée
-    pe0 = (COU_X0 + COU_X1) / 2 - 0.415
-    pe1 = pe0 + 0.83
-    m.box('Fond - gauche', WC_X0 - EP, COU_Y - EP, 0, pe0 - WC_X0 + EP, EP, H, 'mur')
-    m.box('Fond - droite', pe1, COU_Y - EP, 0, COU_X1 + EP - pe1, EP, H, 'mur')
-    m.box('Fond - imposte', pe0, COU_Y - EP, ph, pe1 - pe0, EP, H - ph, 'mur')
-    # Murs du WC
-    m.box('WC - mur extérieur', WC_X0 - EP, COU_Y, 0, EP, WC_Y1 - COU_Y + EP, H, 'mur')
-    m.box('WC - mur côté palier', WC_X0, WC_Y1, 0, COU_X0 - EP - WC_X0, EP, H, 'mur')
+    # Côté chambre (Y+), à gauche de la niche, avec la porte à imposte
+    m.box('Mur côté chambre 1', CX_E - EP, -EP, 0, PI_X0 - CX_E + EP, EP, H, 'mur')
+    m.box('Mur côté chambre 2', PI_X1, -EP, 0, -EP - PI_X1, EP, H, 'mur')
+    m.box('Mur côté chambre imposte', PI_X0, -EP, ph, PI_X1 - PI_X0, EP, H - ph, 'mur')
+    # Côté placard / WC (Y-)
+    pw0, pw1 = WC_X0 + 0.10, WC_X0 + 0.10 + 0.73
+    m.box('Mur face 1', CX_E - EP, yb, 0, pw0 - CX_E + EP, EP, H, 'mur')
+    m.box('Mur face 2', pw1, yb, 0, PL_X0 - pw1, EP, H, 'mur')
+    m.box('Mur face 3', PL_X1, yb, 0, CX_S + EP - PL_X1, EP, H, 'mur')
+    m.box('Imposte WC', pw0, yb, ph, pw1 - pw0, EP, H - ph, 'mur')
+    m.box('Imposte placard', PL_X0, yb, ph, PL_X1 - PL_X0, EP, H - ph, 'mur')
+    # Bouts du couloir avec porte d'entrée et porte du salon
+    d0, d1 = CY0 + 0.035, CY0 + 0.035 + 0.83
+    for name, x in (("Bout entrée", CX_E - EP), ('Bout salon', CX_S)):
+        m.box(name + ' a', x, yb, 0, EP, d0 - yb, H, 'mur')
+        m.box(name + ' b', x, d1, 0, EP, 0 - d1, H, 'mur')
+        m.box(name + ' imposte', x, d0, ph, EP, d1 - d0, H - ph, 'mur')
+    # Placard
+    m.box('Placard - fond', PL_X0 - EP, yb - PL_P - EP, 0, PL_X1 - PL_X0 + 2 * EP, EP, H, 'mur')
+    m.box('Placard - côté salon', PL_X1, yb - PL_P, 0, EP, PL_P, H, 'mur')
+    # WC (le mur entre WC et placard est commun)
+    m.box('WC/placard', WC_X1, yb - WC_P - EP, 0, EP, WC_P + EP, H, 'mur')
+    m.box('WC - fond', WC_X0 - EP, yb - WC_P - EP, 0, WC_X1 - WC_X0 + EP, EP, H, 'mur')
+    m.box('WC - côté entrée', WC_X0 - EP, yb - WC_P, 0, EP, WC_P, H, 'mur')
 
-    # Portes (fermées sauf celle de la chambre)
+    # Portes (fermées)
     p = c.sub('Portes couloir')
-    porte_fermee(p, "Porte d'entrée", pe0, COU_Y - 0.06, pe1 - pe0, 0.04)
-    porte_fermee(p, 'Porte pièce (gauche)', COU_X1 + 0.03, pg0, 0.04, pg1 - pg0)
-    porte_fermee(p, 'Porte WC', COU_X0 - 0.07, pw0, 0.04, pw1 - pw0)
-    p.box('Imposte vitrée WC', COU_X0 - 0.075, pw0 + 0.15, 1.55, 0.05, 0.40, 0.35, 'vitre')
+    p.box("Porte d'entrée", CX_E - 0.06, d0, 0, 0.04, d1 - d0, ph - 0.01, 'porte')
+    p.box('Porte salon', CX_S + 0.03, d0, 0, 0.04, d1 - d0, ph - 0.01, 'porte')
+    p.box('Porte WC', pw0, yb + 0.03, 0, pw1 - pw0, 0.04, ph - 0.01, 'porte')
+    p.box('Porte à imposte', PI_X0, -0.07, 0, PI_X1 - PI_X0, 0.04, ph - 0.01, 'porte')
+    p.box('Imposte vitrée', PI_X0 + 0.15, -0.075, 1.55, 0.40, 0.05, 0.35, 'vitre')
 
-    # Placard : tablette, tringle, cartons, panneaux appuyés
+    # Placard : tablette, tringle, carton, ventilateur, panneaux appuyés
     pl = c.sub('Placard')
-    pl.box('Tablette', PLA_X0, PAL_Y + 0.05, 1.90, 0.45, -EP - PAL_Y - 0.10, 0.02, 'blanc')
-    pl.box('Tringle', PLA_X0 + 0.28, PAL_Y + 0.05, 1.75, 0.025, -EP - PAL_Y - 0.10, 0.025, 'laiton')
-    pl.box('Carton', PLA_X0 + 0.02, PAL_Y + 0.15, 1.92, 0.40, 0.40, 0.22, 'carton')
-    pl.box('Panneaux appuyés', PLA_X0 + 0.05, -EP - 0.60, 0, 0.06, 0.55, 1.10, 'noir')
-    pl.cyl('Plafonnier placard', PLA_X0 / 2, (PAL_Y - EP) / 2, H - 0.06, 0.15, 0.05, 'blanc')
+    yf = yb - PL_P                      # fond du placard
+    pl.box('Tablette', PL_X0, yf, 1.90, PL_X1 - PL_X0, 0.45, 0.02, 'blanc')
+    pl.box('Tringle', PL_X0, yf + 0.30, 1.75, PL_X1 - PL_X0, 0.025, 0.025, 'laiton')
+    pl.box('Carton', PL_X0 + 0.05, yf + 0.03, 1.92, 0.40, 0.38, 0.22, 'carton')
+    pl.box('Panneaux appuyés', PL_X1 - 0.45, yf + 0.02, 0, 0.42, 0.08, 1.10, 'noir')
+    pl.cyl('Ventilateur', PL_X0 + 0.20, yf + 0.20, 0, 0.12, 0.60, 'gris', 12)
+    pl.cyl('Applique placard', PL_X0 + 0.02, yb - 0.35, 2.10, 0.15, 0.03, 'blanc')
+
+    # Niche à balai
+    c.cyl('Balai', 0.08, NI_Y1 - 0.05, 0, 0.012, 1.30, 'rouge', 8)
 
     # WC
     wc = c.sub('WC')
-    wy = (COU_Y + WC_Y1) / 2
-    wc.box('Sol carrelé', WC_X0, COU_Y, -0.015, COU_X0 - EP - WC_X0, WC_Y1 - COU_Y, 0.02, 'carrelage')
-    wc.box('Réservoir', WC_X0, wy - 0.18, 0.40, 0.17, 0.36, 0.42, 'blanc')
-    wc.box('Cuvette', WC_X0 + 0.10, wy - 0.18, 0, 0.30, 0.36, 0.40, 'blanc')
-    wc.cyl('Abattant', WC_X0 + 0.33, wy, 0.40, 0.18, 0.03, 'blanc')
-    wc.box('Lave-mains', WC_X0 + 0.25, WC_Y1 - 0.25, 0.75, 0.40, 0.25, 0.12, 'blanc')
-    wc.box('Miroir', WC_X0 + 0.20, WC_Y1 - 0.01, 1.15, 0.50, 0.01, 0.38, 'miroir')
-    wc.cyl('Plafonnier WC', WC_X0 + 0.45, wy, H - 0.06, 0.14, 0.05, 'blanc')
+    wf = yb - WC_P
+    xm = (WC_X0 + WC_X1) / 2
+    wc.box('Sol carrelé', WC_X0, wf, -0.015, WC_X1 - WC_X0, WC_P, 0.02, 'carrelage')
+    wc.box('Réservoir', xm - 0.18, wf, 0.40, 0.36, 0.17, 0.42, 'blanc')
+    wc.box('Cuvette', xm - 0.18, wf + 0.10, 0, 0.36, 0.30, 0.40, 'blanc')
+    wc.cyl('Abattant', xm, wf + 0.33, 0.40, 0.18, 0.03, 'blanc')
+    wc.box('Lave-mains', WC_X1 - 0.25, wf + 0.45, 0.75, 0.25, 0.40, 0.12, 'blanc')
+    wc.box('Miroir', WC_X1 - 0.01, wf + 0.40, 1.15, 0.01, 0.50, 0.38, 'miroir')
+    wc.cyl('Plafonnier WC', xm, wf + 0.6, H - 0.06, 0.14, 0.05, 'blanc')
 
 
 # ---------------- export COLLADA ----------------
