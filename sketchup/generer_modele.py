@@ -494,20 +494,18 @@ def caisson_bas(g, name, u, w, P=0.60, H=0.87, tiroirs=False):
         poignee_barre(g, name + ' poignée', u + w / 2 - 0.08, P, H - 0.06, 0.16)
 
 
-def cuisine_lineaire(g, L=3.65):
-    """Cuisine le long d'un mur : frigo, plan, cuisinière, évier, meubles hauts."""
-    P, H = 0.60, 0.87
-    # Réfrigérateur
+def frigo(g):
+    """Réfrigérateur 60 x 62 cm, 1,80 m."""
     g.box('Frigo - corps', 0.0, 0.0, 0, 0.60, 0.62, 1.80, 'blanc')
     g.box('Frigo - porte haute', 0.003, 0.62, 0.62, 0.594, 0.02, 1.175, 'blanc')
     g.box('Frigo - porte basse', 0.003, 0.62, 0.01, 0.594, 0.02, 0.60, 'blanc')
     poignee_barre(g, 'Frigo - poignée haute', 0.55, 0.64, 0.70, 0.40, vertical=True)
     poignee_barre(g, 'Frigo - poignée basse', 0.55, 0.64, 0.30, 0.25, vertical=True)
-    # Caissons et équipements
-    caisson_bas(g, 'Caisson 1', 0.60, 0.50, P, H, tiroirs=True)
-    caisson_bas(g, 'Caisson 2', 1.10, 0.50, P, H)
-    # Cuisinière (u 1.60 .. 2.20)
-    cu = 1.60
+
+
+def cuisiniere(g, P=0.60):
+    """Cuisinière 60 cm (four + 4 foyers)."""
+    cu = 0.0
     g.box('Cuisinière - corps', cu, 0.0, 0, 0.60, P, 0.90, 'blanc')
     g.box('Cuisinière - porte four', cu + 0.03, P, 0.15, 0.54, 0.02, 0.50, 'blanc')
     g.box('Cuisinière - hublot', cu + 0.09, P + 0.02, 0.25, 0.42, 0.002, 0.30, 'ecran')
@@ -518,6 +516,21 @@ def cuisine_lineaire(g, L=3.65):
     g.box('Table de cuisson', cu, 0.0, 0.90, 0.60, P, 0.01, 'noir')
     for k, (du, dv, r) in enumerate([(0.16, 0.16, 0.09), (0.44, 0.16, 0.07), (0.16, 0.44, 0.07), (0.44, 0.44, 0.09)]):
         g.cyl(f'Foyer {k + 1}', cu + du, dv, 0.91, r, 0.003, 'fonce')
+
+
+def hotte(g):
+    g.box('Hotte', 0, 0, 1.45, 0.60, 0.48, 0.12, 'inox')
+    g.box('Hotte - cheminée', 0.18, 0, 1.57, 0.24, 0.25, H - 1.57, 'inox')
+
+
+def cuisine_lineaire(g, L=3.65):
+    """Meubles de cuisine le long d'un mur : caissons, plan, évier, meubles hauts (u 0.60 .. L).
+    Le frigo (u 0 .. 0.60), la cuisinière et la hotte (u 1.60 .. 2.20) sont des composants à part."""
+    P, H = 0.60, 0.87
+    # Caissons et équipements
+    caisson_bas(g, 'Caisson 1', 0.60, 0.50, P, H, tiroirs=True)
+    caisson_bas(g, 'Caisson 2', 1.10, 0.50, P, H)
+    cu = 1.60                                       # emplacement de la cuisinière (composant à part)
     # Caisson + évier
     caisson_bas(g, 'Caisson 3', 2.20, 0.40, P, H)
     caisson_bas(g, 'Caisson évier', 2.60, 0.80, P, H)
@@ -542,8 +555,6 @@ def cuisine_lineaire(g, L=3.65):
         g.box(f'Meuble haut {k + 1}', u, 0, hz, w, hp - 0.02, 0.70, 'blanc')
         g.box(f'Meuble haut {k + 1} porte', u + 0.003, hp - 0.02, hz + 0.002, w - 0.006, 0.02, 0.696, 'blanc')
         poignee_barre(g, f'Meuble haut {k + 1} poignée', u + w / 2 - 0.08, hp, hz + 0.05, 0.16)
-    g.box('Hotte', cu, 0, 1.45, 0.60, 0.48, 0.12, 'inox')
-    g.box('Hotte - cheminée', cu + 0.18, 0, 1.57, 0.24, 0.25, 2.75 - 1.57, 'inox')
     # Petits objets
     g.box('Bouilloire', 1.20, 0.15, H + 0.04, 0.16, 0.16, 0.24, 'noir')
     g.box('Planche à découper', 0.75, 0.05, H + 0.04, 0.40, 0.02, 0.28, 'pin')
@@ -715,7 +726,11 @@ def salon(root):
 
 def cuisine(root):
     k = root.sub('Cuisine (I)')
-    cuisine_lineaire(k.place('Cuisine', 3.80, 9.85, 180), L=3.65)
+    # Repère de la cuisine : u = 0 au mur de l'entrée (X 3.80), vers la façade ; dos au mur Y 9.85.
+    frigo(k.place('Frigo', 3.80, 9.85, 180))
+    cuisiniere(k.place('Cuisinière', 3.80 - 1.60, 9.85, 180))
+    hotte(k.place('Hotte', 3.80 - 1.60, 9.85, 180))
+    cuisine_lineaire(k.place('Meubles de cuisine', 3.80, 9.85, 180), L=3.65)
 
 
 def entree(root):
