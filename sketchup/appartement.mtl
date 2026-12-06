@@ -98,3 +98,23 @@ newmtl canape
 Kd 0.8824 0.8706 0.8431
 d 1.0
 
+newmtl inox
+Kd 0.7255 0.7373 0.7451
+d 1.0
+
+newmtl ecran
+Kd 0.0784 0.0863 0.1098
+d 1.0
+
+newmtl verre_blanc
+Kd 0.9725 0.9725 0.9608
+d 0.85
+
+newmtl plante
+Kd 0.2353 0.4706 0.2353
+d 1.0
+
+newmtl paillasson
+Kd 0.4706 0.3725 0.2353
+d 1.0
+
