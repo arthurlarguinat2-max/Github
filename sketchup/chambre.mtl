@@ -66,3 +66,19 @@ newmtl porte
 Kd 0.9412 0.9333 0.9098
 d 1.0
 
+newmtl carrelage
+Kd 0.2745 0.2824 0.2941
+d 1.0
+
+newmtl miroir
+Kd 0.7843 0.8431 0.8627
+d 1.0
+
+newmtl laiton
+Kd 0.7451 0.6275 0.3529
+d 1.0
+
+newmtl carton
+Kd 0.7451 0.6275 0.4706
+d 1.0
+

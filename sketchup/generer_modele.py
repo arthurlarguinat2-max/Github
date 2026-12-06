@@ -22,6 +22,8 @@ MATS = {
     'gris': ((175, 175, 175), 1.0), 'bleu': ((110, 140, 160), 1.0),
     'rouge': ((200, 35, 40), 1.0), 'fonce': ((80, 82, 85), 1.0),
     'porte': ((240, 238, 232), 1.0),
+    'carrelage': ((70, 72, 75), 1.0), 'miroir': ((200, 215, 220), 1.0),
+    'laiton': ((190, 160, 90), 1.0), 'carton': ((190, 160, 120), 1.0),
 }
 
 
@@ -187,7 +189,90 @@ def build():
     cs.cyl('Assise', sx, sy, 0.45, 0.23, 0.06, 'gris')
     cs.box('Dossier', sx - 0.26, sy - 0.22, 0.55, 0.05, 0.44, 0.35, 'gris')
     cs.box('Arceau', sx - 0.28, sy - 0.02, 0.45, 0.02, 0.04, 0.50, 'blanc')
+
+    couloir(e)
     return e
+
+
+# ---------------- Couloir, placard et WC (côté porte de la chambre, Y < 0) ----------------
+# Disposition estimée d'après les photos (aucune mesure) : à ajuster.
+#   Palier devant la porte de la chambre, placard ouvert à gauche en sortant (côté X < 0),
+#   couloir droit jusqu'à la porte d'entrée, une porte à gauche au début du couloir,
+#   le WC à droite au fond.
+PAL_X1, PAL_Y = 2.30, -1.10          # palier : X 0..PAL_X1, Y PAL_Y..-EP
+COU_X0, COU_X1 = 0.70, 1.60          # couloir : largeur 0.90 m
+COU_Y = -4.10                        # fond du couloir (porte d'entrée)
+WC_X0, WC_Y1 = -0.30, -2.90          # WC : X WC_X0..COU_X0-EP, Y COU_Y..WC_Y1
+PLA_X0 = -0.75                       # placard : X PLA_X0..0, Y PAL_Y..-EP
+
+
+def porte_fermee(g, name, x, y, w, d, ph=2.04):
+    """Vantail fermé + chambranle dans une ouverture (w ou d = largeur de l'ouverture)."""
+    g.box(name, x, y, 0, w, d, ph - 0.01, 'porte')
+
+
+def couloir(e):
+    c = e.sub('Couloir')
+    ph = 2.04
+
+    # Sols
+    c.box('Sol palier', 0, PAL_Y, -0.02, PAL_X1, -EP - PAL_Y, 0.02, 'sol')
+    c.box('Sol couloir', COU_X0, COU_Y, -0.02, COU_X1 - COU_X0, PAL_Y - COU_Y, 0.02, 'sol')
+    c.box('Sol placard', PLA_X0, PAL_Y, -0.02, -PLA_X0, -EP - PAL_Y, 0.02, 'sol')
+
+    m = c.sub('Murs couloir')
+    # Fond du placard prolongeant le mur de la chambre
+    m.box('Mur chambre (placard)', PLA_X0 - EP, -EP, 0, -PLA_X0, EP, H, 'mur')
+    m.box('Placard - fond', PLA_X0 - EP, PAL_Y - EP, 0, EP, -PAL_Y + EP, H, 'mur')
+    # Mur du palier côté couloir, avec l'entrée du couloir
+    m.box('Palier - mur gauche', PLA_X0 - EP, PAL_Y - EP, 0, COU_X0 - PLA_X0 + EP, EP, H, 'mur')
+    m.box('Palier - mur droit', COU_X1, PAL_Y - EP, 0, PAL_X1 + EP - COU_X1, EP, H, 'mur')
+    m.box('Palier - mur du fond', PAL_X1, PAL_Y - EP, 0, EP, -PAL_Y, H, 'mur')
+    # Couloir côté gauche (X+) avec une porte au début
+    pg0, pg1 = PAL_Y - 0.15 - 0.83, PAL_Y - 0.15
+    m.box('Couloir gauche 1', COU_X1, pg1, 0, EP, PAL_Y - EP - pg1, H, 'mur')
+    m.box('Couloir gauche 2', COU_X1, COU_Y, 0, EP, pg0 - COU_Y, H, 'mur')
+    m.box('Couloir gauche imposte', COU_X1, pg0, ph, EP, pg1 - pg0, H - ph, 'mur')
+    # Couloir côté droit (X-) avec la porte du WC au fond
+    pw0, pw1 = COU_Y + 0.12, COU_Y + 0.12 + 0.73
+    m.box('Couloir droit 1', COU_X0 - EP, pw1, 0, EP, PAL_Y - EP - pw1, H, 'mur')
+    m.box('Couloir droit 2', COU_X0 - EP, COU_Y, 0, EP, pw0 - COU_Y, H, 'mur')
+    m.box('Couloir droit imposte', COU_X0 - EP, pw0, ph, EP, pw1 - pw0, H - ph, 'mur')
+    # Mur du fond avec la porte d'entrée
+    pe0 = (COU_X0 + COU_X1) / 2 - 0.415
+    pe1 = pe0 + 0.83
+    m.box('Fond - gauche', WC_X0 - EP, COU_Y - EP, 0, pe0 - WC_X0 + EP, EP, H, 'mur')
+    m.box('Fond - droite', pe1, COU_Y - EP, 0, COU_X1 + EP - pe1, EP, H, 'mur')
+    m.box('Fond - imposte', pe0, COU_Y - EP, ph, pe1 - pe0, EP, H - ph, 'mur')
+    # Murs du WC
+    m.box('WC - mur extérieur', WC_X0 - EP, COU_Y, 0, EP, WC_Y1 - COU_Y + EP, H, 'mur')
+    m.box('WC - mur côté palier', WC_X0, WC_Y1, 0, COU_X0 - EP - WC_X0, EP, H, 'mur')
+
+    # Portes (fermées sauf celle de la chambre)
+    p = c.sub('Portes couloir')
+    porte_fermee(p, "Porte d'entrée", pe0, COU_Y - 0.06, pe1 - pe0, 0.04)
+    porte_fermee(p, 'Porte pièce (gauche)', COU_X1 + 0.03, pg0, 0.04, pg1 - pg0)
+    porte_fermee(p, 'Porte WC', COU_X0 - 0.07, pw0, 0.04, pw1 - pw0)
+    p.box('Imposte vitrée WC', COU_X0 - 0.075, pw0 + 0.15, 1.55, 0.05, 0.40, 0.35, 'vitre')
+
+    # Placard : tablette, tringle, cartons, panneaux appuyés
+    pl = c.sub('Placard')
+    pl.box('Tablette', PLA_X0, PAL_Y + 0.05, 1.90, 0.45, -EP - PAL_Y - 0.10, 0.02, 'blanc')
+    pl.box('Tringle', PLA_X0 + 0.28, PAL_Y + 0.05, 1.75, 0.025, -EP - PAL_Y - 0.10, 0.025, 'laiton')
+    pl.box('Carton', PLA_X0 + 0.02, PAL_Y + 0.15, 1.92, 0.40, 0.40, 0.22, 'carton')
+    pl.box('Panneaux appuyés', PLA_X0 + 0.05, -EP - 0.60, 0, 0.06, 0.55, 1.10, 'noir')
+    pl.cyl('Plafonnier placard', PLA_X0 / 2, (PAL_Y - EP) / 2, H - 0.06, 0.15, 0.05, 'blanc')
+
+    # WC
+    wc = c.sub('WC')
+    wy = (COU_Y + WC_Y1) / 2
+    wc.box('Sol carrelé', WC_X0, COU_Y, -0.015, COU_X0 - EP - WC_X0, WC_Y1 - COU_Y, 0.02, 'carrelage')
+    wc.box('Réservoir', WC_X0, wy - 0.18, 0.40, 0.17, 0.36, 0.42, 'blanc')
+    wc.box('Cuvette', WC_X0 + 0.10, wy - 0.18, 0, 0.30, 0.36, 0.40, 'blanc')
+    wc.cyl('Abattant', WC_X0 + 0.33, wy, 0.40, 0.18, 0.03, 'blanc')
+    wc.box('Lave-mains', WC_X0 + 0.25, WC_Y1 - 0.25, 0.75, 0.40, 0.25, 0.12, 'blanc')
+    wc.box('Miroir', WC_X0 + 0.20, WC_Y1 - 0.01, 1.15, 0.50, 0.01, 0.38, 'miroir')
+    wc.cyl('Plafonnier WC', WC_X0 + 0.45, wy, H - 0.06, 0.14, 0.05, 'blanc')
 
 
 # ---------------- export COLLADA ----------------
@@ -283,7 +368,8 @@ MM = 1000.0  # ces deux formats sont écrits en millimètres
 # Couleurs AutoCAD (ACI) approchées pour chaque matériau
 ACI = {'mur': 255, 'sol': 253, 'blanc': 7, 'pin': 41, 'matelas': 251, 'couette': 255,
        'oreiller': 51, 'coussin': 140, 'rideau': 9, 'vitre': 151, 'bureau': 250, 'noir': 250,
-       'gris': 9, 'bleu': 152, 'rouge': 1, 'fonce': 251, 'porte': 7}
+       'gris': 9, 'bleu': 152, 'rouge': 1, 'fonce': 251, 'porte': 7,
+       'carrelage': 250, 'miroir': 254, 'laiton': 42, 'carton': 32}
 
 
 def iter_faces(root):
