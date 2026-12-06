@@ -539,25 +539,84 @@ def write_stl(root, path):
 
 
 def write_dxf(root, path):
+    """DXF R12 où chaque objet (mur, meuble, pièce de meuble) est un bloc.
+    SketchUp importe chaque bloc comme un composant séparé, nommé, que l'on peut
+    sélectionner, déplacer, modifier ou supprimer. Chaque pièce de l'appartement
+    est un composant qui contient ses meubles, et chaque pièce a son calque (balise)."""
+    import unicodedata
+
     def ascii_name(s):
-        import unicodedata
         s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()
-        return ''.join(ch if ch.isalnum() else '_' for ch in s)
+        return ''.join(ch if ch.isalnum() else '_' for ch in s).strip('_') or 'Objet'
+
+    used = set()
+
+    def block_name(s):
+        base, n = ascii_name(s)[:26], 1
+        name = base
+        while name.upper() in used:
+            n += 1
+            name = f'{base}_{n}'
+        used.add(name.upper())
+        return name
+
+    def points(item):
+        if isinstance(item, Group):
+            for c in item.children:
+                yield from points(c)
+        else:
+            for f in item[2]:
+                yield from f
+
+    def pt(code, p):
+        x, y, z = (v * MM for v in p)
+        return f'1{code}\n{x:.2f}\n2{code}\n{y:.2f}\n3{code}\n{z:.2f}\n'
+
+    def faces_dxf(mat, faces, layer):
+        out = []
+        for f in faces:
+            quads = [f] if len(f) == 4 else [(a, b, c, c) for a, b, c in triangles(f)]
+            for q in quads:
+                out.append(f'0\n3DFACE\n8\n{layer}\n62\n{ACI[mat]}\n')
+                out.extend(pt(k, p) for k, p in enumerate(q))
+        return out
+
+    blocks = []
+
+    def define(item, layer):
+        """Écrit le bloc de l'objet et renvoie (nom, point de base)."""
+        pts = list(points(item))
+        base = tuple(min(p[i] for p in pts) for i in range(3))
+        body = []
+        if isinstance(item, Group):
+            name = block_name(item.name)
+            for c in item.children:
+                body.extend(insert(c, layer))
+        else:
+            name = block_name(item[0])
+            body.extend(faces_dxf(item[1], item[2], layer))
+        # Les coordonnées restent absolues : point de base = point d'insertion.
+        blocks.append(f'0\nBLOCK\n8\n{layer}\n2\n{name}\n70\n0\n' + pt(0, base) + f'3\n{name}\n')
+        blocks.extend(body)
+        blocks.append(f'0\nENDBLK\n8\n{layer}\n')
+        return name, base
+
+    def insert(item, layer):
+        if not list(points(item)):
+            return []
+        name, base = define(item, layer)
+        return [f'0\nINSERT\n8\n{layer}\n2\n{name}\n' + pt(0, base)]
+
+    entities = []
+    for room in root.children:
+        layer = ascii_name(room.name if isinstance(room, Group) else room[0])
+        entities.extend(insert(room, layer))
 
     out = ['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n',
-           '0\nSECTION\n2\nENTITIES\n']
-    for path_names, _, mat, f in iter_faces(root):
-        layer = ascii_name(path_names[1] if len(path_names) > 1 else "Appartement")
-        quads = [f] if len(f) == 4 else [(a, b, c, c) for a, b, c in triangles(f)]
-        for q in quads:
-            out.append(f'0\n3DFACE\n8\n{layer}\n62\n{ACI[mat]}\n')
-            for k, p in enumerate(q):
-                x, y, z = (v * MM for v in p)
-                out.append(f'1{k}\n{x:.2f}\n2{k}\n{y:.2f}\n3{k}\n{z:.2f}\n')
+           '0\nSECTION\n2\nBLOCKS\n'] + blocks + ['0\nENDSEC\n', '0\nSECTION\n2\nENTITIES\n'] + entities
     out.append('0\nENDSEC\n0\nEOF\n')
     with open(path, 'w', encoding='ascii') as fh:
         fh.write(''.join(out))
-
 
 
 if __name__ == '__main__':
