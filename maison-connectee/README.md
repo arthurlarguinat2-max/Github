@@ -57,6 +57,11 @@ Allumer avec mobile*. La carte de la télé propose Netflix, YouTube, Prime Vide
 télécommande (volume, chaînes, flèches, OK, retour, accueil, source…), utilisables aussi dans les scènes
 (« Soirée Netflix » : télé sur Netflix + ampoules en couleur tamisée).
 
+**La télé ne se connecte pas ?** Dans a-Shell, tape `python3 -m maison tv` (ou
+`python3 -m maison tv 192.168.1.42` avec l'adresse de la télé : *Réglages → Général → Réseau → État du
+réseau → Paramètres IP*). L'assistant cherche la télé, demande l'autorisation, l'ajoute au tableau de bord
+et, en cas d'échec, explique précisément quoi régler (VPN, accès au réseau local d'a-Shell, réglages de la télé).
+
 > **Autres appareils « cloud » (Alexa, Google Home…)** : sans API locale, la solution la plus fiable
 > est de passer par un dongle Zigbee + Zigbee2MQTT, qui couvre des milliers de modèles.
 

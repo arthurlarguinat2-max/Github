@@ -407,6 +407,20 @@ class TestSamsungTv(unittest.TestCase):
         self.assertEqual(info["config"]["mac"], "a0:b1:c2:d3:e4:f5")
         self.assertIsNone(discovery.identify(self.tv.host, open_ports=[22])[0])
 
+    def test_terminal_assistant(self):
+        from maison.tv_setup import connect
+        lines = []
+        dev = connect(self.tv.host, store=self.store, hub=self.hub, log=lines.append)
+        self.assertEqual(dev["room"], "Salon")
+        self.assertEqual(self.store.list("devices")[0]["config"]["token"], "7654321")
+        self.assertEqual(self.tv.keys, ["KEY_VOLUP", "KEY_VOLDOWN"])
+        connect(self.tv.host, store=self.store, hub=self.hub, log=lines.append)
+        self.assertEqual(len(self.store.list("devices")), 1)
+        self.tv.refuse = True
+        self.assertIsNone(connect(self.tv.host, store=self.store, hub=self.hub, log=lines.append))
+        self.assertIn("Gestionnaire de périphériques externes", "\n".join(lines))
+        self.assertIsNone(connect("pas-une-ip", log=lines.append))
+
     def test_remote_token_and_power(self):
         tv = self.hub.add_device({"type": "samsung_tv", "name": "Télé", "config": {"host": self.tv.host}})
         self.assertEqual(tv["capabilities"], ["switch", "remote", "apps"])

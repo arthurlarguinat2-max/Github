@@ -1,4 +1,4 @@
-"""Point d'entrée : python -m maison [serve|scan|token]"""
+"""Point d'entrée : python -m maison [serve|scan|tv|token]"""
 import argparse
 import json
 import logging
@@ -24,6 +24,9 @@ def main(argv=None):
     sc = sub.add_parser("scan", help="scanner le réseau et afficher les appareils trouvés")
     sc.add_argument("--subnet", help="ex. 192.168.1.0/24 (détecté automatiquement sinon)")
     sc.add_argument("--json", action="store_true")
+    tv = sub.add_parser("tv", help="trouver la télé Samsung et s'y connecter (sans navigateur)")
+    tv.add_argument("ip", nargs="?", help="adresse IP de la télé (recherchée automatiquement sinon)")
+    tv.add_argument("--subnet", help="ex. 192.168.1.0/24")
     sub.add_parser("token", help="afficher le jeton d'accès au tableau de bord")
     args = p.parse_args(argv)
 
@@ -46,6 +49,12 @@ def main(argv=None):
         return
 
     store = Store(args.data)
+    if cmd == "tv":
+        from .tv_setup import connect
+        device = connect(args.ip, store=store, hub=Hub(store), subnet=args.subnet)
+        if device:
+            print("\nTu peux maintenant lancer  python3 ipad.py  : la télé est dans le tableau de bord.")
+        return
     if cmd == "token":
         print(store.token)
         return
