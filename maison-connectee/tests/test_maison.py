@@ -272,6 +272,43 @@ class TestServer(HubTestBase):
         self.assertEqual(len(self.call("GET", "/api/drivers")[1]), 7)
         self.assertEqual(self.call("DELETE", f"/api/devices/{dev['id']}")[1], {"deleted": True})
 
+    def test_login_with_pairing_code(self):
+        pairing = self.server.RequestHandlerClass.pairing
+        login = lambda code: self.call("POST", "/api/login", {"code": code}, token=False)
+        code = pairing.code
+        self.assertEqual(login("123"), (403, {"error": "code incorrect"}))
+        status, data = login(code)
+        self.assertEqual((status, data["token"]), (200, self.store.token))
+        self.assertNotEqual(pairing.code, code)          # le code ne sert qu'une fois
+        self.assertEqual(login(code)[0], 403)
+        self.assertEqual(login(self.store.token)[0], 200)  # le jeton complet marche aussi
+        self.assertEqual(self.call("GET", "/api/pairing-code")[1], {"code": pairing.code})
+        self.assertEqual(self.call("GET", "/api/pairing-code", token=False)[0], 401)
+
+    def test_login_locks_after_too_many_attempts(self):
+        pairing = self.server.RequestHandlerClass.pairing
+        for _ in range(pairing.MAX_FAILS - 1):
+            self.call("POST", "/api/login", {"code": "x"}, token=False)
+        self.assertEqual(self.call("POST", "/api/login", {"code": "x"}, token=False)[0], 403)
+        # bloqué, même avec le bon code (le jeton complet reste accepté)
+        self.assertEqual(self.call("POST", "/api/login", {"code": pairing.code}, token=False)[0], 429)
+        self.assertEqual(self.call("POST", "/api/login", {"code": self.store.token}, token=False)[0], 200)
+
+    def test_group_command_by_room(self):
+        mk = lambda kind, dtype, room: self.call("POST", "/api/devices", {
+            "type": dtype, "name": kind, "room": room, "config": {"host": self.fakes[kind].host}})[1]
+        mk("wled", "wled", "Salon")
+        mk("shelly1", "shelly", "Bureau")
+        res = self.call("POST", "/api/group", {"action": "on", "room": "Salon"})[1]
+        self.assertEqual(len(res), 1)
+        self.assertTrue(self.fakes["wled"].on)
+        self.assertFalse(self.fakes["shelly1"].on)
+        self.assertEqual(len(self.call("POST", "/api/group", {"action": "on"})[1]), 2)
+        self.assertTrue(self.fakes["shelly1"].on)
+        self.call("POST", "/api/group", {"action": "off"})
+        self.assertFalse(self.fakes["wled"].on or self.fakes["shelly1"].on)
+        self.assertEqual(self.call("POST", "/api/group", {"action": "wake"})[0], 400)
+
     def test_errors_are_reported(self):
         self.assertEqual(self.call("POST", "/api/devices", {"type": "wled", "name": ""})[0], 400)
         self.assertEqual(self.call("POST", "/api/devices/nope/command", {"action": "on"})[0], 404)

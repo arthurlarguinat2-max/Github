@@ -56,7 +56,8 @@ def main(argv=None):
     ip = discovery.local_ipv4()
     print(f"Maison connectée {__version__}")
     print(f"  Tableau de bord : http://{ip}:{args.port}/")
-    print(f"  Jeton d'accès   : {store.token}")
+    print(f"  Code iPad/tél.  : {server.RequestHandlerClass.pairing.code}  (à saisir sur la page, change après usage)")
+    print(f"  Lien direct     : http://{ip}:{args.port}/?token={store.token}")
     print(f"  Données         : {os.path.abspath(args.data)}")
     try:
         server.serve_forever()

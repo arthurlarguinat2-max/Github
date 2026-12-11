@@ -43,16 +43,32 @@ Le terminal affiche :
 ```
 Maison connectée 1.0.0
   Tableau de bord : http://192.168.1.20:8080/
-  Jeton d'accès   : xxxxxxxxxxxxxxxx
+  Code iPad/tél.  : 482913  (à saisir sur la page, change après usage)
+  Lien direct     : http://192.168.1.20:8080/?token=…
 ```
-
-Ouvre l'adresse sur ton téléphone (même Wi-Fi) et colle le jeton quand il est demandé (ou ouvre
-directement `http://IP:8080/?token=LE_JETON`). Sur iPhone : **Partager → Sur l'écran d'accueil**
-pour en faire une application.
 
 Démarrage automatique au boot (Raspberry Pi) : voir [`deploy/maison.service`](deploy/maison.service).
 
 Avec Docker : `docker compose up -d` (le mode réseau `host` est nécessaire pour la découverte).
+
+## Piloter la maison depuis l'iPad (ou l'iPhone)
+
+1. L'iPad doit être sur **le même Wi-Fi** que le serveur.
+2. Dans Safari, ouvre l'adresse du tableau de bord (ex. `http://192.168.1.20:8080`).
+3. Saisis le **code à 6 chiffres** affiché par le serveur. L'iPad reste connecté ensuite.
+4. **Partager → « Sur l'écran d'accueil »** : la maison devient une app en plein écran, avec son icône.
+
+Pour connecter un autre appareil plus tard, pas besoin du terminal : sur un appareil déjà connecté,
+touche **📱 Connecter un appareil**, un nouveau code s'affiche. Le code ne sert qu'une fois, et la
+connexion par code se bloque 5 minutes après 5 essais faux.
+
+Sur iPad, l'écran s'organise comme une tablette murale : menu et grande horloge à gauche, boutons de
+scènes en haut, appareils rangés par pièce avec **Tout allumer / Tout éteindre** pour chaque pièce, et
+un bouton **Tout éteindre** pour toute la maison. Astuce « écran mural » : Réglages de l'iPad →
+Luminosité et affichage → Verrouillage automatique : Jamais, et Accès guidé pour bloquer l'app.
+
+> Pour une adresse qui ne change pas, réserve une IP fixe au serveur dans les réglages de ta box
+> (« bail DHCP statique »).
 
 ## Utilisation
 
@@ -84,6 +100,7 @@ Toutes les routes `/api/*` demandent l'en-tête `Authorization: Bearer <jeton>` 
 | Méthode | Route | Rôle |
 |---|---|---|
 | GET | `/api/devices` | appareils + dernier état |
+| POST | `/api/group` | `{"action": "off", "room": "Salon"}` (sans `room` : toute la maison) |
 | POST | `/api/devices/<id>/command` | `{"action": "on"}`, `{"action": "brightness", "params": {"value": 40}}`, `color`, `toggle`, `wake` |
 | POST | `/api/scenes/<id>/run` | lance une scène |
 | POST/GET | `/api/scan` | lance un scan / lit le résultat |

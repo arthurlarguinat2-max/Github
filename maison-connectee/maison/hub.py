@@ -105,6 +105,22 @@ class Hub:
         log.info("%s ← %s %s", device["name"], action, params or "")
         return state
 
+    def group_command(self, action, room=None):
+        """Même action sur tous les appareils interrupteurs d'une pièce (ou de toute la maison)."""
+        if action not in ("on", "off"):
+            raise ValueError("action de groupe attendue : on ou off")
+        targets = [d for d in self.store.list("devices")
+                   if (not room or d.get("room") == room)
+                   and "switch" in driver_for(d).get_capabilities()]
+
+        def one(d):
+            try:
+                self.command(d["id"], action)
+                return {"device_id": d["id"], "ok": True}
+            except (DeviceError, KeyError, ValueError) as e:
+                return {"device_id": d["id"], "ok": False, "error": str(e)}
+        return list(self._pool.map(one, targets))
+
     # -- découverte ------------------------------------------------------------
     def scan(self, subnet=None):
         if not self._scan_lock.acquire(blocking=False):

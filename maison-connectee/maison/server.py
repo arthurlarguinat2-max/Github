@@ -5,7 +5,9 @@ import logging
 import mimetypes
 import os
 import re
+import secrets
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -14,6 +16,43 @@ from .drivers import DeviceError, describe
 
 log = logging.getLogger("maison")
 STATIC = os.path.join(os.path.dirname(__file__), "static")
+
+
+class Pairing:
+    """Code à 6 chiffres pour connecter une tablette ou un téléphone sans taper le jeton.
+
+    Le code change après chaque connexion réussie. Après 5 essais faux, la connexion
+    par code est bloquée 5 minutes et un nouveau code est tiré (anti-devinette).
+    """
+    MAX_FAILS = 5
+    LOCK_SECONDS = 300
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self.fails = 0
+        self.locked_until = 0.0
+        self.renew()
+
+    def renew(self):
+        self.code = f"{secrets.randbelow(10 ** 6):06d}"
+        log.info("Code de connexion pour un nouvel appareil : %s", self.code)
+        return self.code
+
+    def check(self, given):
+        given = str(given or "").strip().replace(" ", "")
+        with self._lock:
+            if time.time() < self.locked_until:
+                raise ApiError(429, "trop d'essais : réessaie dans quelques minutes")
+            if hmac.compare_digest(given.encode(), self.code.encode()):
+                self.fails = 0
+                self.renew()
+                return True
+            self.fails += 1
+            if self.fails >= self.MAX_FAILS:
+                self.fails = 0
+                self.locked_until = time.time() + self.LOCK_SECONDS
+                self.renew()
+            return False
 
 
 class ApiError(Exception):
@@ -61,6 +100,11 @@ def device_state(h, body, id):
 @route("POST", "/api/devices/(?P<id>[\\w-]+)/command")
 def device_command(h, body, id):
     return h.hub.command(id, body.get("action"), body.get("params"))
+
+
+@route("POST", "/api/group")
+def group_command(h, body):
+    return h.hub.group_command(body.get("action"), body.get("room") or None)
 
 
 @route("POST", "/api/refresh")
@@ -156,6 +200,12 @@ def delete_rule(h, body, id):
     return {"deleted": h.hub.store.remove("rules", id)}
 
 
+@route("GET", "/api/pairing-code")
+def pairing_code(h, body):
+    """Affiche le code (depuis un appareil déjà connecté) pour en connecter un autre."""
+    return {"code": h.pairing.code}
+
+
 @route("GET", "/api/info")
 def info(h, body):
     return {"version": __version__, "devices": len(h.hub.store.list("devices"))}
@@ -164,6 +214,7 @@ def info(h, body):
 # -- gestionnaire HTTP -------------------------------------------------------------
 class Handler(BaseHTTPRequestHandler):
     hub = None
+    pairing = None
     server_version = "MaisonConnectee/" + __version__
 
     def log_message(self, fmt, *args):
@@ -200,6 +251,21 @@ class Handler(BaseHTTPRequestHandler):
                 ctype += "; charset=utf-8"
             self._send(200, f.read(), ctype)
 
+    def _login(self):
+        """Échange le code à 6 chiffres (ou le jeton complet) contre le jeton d'accès."""
+        try:
+            length = min(int(self.headers.get("Content-Length") or 0), 10_000)
+            body = json.loads(self.rfile.read(length) or b"{}")
+            given = str(body.get("code", "")).strip()
+            token = self.hub.store.token
+            if hmac.compare_digest(given.encode(), token.encode()) or self.pairing.check(given):
+                return self._send(200, {"token": token})
+            return self._send(403, {"error": "code incorrect"})
+        except ApiError as e:
+            return self._send(e.status, {"error": str(e)})
+        except (ValueError, AttributeError):
+            return self._send(400, {"error": "requête invalide"})
+
     def _dispatch(self, method):
         url = urlparse(self.path)
         if not url.path.startswith("/api/"):
@@ -207,6 +273,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(405, {"error": "méthode non autorisée"})
             return self._static(url.path)
         query = parse_qs(url.query)
+        if url.path == "/api/login" and method == "POST":
+            return self._login()
         if not self._authorized(query):
             return self._send(401, {"error": "jeton d'accès manquant ou invalide"})
         try:
@@ -250,5 +318,5 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def make_server(hub, host="0.0.0.0", port=8080):
-    handler = type("BoundHandler", (Handler,), {"hub": hub})
+    handler = type("BoundHandler", (Handler,), {"hub": hub, "pairing": Pairing()})
     return ThreadingHTTPServer((host, port), handler)

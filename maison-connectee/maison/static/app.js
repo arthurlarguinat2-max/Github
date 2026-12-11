@@ -2,7 +2,7 @@
 // Tableau de bord de la maison connectée — JavaScript sans dépendance.
 
 const $ = (sel) => document.querySelector(sel);
-const S = { devices: [], scenes: [], rules: [], drivers: [], tab: "devices" };
+const S = { devices: [], scenes: [], rules: [], drivers: [], tab: "devices", room: "" };
 const ACTION_LABELS = { on: "Allumer", off: "Éteindre", toggle: "Inverser", brightness: "Luminosité (%)",
   color: "Couleur", wake: "Réveiller (WoL)", press: "Bouton" };
 const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
@@ -46,9 +46,8 @@ async function api(method, path, body) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (res.status === 401) {
-    const t = prompt("Jeton d'accès (affiché au démarrage du serveur, ou : python -m maison token)");
-    if (t) { localStorage.setItem("maison_token", t.trim()); return api(method, path, body); }
-    throw new Error("accès refusé");
+    showLogin();
+    throw new Error("connexion nécessaire");
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "erreur " + res.status);
@@ -59,6 +58,48 @@ async function safe(fn) {
   try { return await fn(); } catch (e) { toast("⚠️ " + e.message); }
 }
 
+// ---------- connexion (code à 6 chiffres) ----------
+let loginWaiters = [];
+function showLogin() {
+  $("#login").classList.remove("hidden");
+  setTimeout(() => $("#login-code").focus(), 50);
+  return new Promise((resolve) => loginWaiters.push(resolve));
+}
+
+$("#login-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const code = $("#login-code").value.trim();
+  if (!code) return;
+  const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code }) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { $("#login-error").textContent = data.error || "code incorrect"; $("#login-code").select(); return; }
+  localStorage.setItem("maison_token", data.token);
+  $("#login-code").value = ""; $("#login-error").textContent = "";
+  $("#login").classList.add("hidden");
+  loginWaiters.splice(0).forEach((r) => r());
+  start();
+});
+
+function showPairingCode() {
+  safe(async () => {
+    const { code } = await api("GET", "/pairing-code");
+    openDialog("Connecter un appareil", el("div", {},
+      el("p", {}, "Sur l'iPad, l'iPhone ou l'ordinateur à connecter (même Wi-Fi), ouvre :"),
+      el("p", { style: "text-align:center;font-weight:700;font-size:1.2rem" }, location.origin),
+      el("p", {}, "puis saisis ce code :"),
+      el("div", { class: "big-code" }, code),
+      el("p", { class: "muted" }, "Le code change dès qu'il a servi. Astuce iPad : Partager → « Sur l'écran d'accueil » pour l'ouvrir comme une app, en plein écran.")));
+  });
+}
+
+// ---------- horloge ----------
+function tick() {
+  const now = new Date();
+  $("#clock").textContent = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  $("#date").textContent = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+}
+
 // ---------- boîte de dialogue ----------
 function openDialog(title, body, onOk, okLabel = "Enregistrer") {
   const dlg = $("#dialog");
@@ -67,10 +108,11 @@ function openDialog(title, body, onOk, okLabel = "Enregistrer") {
   $("#dialog-error").textContent = "";
   $("#dialog-ok").textContent = okLabel;
   $("#dialog-ok").classList.toggle("hidden", !onOk);
+  $("#dialog-form").querySelector('button[value="cancel"]').textContent = onOk ? "Annuler" : "Fermer";
   $("#dialog-form").onsubmit = async (ev) => {
     if (ev.submitter && ev.submitter.value === "cancel") return;
     ev.preventDefault();
-    try { await onOk(); dlg.close(); } catch (e) { $("#dialog-error").textContent = e.message; }
+    try { await onOk(); dlg.close(); if (S.tab === "devices") renderDevices(); } catch (e) { $("#dialog-error").textContent = e.message; }
   };
   dlg.showModal();
 }
@@ -81,21 +123,60 @@ function field(label, input) { return el("div", {}, el("label", {}, label), inpu
 function driverOf(type) { return S.drivers.find((d) => d.type === type) || { fields: [], label: type }; }
 
 async function loadDevices() {
-  S.devices = await api("GET", "/devices");
+  const [devices, scenes] = await Promise.all([api("GET", "/devices"), api("GET", "/scenes")]);
+  S.devices = devices; S.scenes = scenes;
   renderDevices();
+}
+
+async function runScene(s) {
+  const res = await api("POST", `/scenes/${s.id}/run`);
+  const ko = res.filter((r) => !r.ok);
+  toast(ko.length ? `Scène lancée, ${ko.length} erreur(s) : ${ko[0].error}` : `« ${s.name} » lancée`);
+  loadDevices();
+}
+
+async function groupCommand(action, room) {
+  const res = await api("POST", "/group", { action, room: room || undefined });
+  const ko = res.filter((r) => !r.ok).length;
+  toast(`${res.length - ko} appareil(s) ${action === "off" ? "éteint(s)" : "allumé(s)"}` + (ko ? `, ${ko} injoignable(s)` : ""));
+  loadDevices();
 }
 
 function renderDevices() {
   const active = document.activeElement;
   if (active && active.closest && active.closest("#device-list") && active.type === "range") return;
-  const rooms = [...new Set(S.devices.map((d) => d.room).filter(Boolean))].sort();
-  const filter = $("#room-filter");
-  const current = filter.value;
-  filter.replaceChildren(el("option", { value: "" }, "Toutes les pièces"),
-    ...rooms.map((r) => el("option", { value: r }, r)));
-  filter.value = rooms.includes(current) ? current : "";
-  const shown = S.devices.filter((d) => !filter.value || d.room === filter.value);
-  $("#device-list").replaceChildren(...shown.map(deviceCard));
+  if ($("#dialog").open) return;
+  const rooms = [...new Set(S.devices.map((d) => d.room).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+  if (S.room && !rooms.includes(S.room)) S.room = "";
+  // Raccourcis de scènes
+  $("#scene-bar").replaceChildren(...S.scenes.map((s) =>
+    el("button", { type: "button", onclick: () => safe(() => runScene(s)) }, "▶ " + s.name)));
+  // Filtre par pièce
+  const chip = (label, value) => el("button", { type: "button", class: S.room === value ? "active" : "",
+    onclick: () => { S.room = value; renderDevices(); } }, label);
+  $("#room-chips").replaceChildren(...(rooms.length ? [chip("Toutes", ""), ...rooms.map((r) => chip(r, r))] : []));
+  // Appareils groupés par pièce
+  const groups = new Map();
+  for (const d of S.devices) {
+    const r = d.room || "Sans pièce";
+    if (S.room && d.room !== S.room) continue;
+    if (!groups.has(r)) groups.set(r, []);
+    groups.get(r).push(d);
+  }
+  const order = [...groups.keys()].sort((a, b) => (a === "Sans pièce") - (b === "Sans pièce") || a.localeCompare(b, "fr"));
+  $("#device-list").replaceChildren(...order.map((r) => {
+    const list = groups.get(r);
+    const switches = list.filter((d) => (d.capabilities || []).includes("switch"));
+    const anyOn = switches.some((d) => d.state && d.state.on);
+    const room = r === "Sans pièce" ? null : r;
+    return el("div", { class: "room" },
+      el("div", { class: "room-head" },
+        el("h3", {}, r, el("span", { class: "count" }, `${list.length}`)),
+        switches.length && room ? el("button", { type: "button", class: "ghost small",
+          onclick: () => safe(() => groupCommand(anyOn ? "off" : "on", room)) },
+          anyOn ? "Tout éteindre" : "Tout allumer") : null),
+      el("div", { class: "grid" }, ...list.map(deviceCard)));
+  }));
   $("#no-devices").classList.toggle("hidden", S.devices.length > 0);
 }
 
@@ -389,7 +470,10 @@ function showTab(tab) {
 }
 
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
-$("#room-filter").addEventListener("change", renderDevices);
+$("#all-off").addEventListener("click", () => {
+  if (confirm("Éteindre tous les appareils de la maison ?")) safe(() => groupCommand("off"));
+});
+$("#pair-device").addEventListener("click", showPairingCode);
 $("#add-device").addEventListener("click", () => deviceForm());
 $("#start-scan").addEventListener("click", startScan);
 $("#add-scene").addEventListener("click", () => sceneForm());
@@ -398,9 +482,16 @@ $("#refresh").addEventListener("click", () => safe(async () => {
   S.devices = await api("POST", "/refresh"); renderDevices(); toast("États actualisés");
 }));
 
-(async function init() {
-  token();
-  await safe(async () => { S.drivers = await api("GET", "/drivers"); });
-  showTab("devices");
-  setInterval(() => { if (S.tab === "devices" && !$("#dialog").open) safe(loadDevices); }, 5000);
-})();
+let started = false;
+async function start() {
+  try { S.drivers = await api("GET", "/drivers"); } catch (e) { return; }  // l'écran de connexion s'affiche
+  showTab(S.tab);
+  if (started) return;
+  started = true;
+  setInterval(() => { if (S.tab === "devices" && !$("#dialog").open && document.visibilityState === "visible") safe(loadDevices); }, 5000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.tab === "devices") safe(loadDevices); });
+}
+
+tick(); setInterval(tick, 10000);
+token();
+start();
