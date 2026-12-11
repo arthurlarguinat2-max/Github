@@ -1,0 +1,3 @@
+# Le cœur n'a besoin d'aucune dépendance (Python 3.9+ suffit).
+# Facultatif : appareils MQTT / Zigbee2MQTT
+paho-mqtt>=1.6

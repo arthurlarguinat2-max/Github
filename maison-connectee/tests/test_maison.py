@@ -1,0 +1,283 @@
+import datetime
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from fakes import FakeDevice  # noqa: E402
+from maison import discovery  # noqa: E402
+from maison.drivers import DeviceError, driver_for  # noqa: E402
+from maison.drivers.hue import HueDriver, rgb_to_xy, xy_to_rgb  # noqa: E402
+from maison.drivers.mqtt import MqttDriver  # noqa: E402
+from maison.drivers.wol import send_magic_packet  # noqa: E402
+from maison.hub import Hub  # noqa: E402
+from maison.server import make_server  # noqa: E402
+from maison.store import Store  # noqa: E402
+
+
+class FakeDevicesMixin:
+    kinds = ()
+
+    def setUp(self):
+        self.fakes = {k: FakeDevice(k) for k in self.kinds}
+
+    def tearDown(self):
+        for f in self.fakes.values():
+            f.close()
+
+
+class TestIdentification(FakeDevicesMixin, unittest.TestCase):
+    kinds = ("shelly1", "shelly2", "tasmota", "wled", "hue")
+
+    def test_each_device_is_recognised(self):
+        expected = {"shelly1": "shelly", "shelly2": "shelly", "tasmota": "tasmota", "wled": "wled", "hue": "hue"}
+        for kind, dtype in expected.items():
+            found, info = discovery.identify(self.fakes[kind].host)
+            self.assertEqual(found, dtype, kind)
+            self.assertEqual(info["config"]["host"], self.fakes[kind].host)
+        self.assertEqual(discovery.identify(self.fakes["shelly2"].host)[1]["config"]["gen"], 2)
+        self.assertTrue(discovery.identify(self.fakes["hue"].host)[1]["needs_pairing"])
+        self.assertTrue(discovery.identify(self.fakes["tasmota"].host)[1]["config"]["dimmable"])
+
+    def test_unreachable_host_is_not_identified(self):
+        self.assertEqual(discovery.identify("127.0.0.1:1", timeout=0.3), (None, None))
+
+
+class TestDrivers(FakeDevicesMixin, unittest.TestCase):
+    kinds = ("shelly1", "shelly2", "tasmota", "wled", "hue")
+
+    def dev(self, kind, dtype, **cfg):
+        return driver_for({"type": dtype, "config": {"host": self.fakes[kind].host, **cfg}})
+
+    def test_shelly_gen1_and_gen2(self):
+        for kind, gen in (("shelly1", 1), ("shelly2", 2)):
+            d = self.dev(kind, "shelly", gen=gen)
+            self.assertTrue(d.command("on")["on"])
+            self.assertTrue(self.fakes[kind].on)
+            self.assertFalse(d.command("toggle")["on"])
+            self.assertFalse(d.command("off")["on"])
+        self.assertIn("power_w", self.dev("shelly2", "shelly", gen=2).state())
+
+    def test_tasmota(self):
+        d = self.dev("tasmota", "tasmota", dimmable=True, color=True)
+        self.assertTrue(d.command("on")["on"])
+        self.assertEqual(d.command("brightness", {"value": 42})["brightness"], 42)
+        self.assertEqual(d.command("color", {"value": "#00ff80"})["color"], "#00ff80")
+        self.assertEqual(d.get_capabilities(), ["switch", "brightness", "color"])
+
+    def test_wled(self):
+        d = self.dev("wled", "wled")
+        self.assertTrue(d.command("on")["on"])
+        self.assertEqual(d.command("brightness", {"value": 100})["brightness"], 100)
+        self.assertEqual(d.command("color", {"value": "#0000ff"})["color"], "#0000ff")
+        self.assertFalse(d.command("toggle")["on"])
+        with self.assertRaises(DeviceError):
+            d.command("wake")
+
+    def test_hue_pairing_and_control(self):
+        host = self.fakes["hue"].host
+        with self.assertRaisesRegex(DeviceError, "bouton"):
+            HueDriver.pair(host)
+        self.fakes["hue"].link_pressed = True
+        username, lights = HueDriver.pair(host)
+        self.assertEqual(username, "cle-secrete")
+        self.assertEqual([l["name"] for l in lights], ["Plafonnier", "Veilleuse"])
+        self.assertTrue(lights[0]["config"]["color"])
+        self.assertFalse(lights[1]["config"]["color"])
+        d = driver_for({"type": "hue", **lights[0]})
+        self.assertTrue(d.command("on")["on"])
+        self.assertEqual(d.command("brightness", {"value": 100})["brightness"], 100)
+
+    def test_unpaired_hue_explains_what_to_do(self):
+        with self.assertRaisesRegex(DeviceError, "Appairer"):
+            driver_for({"type": "hue", "config": {"host": self.fakes["hue"].host}}).state()
+
+    def test_unreachable_device_raises_device_error(self):
+        with self.assertRaises(DeviceError):
+            driver_for({"type": "wled", "config": {"host": "127.0.0.1:1"}}).state()
+
+
+class TestMisc(unittest.TestCase):
+    def test_magic_packet(self):
+        packet = send_magic_packet("aa:bb:cc:dd:ee:ff", "127.0.0.1", 9)
+        self.assertEqual(len(packet), 102)
+        self.assertEqual(packet[:6], b"\xff" * 6)
+        self.assertEqual(packet[6:12], bytes.fromhex("aabbccddeeff"))
+        with self.assertRaises(DeviceError):
+            send_magic_packet("pas-une-mac")
+
+    def test_hue_color_round_trip(self):
+        for rgb in ([255, 0, 0], [0, 255, 0], [0, 0, 255]):
+            back = xy_to_rgb(rgb_to_xy(rgb))
+            self.assertEqual(back.index(max(back)), rgb.index(255))
+
+    def test_mqtt_zigbee2mqtt(self):
+        class FakeBroker:
+            def __init__(self):
+                self.cache, self.sent, self.subs = {}, [], []
+
+            def subscribe(self, topic):
+                self.subs.append(topic)
+
+            def publish(self, topic, payload):
+                self.sent.append((topic, payload))
+                self.cache["zigbee2mqtt/salon"] = json.dumps({"state": "ON", "brightness": 254, "temperature": 21.5})
+
+        broker = FakeBroker()
+        d = MqttDriver({"type": "mqtt", "config": {"broker": "x", "z2m_name": "salon"}}, broker=broker)
+        self.assertEqual(broker.subs, ["zigbee2mqtt/salon"])
+        self.assertEqual(d.state(), {"online": None})
+        state = d.command("on")
+        self.assertEqual(broker.sent[0], ("zigbee2mqtt/salon/set", '{"state": "ON"}'))
+        self.assertEqual(state, {"online": True, "on": True, "brightness": 100, "temperature": 21.5})
+
+    def test_scan_localhost(self):
+        found = discovery.scan("127.0.0.1/32", ports=[1], use_ssdp=False)
+        self.assertIsInstance(found, list)
+        with self.assertRaises(ValueError):
+            discovery.scan("10.0.0.0/8")
+
+
+class HubTestBase(FakeDevicesMixin, unittest.TestCase):
+    kinds = ("wled", "shelly1")
+
+    def setUp(self):
+        super().setUp()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = Store(os.path.join(self.tmp.name, "maison.json"))
+        self.hub = Hub(self.store)
+
+    def tearDown(self):
+        super().tearDown()
+        self.tmp.cleanup()
+
+
+class TestHub(HubTestBase):
+    def test_devices_scenes_and_persistence(self):
+        led = self.hub.add_device({"type": "wled", "name": "Ruban", "room": "Salon",
+                                   "config": {"host": self.fakes["wled"].host}})
+        plug = self.hub.add_device({"type": "shelly", "name": "Prise", "config": {"host": self.fakes["shelly1"].host,
+                                                                                   "password": "secret"}})
+        self.assertEqual(led["capabilities"], ["switch", "brightness", "color"])
+        self.assertEqual(plug["config"]["password"], "••••••")
+        scene = self.store.add("scenes", self.hub.validate_scene({"name": "Soirée", "actions": [
+            {"device_id": led["id"], "action": "color", "params": {"value": "#ff8800"}},
+            {"device_id": plug["id"], "action": "on"}]}))
+        results = self.hub.run_scene(scene["id"])
+        self.assertTrue(all(r["ok"] for r in results))
+        self.assertTrue(self.fakes["shelly1"].on)
+        self.assertEqual(self.fakes["wled"].color, [255, 136, 0])
+        # le masque du mot de passe ne l'écrase pas
+        self.hub.update_device(plug["id"], {"config": {"password": "••••••"}})
+        self.assertEqual(Store(self.store.path).get("devices", plug["id"])["config"]["password"], "secret")
+        self.assertEqual(Store(self.store.path).token, self.store.token)
+
+    def test_validation(self):
+        with self.assertRaises(ValueError):
+            self.hub.add_device({"type": "inconnu", "name": "x"})
+        with self.assertRaises(ValueError):
+            self.hub.add_device({"type": "wled", "name": "x", "config": {}})
+        with self.assertRaises(ValueError):
+            self.hub.validate_rule({"name": "r", "trigger": {"type": "time", "at": "25:99"}, "scene_id": "x"})
+
+    def test_offline_device_reports_error_state(self):
+        d = self.hub.add_device({"type": "wled", "name": "Absent", "config": {"host": "127.0.0.1:1"}})
+        state = self.hub.refresh(d["id"])
+        self.assertFalse(state["online"])
+        self.assertIn("injoignable", state["error"])
+
+    def test_time_rule_fires_once_per_minute(self):
+        plug = self.hub.add_device({"type": "shelly", "name": "P", "config": {"host": self.fakes["shelly1"].host}})
+        scene = self.store.add("scenes", {"name": "On", "actions": [{"device_id": plug["id"], "action": "on"}]})
+        self.store.add("rules", self.hub.validate_rule({"name": "Matin", "scene_id": scene["id"],
+                                                         "trigger": {"type": "time", "at": "07:30", "days": [0]}}))
+        monday = datetime.datetime(2026, 12, 7, 7, 30, 10)
+        self.assertEqual(len(self.hub.check_rules(monday)), 1)
+        self.assertEqual(len(self.hub.check_rules(monday + datetime.timedelta(seconds=20))), 0)
+        self.assertEqual(len(self.hub.check_rules(monday + datetime.timedelta(days=1))), 0)  # mardi exclu
+        self.hub._pool.shutdown(wait=True)
+        self.assertTrue(self.fakes["shelly1"].on)
+
+    def test_state_rule_fires_on_rising_edge(self):
+        sensor = self.hub.add_device({"type": "wled", "name": "S", "config": {"host": self.fakes["wled"].host}})
+        scene = self.store.add("scenes", {"name": "x", "actions": []})
+        self.store.add("rules", self.hub.validate_rule({"name": "Chaud", "scene_id": scene["id"], "trigger": {
+            "type": "state", "device_id": sensor["id"], "key": "temperature", "op": ">", "value": 25}}))
+        seq = [20, 26, 27, 22, 30]
+        fired = []
+        for t in seq:
+            self.hub.states[sensor["id"]] = {"temperature": t}
+            fired.append(len(self.hub.check_rules()))
+        self.assertEqual(fired, [0, 1, 0, 0, 1])
+
+
+class TestServer(HubTestBase):
+    def setUp(self):
+        super().setUp()
+        self.server = make_server(self.hub, "127.0.0.1", 0)
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        super().tearDown()
+
+    def call(self, method, path, body=None, token=True):
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["Authorization"] = "Bearer " + self.store.token
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(self.base + path, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+
+    def test_auth_required(self):
+        self.assertEqual(self.call("GET", "/api/devices", token=False)[0], 401)
+        self.assertEqual(self.call("GET", "/api/devices")[0], 200)
+
+    def test_dashboard_is_served(self):
+        with urllib.request.urlopen(self.base + "/") as r:
+            self.assertIn(b"Maison", r.read())
+        with urllib.request.urlopen(self.base + "/app.js") as r:
+            self.assertIn("javascript", r.headers["Content-Type"])
+        with self.assertRaises(urllib.error.HTTPError):
+            urllib.request.urlopen(self.base + "/../store.py")
+
+    def test_full_flow(self):
+        status, dev = self.call("POST", "/api/devices", {"type": "wled", "name": "Ruban",
+                                                          "config": {"host": self.fakes["wled"].host}})
+        self.assertEqual(status, 200)
+        status, state = self.call("POST", f"/api/devices/{dev['id']}/command", {"action": "on"})
+        self.assertEqual((status, state["on"]), (200, True))
+        status, scene = self.call("POST", "/api/scenes", {"name": "Off", "actions": [
+            {"device_id": dev["id"], "action": "off"}]})
+        self.assertEqual(status, 200)
+        self.assertTrue(self.call("POST", f"/api/scenes/{scene['id']}/run")[1][0]["ok"])
+        self.assertFalse(self.fakes["wled"].on)
+        status, rule = self.call("POST", "/api/rules", {"name": "Nuit", "scene_id": scene["id"],
+                                                         "trigger": {"type": "time", "at": "23:00"}})
+        self.assertEqual((status, rule["trigger"]["days"]), (200, list(range(7))))
+        self.assertEqual(self.call("PUT", f"/api/rules/{rule['id']}", {"enabled": False})[1]["enabled"], False)
+        self.assertEqual(len(self.call("GET", "/api/drivers")[1]), 7)
+        self.assertEqual(self.call("DELETE", f"/api/devices/{dev['id']}")[1], {"deleted": True})
+
+    def test_errors_are_reported(self):
+        self.assertEqual(self.call("POST", "/api/devices", {"type": "wled", "name": ""})[0], 400)
+        self.assertEqual(self.call("POST", "/api/devices/nope/command", {"action": "on"})[0], 404)
+        d = self.call("POST", "/api/devices", {"type": "wled", "name": "A", "config": {"host": "127.0.0.1:1"}})[1]
+        self.assertEqual(self.call("POST", f"/api/devices/{d['id']}/command", {"action": "on"})[0], 502)
+
+
+if __name__ == "__main__":
+    unittest.main()

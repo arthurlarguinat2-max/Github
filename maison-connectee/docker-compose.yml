@@ -1,0 +1,9 @@
+services:
+  maison:
+    build: .
+    container_name: maison-connectee
+    # Réseau de l'hôte obligatoire pour découvrir les appareils (SSDP, ARP, Wake-on-LAN).
+    network_mode: host
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

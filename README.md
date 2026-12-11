@@ -65,3 +65,7 @@ fastlane/          Signature + build Xcode + envoi TestFlight
 | 6 | Industriel, Moderne, Futuriste, énergie | |
 | 7 | Finition : audio, haptique, tutoriel ✅, succès ✅, menus ✅ | |
 | 8 | Publication App Store | |
+
+## Autre projet du dépôt
+
+- [`maison-connectee/`](maison-connectee/README.md) : serveur domotique local pour piloter tous les appareils du réseau (indépendant du jeu, ignoré par Godot).

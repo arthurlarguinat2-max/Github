@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maison">
+<meta name="theme-color" content="#0f172a">
+<title>Maison connectée</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🏠 Maison</h1>
+  <button id="refresh" class="ghost" title="Actualiser">↻</button>
+</header>
+
+<nav>
+  <button data-tab="devices" class="active">Appareils</button>
+  <button data-tab="scan">Découverte</button>
+  <button data-tab="scenes">Scènes</button>
+  <button data-tab="rules">Automatismes</button>
+</nav>
+
+<main>
+  <section id="tab-devices">
+    <div class="toolbar">
+      <select id="room-filter"><option value="">Toutes les pièces</option></select>
+      <button id="add-device">+ Ajouter</button>
+    </div>
+    <div id="device-list" class="grid"></div>
+    <p id="no-devices" class="empty hidden">Aucun appareil pour l'instant. Va dans <b>Découverte</b> pour scanner ton réseau, ou ajoute-en un à la main.</p>
+  </section>
+
+  <section id="tab-scan" class="hidden">
+    <div class="toolbar">
+      <input id="subnet" placeholder="Sous-réseau (auto), ex. 192.168.1.0/24">
+      <button id="start-scan">Scanner le réseau</button>
+    </div>
+    <p id="scan-status" class="muted"></p>
+    <div id="scan-list" class="list"></div>
+  </section>
+
+  <section id="tab-scenes" class="hidden">
+    <div class="toolbar"><span class="muted">Une scène lance plusieurs actions d'un coup (« Soirée film », « Je pars »…)</span>
+      <button id="add-scene">+ Scène</button></div>
+    <div id="scene-list" class="grid"></div>
+  </section>
+
+  <section id="tab-rules" class="hidden">
+    <div class="toolbar"><span class="muted">Lance une scène à une heure donnée ou quand un appareil change d'état.</span>
+      <button id="add-rule">+ Automatisme</button></div>
+    <div id="rule-list" class="list"></div>
+  </section>
+</main>
+
+<dialog id="dialog">
+  <form method="dialog" id="dialog-form">
+    <h2 id="dialog-title"></h2>
+    <div id="dialog-body"></div>
+    <p id="dialog-error" class="error"></p>
+    <div class="actions">
+      <button value="cancel" class="ghost" formnovalidate>Annuler</button>
+      <button id="dialog-ok" value="ok">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

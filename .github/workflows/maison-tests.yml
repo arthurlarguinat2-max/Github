@@ -1,0 +1,23 @@
+# Tests de la maison connectée (dossier maison-connectee/, indépendant du jeu).
+name: Maison connectée
+
+on:
+  push:
+    paths: ["maison-connectee/**", ".github/workflows/maison-tests.yml"]
+  pull_request:
+    paths: ["maison-connectee/**"]
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: maison-connectee
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -v

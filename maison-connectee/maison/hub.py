@@ -1,0 +1,264 @@
+"""Cœur du système : appareils, cache d'état, scènes et automatisations."""
+import datetime
+import logging
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+from . import discovery
+from .drivers import DRIVERS, DeviceError, driver_for
+from .drivers.hue import HueDriver
+
+log = logging.getLogger("maison")
+
+ACTIONS = {"on", "off", "toggle", "brightness", "color", "wake", "press"}
+
+
+class Hub:
+    def __init__(self, store, poll_interval=15):
+        self.store = store
+        self.poll_interval = poll_interval
+        self.states = {}           # device_id -> dernier état connu
+        self.last_scan = None
+        self._scan_lock = threading.Lock()
+        self._stop = threading.Event()
+        self._fired = {}           # rule_id -> minute du dernier déclenchement horaire
+        self._prev_values = {}     # rule_id -> dernière valeur observée (règles sur état)
+        self._pool = ThreadPoolExecutor(max_workers=16)
+
+    # -- appareils -------------------------------------------------------------
+    def validate_device(self, device):
+        if device.get("type") not in DRIVERS:
+            raise ValueError(f"type inconnu : {device.get('type')}")
+        if not str(device.get("name", "")).strip():
+            raise ValueError("le nom est obligatoire")
+        cfg = device.setdefault("config", {})
+        for field in DRIVERS[device["type"]].fields:
+            if field.get("required") and not str(cfg.get(field["name"], "")).strip():
+                raise ValueError(f"champ obligatoire manquant : {field['label']}")
+        device.setdefault("room", "")
+        return device
+
+    def add_device(self, device):
+        device = {k: v for k, v in device.items() if k not in ("capabilities", "state")}
+        device = self.validate_device(device)
+        return self.public_device(self.store.add("devices", device))
+
+    def update_device(self, device_id, changes):
+        current = self.store.get("devices", device_id)
+        if current is None:
+            return None
+        changes = {k: v for k, v in changes.items() if k not in ("capabilities", "state", "id")}
+        merged = {**current, **changes}
+        if "config" in changes:
+            # un mot de passe laissé vide dans le formulaire = inchangé
+            merged["config"] = {**current.get("config", {}),
+                                **{k: v for k, v in changes["config"].items() if v != "••••••"}}
+        self.validate_device(merged)
+        return self.public_device(self.store.update("devices", device_id, merged))
+
+    def remove_device(self, device_id):
+        self.states.pop(device_id, None)
+        return self.store.remove("devices", device_id)
+
+    def public_device(self, device):
+        """Copie sans les secrets, avec capacités et dernier état."""
+        cls = DRIVERS.get(device.get("type"))
+        secret = {f["name"] for f in (cls.fields if cls else []) if f.get("secret")}
+        cfg = {k: ("••••••" if k in secret and v else v) for k, v in device.get("config", {}).items()}
+        try:
+            caps = driver_for(device).get_capabilities()
+        except DeviceError:
+            caps = []
+        return {**device, "config": cfg, "capabilities": caps,
+                "state": self.states.get(device["id"], {})}
+
+    def devices(self):
+        return [self.public_device(d) for d in self.store.list("devices")]
+
+    def refresh(self, device_id):
+        device = self.store.get("devices", device_id)
+        if device is None:
+            raise KeyError(device_id)
+        try:
+            state = driver_for(device).state()
+        except DeviceError as e:
+            state = {"online": False, "error": str(e)}
+        state["updated"] = time.time()
+        self.states[device_id] = state
+        return state
+
+    def refresh_all(self):
+        ids = [d["id"] for d in self.store.list("devices")]
+        list(self._pool.map(self.refresh, ids))
+
+    def command(self, device_id, action, params=None):
+        if action not in ACTIONS:
+            raise ValueError(f"action inconnue : {action}")
+        device = self.store.get("devices", device_id)
+        if device is None:
+            raise KeyError(device_id)
+        state = driver_for(device).command(action, params or {})
+        state = {**self.states.get(device_id, {}), **state, "updated": time.time()}
+        state.pop("error", None)
+        self.states[device_id] = state
+        log.info("%s ← %s %s", device["name"], action, params or "")
+        return state
+
+    # -- découverte ------------------------------------------------------------
+    def scan(self, subnet=None):
+        if not self._scan_lock.acquire(blocking=False):
+            raise RuntimeError("un scan est déjà en cours")
+        try:
+            known = {}
+            for d in self.store.list("devices"):
+                host = str(d.get("config", {}).get("host", ""))
+                if host:
+                    known[host] = d["id"]
+            found = discovery.scan(subnet)
+            for item in found:
+                item["known_device"] = known.get(item["ip"])
+            self.last_scan = {"time": time.time(), "subnet": subnet or discovery.default_subnet(),
+                              "devices": found}
+            return self.last_scan
+        finally:
+            self._scan_lock.release()
+
+    def pair_hue(self, host):
+        username, lights = HueDriver.pair(host)
+        existing = {(d["config"].get("host"), d["config"].get("light_id"))
+                    for d in self.store.list("devices") if d["type"] == "hue"}
+        added = []
+        for light in lights:
+            if (host, light["config"]["light_id"]) not in existing:
+                added.append(self.add_device({**light, "room": ""}))
+        return {"username": username, "added": added}
+
+    # -- scènes ----------------------------------------------------------------
+    def validate_scene(self, scene):
+        if not str(scene.get("name", "")).strip():
+            raise ValueError("le nom de la scène est obligatoire")
+        for step in scene.get("actions", []):
+            if step.get("action") not in ACTIONS:
+                raise ValueError(f"action inconnue : {step.get('action')}")
+            if self.store.get("devices", step.get("device_id")) is None:
+                raise ValueError(f"appareil inconnu : {step.get('device_id')}")
+        scene.setdefault("actions", [])
+        return scene
+
+    def run_actions(self, actions):
+        results = []
+        for step in actions:
+            if step.get("delay"):
+                time.sleep(min(float(step["delay"]), 60))
+            try:
+                self.command(step["device_id"], step["action"], step.get("params"))
+                results.append({"device_id": step["device_id"], "ok": True})
+            except (DeviceError, KeyError, ValueError) as e:
+                results.append({"device_id": step.get("device_id"), "ok": False, "error": str(e)})
+        return results
+
+    def run_scene(self, scene_id):
+        scene = self.store.get("scenes", scene_id)
+        if scene is None:
+            raise KeyError(scene_id)
+        log.info("Scène « %s »", scene["name"])
+        return self.run_actions(scene["actions"])
+
+    # -- automatisations -------------------------------------------------------
+    def validate_rule(self, rule):
+        if not str(rule.get("name", "")).strip():
+            raise ValueError("le nom de l'automatisation est obligatoire")
+        trig = rule.get("trigger") or {}
+        if trig.get("type") == "time":
+            datetime.datetime.strptime(str(trig.get("at", "")), "%H:%M")
+            trig["days"] = [int(d) for d in trig.get("days", list(range(7)))]
+        elif trig.get("type") == "state":
+            if self.store.get("devices", trig.get("device_id")) is None:
+                raise ValueError("appareil déclencheur inconnu")
+            trig.setdefault("key", "on")
+        else:
+            raise ValueError("déclencheur attendu : « time » ou « state »")
+        if not rule.get("scene_id") and not rule.get("actions"):
+            raise ValueError("indique une scène à lancer ou des actions")
+        if rule.get("scene_id") and self.store.get("scenes", rule["scene_id"]) is None:
+            raise ValueError("scène inconnue")
+        rule.setdefault("enabled", True)
+        return rule
+
+    def _execute_rule(self, rule):
+        log.info("Automatisation « %s »", rule["name"])
+        if rule.get("scene_id"):
+            self.run_scene(rule["scene_id"])
+        if rule.get("actions"):
+            self.run_actions(rule["actions"])
+
+    @staticmethod
+    def _matches(value, expected):
+        if isinstance(expected, bool) or isinstance(value, bool):
+            return bool(value) == bool(expected) if value is not None else False
+        try:
+            return float(value) == float(expected)
+        except (TypeError, ValueError):
+            return str(value).lower() == str(expected).lower()
+
+    @staticmethod
+    def _compare(value, op, expected):
+        if value is None:
+            return False
+        if op in (None, "", "=", "=="):
+            return Hub._matches(value, expected)
+        if op == "!=":
+            return not Hub._matches(value, expected)
+        try:
+            v, e = float(value), float(expected)
+        except (TypeError, ValueError):
+            return False
+        return {">": v > e, "<": v < e, ">=": v >= e, "<=": v <= e}.get(op, False)
+
+    def check_rules(self, now=None):
+        """Évalue les automatisations ; renvoie la liste des règles déclenchées."""
+        now = now or datetime.datetime.now()
+        minute = now.strftime("%Y-%m-%d %H:%M")
+        fired = []
+        for rule in self.store.list("rules"):
+            if not rule.get("enabled", True):
+                continue
+            trig = rule["trigger"]
+            if trig["type"] == "time":
+                if (trig["at"] == now.strftime("%H:%M") and now.weekday() in trig.get("days", range(7))
+                        and self._fired.get(rule["id"]) != minute):
+                    self._fired[rule["id"]] = minute
+                    fired.append(rule)
+            elif trig["type"] == "state":
+                value = self.states.get(trig["device_id"], {}).get(trig.get("key", "on"))
+                hit = self._compare(value, trig.get("op"), trig.get("value", True))
+                previous = self._prev_values.get(rule["id"])
+                self._prev_values[rule["id"]] = hit
+                if hit and previous is False:   # front montant uniquement
+                    fired.append(rule)
+        for rule in fired:
+            self._pool.submit(self._execute_rule, rule)
+        return fired
+
+    # -- boucle de fond --------------------------------------------------------
+    def start(self):
+        threading.Thread(target=self._loop, name="maison-loop", daemon=True).start()
+
+    def stop(self):
+        self._stop.set()
+
+    def _loop(self):
+        last_poll = 0.0
+        while not self._stop.is_set():
+            if time.time() - last_poll >= self.poll_interval:
+                try:
+                    self.refresh_all()
+                except Exception:
+                    log.exception("échec du rafraîchissement")
+                last_poll = time.time()
+            try:
+                self.check_rules()
+            except Exception:
+                log.exception("échec des automatisations")
+            self._stop.wait(5)

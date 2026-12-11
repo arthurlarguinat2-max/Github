@@ -1,0 +1,18 @@
+# Démarrage automatique sur Raspberry Pi / Linux :
+#   sudo cp deploy/maison.service /etc/systemd/system/
+#   sudo systemctl enable --now maison
+# Adapter User et WorkingDirectory si besoin.
+[Unit]
+Description=Maison connectée
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/maison-connectee
+ExecStart=/usr/bin/python3 -m maison serve
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
