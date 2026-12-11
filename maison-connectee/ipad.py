@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import threading
+import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -87,11 +88,15 @@ def main():
         print(f"3. Saisis le code :      {server.RequestHandlerClass.pairing.code}")
     print("Laisse a-Shell ouvert à l'écran (Ctrl-C pour arrêter).")
     try:
-        threading.Event().wait()
+        while True:  # petites attentes : a-Shell transmet alors bien Ctrl-C
+            time.sleep(0.5)
     except KeyboardInterrupt:
-        if server:
-            server.shutdown()
-        print("Arrêt.")
+        pass
+    if server:  # arrêt complet, sinon a-Shell garde Python bloqué en arrière-plan
+        server.RequestHandlerClass.hub.stop()
+        server.shutdown()
+        server.server_close()
+    print("Arrêt. Tu peux taper une autre commande (ex. : python3 -m maison tv).")
 
 
 if __name__ == "__main__":
