@@ -10,10 +10,11 @@ from .shelly import ShellyDriver
 from .tasmota import TasmotaDriver
 from .tuya import TuyaDriver
 from .wled import WledDriver
-from .wol import WakeOnLanDriver
+from .wol import NetworkDeviceDriver, WakeOnLanDriver
 
 DRIVERS = {d.type: d for d in (ShellyDriver, TasmotaDriver, WledDriver, HueDriver, TuyaDriver,
-                               SamsungTvDriver, MqttDriver, WakeOnLanDriver, HttpDriver)}
+                               SamsungTvDriver, MqttDriver, WakeOnLanDriver, HttpDriver,
+                               NetworkDeviceDriver)}
 
 # Ordre des tentatives d'identification lors d'un scan (du plus spécifique au plus général).
 PROBE_ORDER = [SamsungTvDriver, ShellyDriver, WledDriver, HueDriver, TasmotaDriver]

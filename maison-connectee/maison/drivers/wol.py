@@ -48,3 +48,24 @@ class WakeOnLanDriver(Driver):
             self.unsupported(action)
         send_magic_packet(self.cfg["mac"], self.cfg.get("broadcast") or "255.255.255.255")
         return {"sent": True}
+
+
+class NetworkDeviceDriver(Driver):
+    """Tout appareil vu sur le réseau sans pilote dédié (téléphone, box, imprimante…) :
+    on affiche s'il est connecté ou non."""
+    type = "network"
+    label = "Appareil réseau"
+    description = "Téléphone, box, imprimante… : présence sur le Wi-Fi (connecté ou non)"
+    fields = [
+        {"name": "host", "label": "Adresse IP", "required": True},
+        {"name": "check_port", "label": "Port testé (auto si vide)"},
+    ]
+    capabilities = ["presence"]
+    probe_ports = ()
+
+    def state(self):
+        ports = [self.cfg["check_port"]] if self.cfg.get("check_port") else COMMON_PORTS
+        return {"online": any(port_open(self.cfg["host"], p, timeout=0.4) for p in ports)}
+
+    def command(self, action, params=None):
+        self.unsupported(action)

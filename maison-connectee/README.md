@@ -135,7 +135,9 @@ Luminosité et affichage → Verrouillage automatique : Jamais, et Accès guidé
 
 ## Utilisation
 
-1. **Découverte → Scanner le réseau** : la liste de tout ce qui est connecté s'affiche. Les appareils
+1. **Découverte → Scanner et tout ajouter** : tout ce qui est connecté au Wi-Fi est ajouté au tableau de
+   bord en un geste (les appareils simplement présents, comme les téléphones, vont dans la pièce « Réseau »).
+   **Scanner seulement** permet de choisir un par un : Les appareils
    reconnus ont une étiquette orange et un bouton **Ajouter**.
    - Pont **Hue** : bouton **Appairer**, appuie sur le bouton du pont puis valide → toutes les ampoules sont ajoutées.
    - **PC / NAS** : **Ajouter (allumage réseau)** pour l'allumer à distance (activer le Wake-on-LAN dans son BIOS).

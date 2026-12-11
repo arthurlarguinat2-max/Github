@@ -271,7 +271,7 @@ class TestServer(HubTestBase):
                                                          "trigger": {"type": "time", "at": "23:00"}})
         self.assertEqual((status, rule["trigger"]["days"]), (200, list(range(7))))
         self.assertEqual(self.call("PUT", f"/api/rules/{rule['id']}", {"enabled": False})[1]["enabled"], False)
-        self.assertEqual(len(self.call("GET", "/api/drivers")[1]), 9)
+        self.assertEqual(len(self.call("GET", "/api/drivers")[1]), 10)
         self.assertEqual(self.call("DELETE", f"/api/devices/{dev['id']}")[1], {"deleted": True})
 
     def test_login_with_pairing_code(self):
@@ -418,6 +418,45 @@ class TestSamsungTv(unittest.TestCase):
         self.assertEqual(off.state(), {"online": False, "on": False})
         with self.assertRaisesRegex(DeviceError, "MAC"):
             off.command("on")
+
+
+
+class TestAddAllFromScan(unittest.TestCase):
+    def setUp(self):
+        self.tv = FakeSamsungTv()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = Store(os.path.join(self.tmp.name, "maison.json"))
+        self.hub = Hub(self.store)
+
+    def tearDown(self):
+        self.tv.close()
+        self.tmp.cleanup()
+
+    def scan_result(self):
+        _, info = discovery.identify(self.tv.host)
+        return [
+            {"ip": self.tv.host, "type": "samsung_tv", "name": info["name"], "config": info["config"],
+             "hints": ["TV Samsung"], "open_ports": [8001], "hostname": ""},
+            {"ip": "127.0.0.1", "type": None, "config": None, "hints": ["iPhone / iPad"],
+             "open_ports": [62078], "hostname": "iPhone-de-Arthur.home"},
+            {"ip": "127.0.0.2", "type": None, "config": None, "hints": [], "open_ports": [], "hostname": ""},
+            {"ip": "127.0.0.3", "type": "hue", "config": {"host": "127.0.0.3"}, "needs_pairing": True,
+             "hints": [], "open_ports": [80], "hostname": ""},
+            {"ip": "127.0.0.4", "this_machine": True, "type": None, "hints": [], "open_ports": [8080], "hostname": ""},
+        ]
+
+    def test_everything_is_added_once(self):
+        items = self.scan_result()
+        res = self.hub.add_scanned(items)
+        by_name = {d["name"]: d for d in res["added"]}
+        self.assertEqual(set(by_name), {"Samsung 7 Series", "iPhone-de-Arthur", "Appareil 127.0.0.2"})
+        self.assertEqual(by_name["Samsung 7 Series"]["type"], "samsung_tv")
+        phone = by_name["iPhone-de-Arthur"]
+        self.assertEqual((phone["type"], phone["room"], phone["config"]["check_port"]), ("network", "Réseau", 62078))
+        self.assertEqual(len(res["skipped"]), 1)  # le pont Hue demande un appairage
+        self.assertTrue(all(i.get("known_device") for i in items[:3]))
+        self.assertEqual(self.hub.add_scanned(self.scan_result())["added"], [])  # pas de doublon
+        self.assertEqual(self.hub.refresh(phone["id"])["online"], False)
 
 
 if __name__ == "__main__":

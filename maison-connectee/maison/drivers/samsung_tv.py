@@ -184,5 +184,6 @@ class SamsungTvDriver(Driver):
         cfg = {"host": host, "token_auth": str(dev.get("TokenAuthSupport", "true")).lower() == "true"}
         if dev.get("wifiMac"):
             cfg["mac"] = dev["wifiMac"]
-        return {"name": dev.get("name") or data.get("name") or "Télé Samsung",
+        name = str(dev.get("name") or data.get("name") or "Télé Samsung").replace("[TV]", "").strip()
+        return {"name": name or "Télé Samsung",
                 "config": cfg, "model": dev.get("modelName") or "Samsung TV"}

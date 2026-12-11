@@ -144,7 +144,44 @@ class Hub:
         return list(self._pool.map(one, targets))
 
     # -- découverte ------------------------------------------------------------
-    def scan(self, subnet=None):
+    @staticmethod
+    def _scan_name(item):
+        name = item.get("name") or (item.get("hostname") or "").split(".")[0]
+        return name or (item["hints"][0] if item.get("hints") else f"Appareil {item['ip']}")
+
+    def add_scanned(self, items):
+        """Ajoute au tableau de bord tous les appareils d'un scan qui n'y sont pas encore.
+
+        Les appareils reconnus (télé, prises…) sont ajoutés avec leur pilote ; les autres
+        (téléphones, box…) comme « Appareil réseau », rangés dans la pièce « Réseau ».
+        """
+        known = {str(d.get("config", {}).get("host", "")) for d in self.store.list("devices")}
+        added, skipped = [], []
+        for item in items:
+            if item.get("this_machine") or item["ip"] in known:
+                continue
+            if item.get("needs_pairing"):
+                skipped.append({"ip": item["ip"], "reason": "appairage nécessaire (bouton Appairer)"})
+                continue
+            if item.get("type") and item.get("config"):
+                device = {"type": item["type"], "name": self._scan_name(item), "room": "",
+                          "config": dict(item["config"])}
+            else:
+                cfg = {"host": item["ip"]}
+                if item.get("open_ports"):
+                    cfg["check_port"] = item["open_ports"][0]
+                device = {"type": "network", "name": self._scan_name(item), "room": "Réseau", "config": cfg}
+            try:
+                added.append(self.add_device(device))
+                known.add(item["ip"])
+            except ValueError as e:
+                skipped.append({"ip": item["ip"], "reason": str(e)})
+        for item in items:
+            if item["ip"] in known:
+                item["known_device"] = item.get("known_device") or True
+        return {"added": added, "skipped": skipped}
+
+    def scan(self, subnet=None, add_all=False):
         if not self._scan_lock.acquire(blocking=False):
             raise RuntimeError("un scan est déjà en cours")
         try:
@@ -158,6 +195,8 @@ class Hub:
                 item["known_device"] = known.get(item["ip"])
             self.last_scan = {"time": time.time(), "subnet": subnet or discovery.default_subnet(),
                               "devices": found}
+            if add_all:
+                self.last_scan["added"] = self.add_scanned(found)
             return self.last_scan
         finally:
             self._scan_lock.release()

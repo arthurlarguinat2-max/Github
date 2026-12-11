@@ -166,7 +166,8 @@ function renderDevices() {
     if (!groups.has(r)) groups.set(r, []);
     groups.get(r).push(d);
   }
-  const order = [...groups.keys()].sort((a, b) => (a === "Sans pièce") - (b === "Sans pièce") || a.localeCompare(b, "fr"));
+  const rank = (r) => (r === "Réseau" ? 2 : r === "Sans pièce" ? 1 : 0);  // pièces, puis sans pièce, puis réseau
+  const order = [...groups.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, "fr"));
   $("#device-list").replaceChildren(...order.map((r) => {
     const list = groups.get(r);
     const switches = list.filter((d) => (d.capabilities || []).includes("switch"));
@@ -300,20 +301,28 @@ function deviceForm(device = null, preset = {}) {
 }
 
 // ---------- découverte ----------
-async function startScan() {
+async function startScan(addAll = false) {
   await safe(async () => {
-    await api("POST", "/scan", { subnet: $("#subnet").value.trim() || undefined });
-    $("#start-scan").disabled = true;
-    $("#scan-status").textContent = "Scan en cours… (10 à 40 secondes)";
+    await api("POST", "/scan", { subnet: $("#subnet").value.trim() || undefined, add_all: addAll });
+    $("#start-scan").disabled = $("#scan-add-all").disabled = true;
+    $("#scan-status").textContent = "Scan en cours… (20 à 40 secondes, laisse l'app ouverte)";
+    S.scanAddAll = addAll;
     pollScan();
   });
+}
+
+function reportAdded(res) {
+  const n = res.added.length;
+  toast(n ? `${n} appareil(s) ajouté(s) au tableau de bord` : "Aucun nouvel appareil à ajouter");
+  if (res.skipped.length) setTimeout(() => toast(`${res.skipped.length} à configurer à la main (ex. ${res.skipped[0].reason})`), 3000);
 }
 
 async function pollScan() {
   const res = await safe(() => api("GET", "/scan"));
   if (!res) return;
   if (res.running) { setTimeout(pollScan, 1500); return; }
-  $("#start-scan").disabled = false;
+  $("#start-scan").disabled = $("#scan-add-all").disabled = false;
+  if (S.scanAddAll && res.result && res.result.added) { S.scanAddAll = false; reportAdded(res.result.added); }
   if (res.error) { $("#scan-status").textContent = "Échec : " + res.error; return; }
   renderScan(res.result);
 }
@@ -325,7 +334,11 @@ function renderScan(result) {
   $("#scan-status").textContent = `${list.length} appareil(s) sur ${result.subnet}, dont ${pilotable} pilotable(s) directement — ` +
     new Date(result.time * 1000).toLocaleTimeString("fr-FR");
   const sorted = [...list].sort((a, b) => (!!b.type - !!a.type));
-  $("#scan-list").replaceChildren(...sorted.map((x) => {
+  const missing = list.filter((x) => !x.known_device && !x.this_machine && !x.needs_pairing).length;
+  const addAll = missing ? el("button", { type: "button", style: "align-self:flex-start",
+    onclick: () => safe(async () => { reportAdded(await api("POST", "/scan/add-all")); pollScan(); }) },
+    `+ Tout ajouter au tableau de bord (${missing})`) : null;
+  $("#scan-list").replaceChildren(...(addAll ? [addAll] : []), ...sorted.map((x) => {
     const title = x.name || x.hostname || x.hints[0] || "Appareil inconnu";
     const buttons = [];
     if (x.known_device) buttons.push(el("span", { class: "tag" }, "✓ déjà ajouté"));
@@ -530,7 +543,8 @@ $("#all-off").addEventListener("click", () => {
 });
 $("#pair-device").addEventListener("click", showPairingCode);
 $("#add-device").addEventListener("click", () => deviceForm());
-$("#start-scan").addEventListener("click", startScan);
+$("#start-scan").addEventListener("click", () => startScan(false));
+$("#scan-add-all").addEventListener("click", () => startScan(true));
 $("#connect-tuya").addEventListener("click", connectTuya);
 $("#add-scene").addEventListener("click", () => sceneForm());
 $("#add-rule").addEventListener("click", () => ruleForm());

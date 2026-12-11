@@ -125,7 +125,7 @@ def start_scan(h, body):
 
     def work():
         try:
-            h.hub.scan(body.get("subnet") or None)
+            h.hub.scan(body.get("subnet") or None, add_all=bool(body.get("add_all")))
         except Exception as e:  # remonté à l'interface
             _scan_state["error"] = str(e)
         finally:
@@ -133,6 +133,13 @@ def start_scan(h, body):
 
     threading.Thread(target=work, daemon=True).start()
     return {"running": True}
+
+
+@route("POST", "/api/scan/add-all")
+def scan_add_all(h, body):
+    if not h.hub.last_scan:
+        raise ApiError(400, "lance d'abord un scan")
+    return h.hub.add_scanned(h.hub.last_scan["devices"])
 
 
 @route("GET", "/api/scan")
