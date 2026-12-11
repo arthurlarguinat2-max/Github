@@ -311,6 +311,25 @@ class TestServer(HubTestBase):
         self.assertFalse(self.fakes["wled"].on or self.fakes["shelly1"].on)
         self.assertEqual(self.call("POST", "/api/group", {"action": "wake"})[0], 400)
 
+    def test_client_disconnect_is_silent(self):
+        import contextlib
+        import io
+        import socket
+        import struct
+        import time
+        port = self.server.server_address[1]
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            for path in ("/api/devices", "/app.js"):
+                for _ in range(10):
+                    s = socket.create_connection(("127.0.0.1", port))
+                    s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                    s.sendall(f"GET {path} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {self.store.token}\r\n\r\n".encode())
+                    s.close()
+            time.sleep(1)
+        self.assertNotIn("Traceback", err.getvalue())
+        self.assertEqual(self.call("GET", "/api/devices")[0], 200)  # le serveur répond toujours
+
     def test_errors_are_reported(self):
         self.assertEqual(self.call("POST", "/api/devices", {"type": "wled", "name": ""})[0], 400)
         self.assertEqual(self.call("POST", "/api/devices/nope/command", {"action": "on"})[0], 404)

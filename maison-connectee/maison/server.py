@@ -246,8 +246,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
-        self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.end_headers()
+            self.wfile.write(data)
+        except ConnectionError:
+            # Le navigateur est parti avant la réponse (page rechargée, app en arrière-plan) :
+            # rien d'anormal, on n'affiche pas d'erreur.
+            self.close_connection = True
 
     def _authorized(self, query):
         token = self.hub.store.token
@@ -315,6 +320,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, {"error": str(e)})
         except DeviceError as e:
             self._send(502, {"error": str(e)})
+        except ConnectionError:
+            self.close_connection = True  # client déconnecté pendant la lecture de la requête
         except Exception as e:
             log.exception("erreur interne")
             self._send(500, {"error": f"erreur interne : {e}"})
@@ -332,6 +339,17 @@ class Handler(BaseHTTPRequestHandler):
         self._dispatch("DELETE")
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        """Une connexion coupée par le navigateur est normale : on ne la signale pas."""
+        import sys
+        if isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            return
+        log.exception("erreur sur une connexion avec %s", client_address[0])
+
+
 def make_server(hub, host="0.0.0.0", port=8080):
     handler = type("BoundHandler", (Handler,), {"hub": hub, "pairing": Pairing()})
-    return ThreadingHTTPServer((host, port), handler)
+    return Server((host, port), handler)
