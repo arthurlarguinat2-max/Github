@@ -1,0 +1,47 @@
+# Mes Finances (SwiftUI app in finances/): unsigned IPA → GitHub Release + SideStore source.
+# Runs when the app changes, or manually from the Actions tab. Guide: finances/README.md
+name: Mes Finances – iOS (SideStore)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["finances/**", ".github/workflows/finances-ios.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: finances-ios
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Build unsigned IPA
+        run: finances/ci/build_ipa.sh
+
+      - name: Publish release + SideStore source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: finances/ci/publish.sh
+
+      - name: Keep the IPA and build log
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: MesFinances-${{ github.run_number }}
+          path: |
+            finances/build/ipa/MesFinances.ipa
+            finances/build/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 14
