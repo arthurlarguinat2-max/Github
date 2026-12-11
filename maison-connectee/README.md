@@ -36,8 +36,10 @@ passe donc par l'**API cloud officielle de Tuya** (gratuite, il faut Internet). 
 2. *Cloud → Development → Create Cloud Project* : secteur « Smart Home », centre de données
    **Central Europe** (pour un compte Smart Life créé en France).
 3. Note l'**Access ID** et l'**Access Secret** (onglet *Overview*).
-4. Onglet *Devices → Link App Account* : un QR code s'affiche ; scanne-le avec l'app **Smart Life sur
-   ton iPhone** (onglet Moi → icône de scan). L'iPad ne peut pas scanner son propre écran.
+4. Onglet *Devices → Link App Account* : un QR code s'affiche ; scanne-le avec l'app **Smart Life**
+   (onglet Moi → icône de scan). Avec seulement un iPad : capture d'écran du QR code, puis cherche une
+   icône « photo / album » dans l'écran de scan de Smart Life ; à défaut, un téléphone emprunté sur
+   lequel tu te connectes à **ton** compte Smart Life (et tu te déconnectes ensuite).
 5. Dans la maison : **Découverte → Connecter Smart Life**, colle les deux codes → les ampoules arrivent,
    avec luminosité et couleur si elles les gèrent.
 

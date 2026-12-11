@@ -80,8 +80,12 @@ def main():
         print("Tableau de bord fermé. Relance le script pour le rouvrir (le serveur reste actif "
               "tant que Pythonista est ouvert).")
         return
-    print("\nOuvre Safari en écran partagé à côté de cette app, sur l'adresse « Sur cet iPad ».")
-    print("Laisse cette app ouverte (Ctrl-C pour arrêter).")
+    print("\n=== Pour ouvrir le tableau de bord ===")
+    print("1. Mets Safari en écran partagé à côté d'a-Shell (bouton ••• en haut de l'écran).")
+    print(f"2. Dans Safari, tape :   localhost:{PORT}")
+    if server:
+        print(f"3. Saisis le code :      {server.RequestHandlerClass.pairing.code}")
+    print("Laisse a-Shell ouvert à l'écran (Ctrl-C pour arrêter).")
     try:
         threading.Event().wait()
     except KeyboardInterrupt:

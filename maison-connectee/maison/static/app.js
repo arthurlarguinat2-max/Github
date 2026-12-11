@@ -357,8 +357,10 @@ function connectTuya() {
     el("li", {}, "Cloud → Development → ", el("b", {}, "Create Cloud Project"), " : secteur « Smart Home », centre de données ",
       el("b", {}, "Central Europe"), "."),
     el("li", {}, "Copie l'", el("b", {}, "Access ID"), " et l'", el("b", {}, "Access Secret"), " (onglet Overview)."),
-    el("li", {}, "Onglet Devices → ", el("b", {}, "Link App Account"), " → scanne le QR code avec l'app Smart Life ",
-      el("b", {}, "sur ton iPhone"), " (Moi → icône de scan en haut). L'iPad ne peut pas scanner son propre écran."),
+    el("li", {}, "Onglet Devices → ", el("b", {}, "Link App Account"), " → un QR code s'affiche : scanne-le avec l'app Smart Life ",
+      "(Moi → icône de scan en haut). L'iPad ne pouvant pas filmer son propre écran : fais une capture d'écran du QR code ",
+      "et cherche, dans l'écran de scan de Smart Life, une icône « photo / album » ; sinon, utilise un téléphone emprunté ",
+      "en t'y connectant avec ", el("b", {}, "ton"), " compte Smart Life (déconnecte-toi ensuite)."),
     el("li", {}, "Reviens ici, colle les deux codes et valide : tes ampoules apparaissent."));
   openDialog("Connecter Smart Life / Tuya",
     el("div", {}, el("p", { class: "muted" }, "Les ampoules Smart Life chiffrent leurs échanges avec une clé que seul le cloud Tuya connaît : la maison passe donc par l'API officielle de Tuya (gratuite)."),
