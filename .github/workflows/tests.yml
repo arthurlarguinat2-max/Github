@@ -3,6 +3,7 @@ name: Tests
 
 on:
   push:
+    paths-ignore: ["finances/**", ".github/workflows/finances-ios.yml"]
   pull_request:
   workflow_dispatch:
   workflow_call:  # reused by the iOS free-build workflow before publishing
