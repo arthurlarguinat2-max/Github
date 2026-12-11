@@ -42,11 +42,19 @@ function token() {
   return localStorage.getItem("maison_token") || "";
 }
 
+const OFFLINE_MSG = "Le serveur ne répond pas. Sur iPad : garde a-Shell ouvert à l'écran " +
+  "(écran partagé avec Safari) ; s'il s'est arrêté, retape « python3 ipad.py » dans a-Shell.";
+
 async function api(method, path, body) {
-  const res = await fetch("/api" + path, {
-    method, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let res;
+  try {
+    res = await fetch("/api" + path, {
+      method, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (e) {
+    throw new Error(OFFLINE_MSG);  // « Load failed » / « Failed to fetch » : serveur injoignable
+  }
   if (res.status === 401) {
     showLogin();
     throw new Error("connexion nécessaire");
@@ -72,8 +80,11 @@ $("#login-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const code = $("#login-code").value.trim();
   if (!code) return;
-  const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code }) });
+  let res;
+  try {
+    res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }) });
+  } catch (e) { $("#login-error").textContent = OFFLINE_MSG; return; }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) { $("#login-error").textContent = data.error || "code incorrect"; $("#login-code").select(); return; }
   localStorage.setItem("maison_token", data.token);
@@ -379,6 +390,9 @@ function connectTuya() {
     el("div", {}, el("p", { class: "muted" }, "Les ampoules Smart Life chiffrent leurs échanges avec une clé que seul le cloud Tuya connaît : la maison passe donc par l'API officielle de Tuya (gratuite)."),
       steps, field("Centre de données", region), field("Access ID", id), field("Access Secret", secret)),
     async () => {
+      if (!id.value.trim() || !secret.value.trim()) {
+        throw new Error("Colle d'abord l'Access ID et l'Access Secret de ton projet Tuya (étapes 1 à 3 ci-dessus).");
+      }
       const res = await api("POST", "/tuya/import", { region: region.value, access_id: id.value.trim(), access_secret: secret.value.trim() });
       toast(`${res.found} appareil(s) Smart Life trouvé(s), ${res.added.length} ajouté(s)`);
       showTab("devices");
