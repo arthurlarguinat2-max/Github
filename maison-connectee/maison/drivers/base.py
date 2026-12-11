@@ -20,6 +20,9 @@ class Driver:
     # Champs de configuration proposés dans le formulaire d'ajout.
     fields = [{"name": "host", "label": "Adresse IP", "required": True}]
     capabilities = []
+    probe_ports = (80, 8080)   # le scan n'essaie ce pilote que si l'un de ces ports répond
+    poll_interval = 0          # secondes minimum entre deux lectures d'état (0 = à chaque tour)
+    config_changed = False     # mis à True si le pilote apprend quelque chose à enregistrer
 
     def __init__(self, device):
         self.device = device

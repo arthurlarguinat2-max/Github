@@ -11,11 +11,13 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from fakes import FakeDevice  # noqa: E402
+from fakes import FakeDevice, FakeSamsungTv, FakeTuyaCloud  # noqa: E402
 from maison import discovery  # noqa: E402
 from maison.drivers import DeviceError, driver_for  # noqa: E402
 from maison.drivers.hue import HueDriver, rgb_to_xy, xy_to_rgb  # noqa: E402
 from maison.drivers.mqtt import MqttDriver  # noqa: E402
+from maison.drivers.samsung_tv import SamsungTvDriver  # noqa: E402
+from maison.drivers.tuya import TuyaCloud  # noqa: E402
 from maison.drivers.wol import send_magic_packet  # noqa: E402
 from maison.hub import Hub  # noqa: E402
 from maison.server import make_server  # noqa: E402
@@ -269,7 +271,7 @@ class TestServer(HubTestBase):
                                                          "trigger": {"type": "time", "at": "23:00"}})
         self.assertEqual((status, rule["trigger"]["days"]), (200, list(range(7))))
         self.assertEqual(self.call("PUT", f"/api/rules/{rule['id']}", {"enabled": False})[1]["enabled"], False)
-        self.assertEqual(len(self.call("GET", "/api/drivers")[1]), 7)
+        self.assertEqual(len(self.call("GET", "/api/drivers")[1]), 9)
         self.assertEqual(self.call("DELETE", f"/api/devices/{dev['id']}")[1], {"deleted": True})
 
     def test_login_with_pairing_code(self):
@@ -314,6 +316,108 @@ class TestServer(HubTestBase):
         self.assertEqual(self.call("POST", "/api/devices/nope/command", {"action": "on"})[0], 404)
         d = self.call("POST", "/api/devices", {"type": "wled", "name": "A", "config": {"host": "127.0.0.1:1"}})[1]
         self.assertEqual(self.call("POST", f"/api/devices/{d['id']}/command", {"action": "on"})[0], 502)
+
+
+class TestTuya(unittest.TestCase):
+    def setUp(self):
+        self.cloud = FakeTuyaCloud()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = Store(os.path.join(self.tmp.name, "maison.json"))
+        self.hub = Hub(self.store)
+        TuyaCloud._clients.clear()
+
+    def tearDown(self):
+        self.cloud.close()
+        self.tmp.cleanup()
+
+    def import_all(self):
+        return self.hub.import_tuya(self.cloud.url, FakeTuyaCloud.ACCESS_ID, FakeTuyaCloud.SECRET)
+
+    def test_wrong_secret_is_explained(self):
+        with self.assertRaisesRegex(DeviceError, "Access Secret"):
+            self.hub.import_tuya(self.cloud.url, FakeTuyaCloud.ACCESS_ID, "mauvais")
+
+    def test_import_and_control_bulb(self):
+        res = self.import_all()
+        self.assertEqual(res["found"], 2)  # le capteur de porte n'est pas (encore) pilotable
+        names = {d["name"]: d for d in res["added"]}
+        bulb, plug = names["Ampoule salon"], names["Prise chambre"]
+        self.assertEqual(bulb["capabilities"], ["switch", "brightness", "color"])
+        self.assertEqual(plug["capabilities"], ["switch"])
+        self.assertEqual(bulb["config"]["access_secret"], "••••••")
+        self.assertEqual(self.import_all()["added"], [])  # pas de doublon au 2e import
+
+        self.assertTrue(self.hub.command(bulb["id"], "on")["on"])
+        self.assertTrue(self.cloud.devices["bf_salon"]["status"]["switch_led"])
+        st = self.hub.command(bulb["id"], "brightness", {"value": 100})
+        self.assertEqual((st["brightness"], self.cloud.devices["bf_salon"]["status"]["bright_value_v2"]), (100, 1000))
+        st = self.hub.command(bulb["id"], "color", {"value": "#00ff00"})
+        self.assertEqual(st["color"], "#00ff00")
+        self.assertEqual(json.loads(self.cloud.devices["bf_salon"]["status"]["colour_data_v2"]),
+                         {"h": 120, "s": 1000, "v": 1000})
+        st = self.hub.command(bulb["id"], "brightness", {"value": 50})  # en mode couleur : garde la couleur
+        self.assertEqual((st["brightness"], st["color"]), (50, "#00ff00"))
+        self.assertFalse(self.hub.command(plug["id"], "toggle")["on"])
+        self.assertEqual(self.hub.refresh(plug["id"])["on"], False)
+        self.assertEqual(self.cloud.token_requests, 1)  # le jeton est réutilisé
+
+    def test_polling_is_throttled(self):
+        bulb = self.import_all()["added"][0]
+        self.hub.refresh_all()
+        before = len(self.cloud.commands), self.hub.states[bulb["id"]]["updated"]
+        self.hub.refresh_all()  # trop tôt : pas de nouvel appel au cloud
+        self.assertEqual(self.hub.states[bulb["id"]]["updated"], before[1])
+        self.hub.refresh_all(force=True)
+        self.assertGreater(self.hub.states[bulb["id"]]["updated"], before[1])
+
+
+class TestSamsungTv(unittest.TestCase):
+    def setUp(self):
+        self.tv = FakeSamsungTv()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = Store(os.path.join(self.tmp.name, "maison.json"))
+        self.hub = Hub(self.store)
+
+    def tearDown(self):
+        self.tv.close()
+        self.tmp.cleanup()
+
+    def test_probe(self):
+        dtype, info = discovery.identify(self.tv.host)
+        self.assertEqual(dtype, "samsung_tv")
+        self.assertEqual(info["config"]["mac"], "a0:b1:c2:d3:e4:f5")
+        self.assertIsNone(discovery.identify(self.tv.host, open_ports=[22])[0])
+
+    def test_remote_token_and_power(self):
+        tv = self.hub.add_device({"type": "samsung_tv", "name": "Télé", "config": {"host": self.tv.host}})
+        self.assertEqual(tv["capabilities"], ["switch", "remote", "apps"])
+        self.hub.command(tv["id"], "key", {"name": "vol_up"})
+        # le jeton donné par la télé est enregistré, jamais renvoyé à l'interface, puis réutilisé
+        self.assertEqual(self.store.get("devices", tv["id"])["config"]["token"], "7654321")
+        self.assertNotIn("token", self.hub.devices()[0]["config"])
+        self.hub.command(tv["id"], "app", {"id": "netflix"})
+        self.assertEqual(self.tv.tokens_seen, [None, "7654321"])
+        self.assertEqual(self.tv.apps, ["3201907018807"])
+        self.assertEqual(self.tv.keys, ["KEY_VOLUP"])
+        self.assertFalse(self.hub.command(tv["id"], "off")["on"])
+        self.assertEqual(self.tv.power, "standby")
+        self.assertFalse(self.hub.refresh(tv["id"])["on"])
+        self.hub.command(tv["id"], "off")  # déjà en veille : ne doit PAS la rallumer
+        self.assertEqual(self.tv.power, "standby")
+        self.hub.command(tv["id"], "on")
+        self.assertEqual(self.tv.power, "on")
+        with self.assertRaises(DeviceError):
+            self.hub.command(tv["id"], "key", {"name": "inconnue"})
+
+    def test_refused_and_unreachable(self):
+        self.tv.refuse = True
+        d = driver_for({"type": "samsung_tv", "config": {"host": self.tv.host}})
+        with self.assertRaisesRegex(DeviceError, "Gestionnaire"):
+            d.command("key", {"name": "mute"})
+        off = SamsungTvDriver({"config": {"host": "127.0.0.1:1"}})
+        self.assertEqual(off.state(), {"online": False, "on": False})
+        with self.assertRaisesRegex(DeviceError, "MAC"):
+            off.command("on")
 
 
 if __name__ == "__main__":

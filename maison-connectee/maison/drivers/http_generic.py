@@ -22,6 +22,8 @@ class HttpDriver(Driver):
         {"name": "password", "label": "Mot de passe (facultatif)", "secret": True},
     ]
 
+    probe_ports = ()
+
     def get_capabilities(self):
         caps = []
         if self.cfg.get("on_url") or self.cfg.get("off_url"):

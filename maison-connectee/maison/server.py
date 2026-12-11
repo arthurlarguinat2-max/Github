@@ -109,7 +109,7 @@ def group_command(h, body):
 
 @route("POST", "/api/refresh")
 def refresh_all(h, body):
-    h.hub.refresh_all()
+    h.hub.refresh_all(force=True)
     return h.hub.devices()
 
 
@@ -145,6 +145,11 @@ def hue_pair(h, body):
     if not body.get("host"):
         raise ApiError(400, "adresse du pont manquante")
     return h.hub.pair_hue(body["host"])
+
+
+@route("POST", "/api/tuya/import")
+def tuya_import(h, body):
+    return h.hub.import_tuya(body.get("region"), body.get("access_id", ""), body.get("access_secret", ""))
 
 
 @route("GET", "/api/drivers")

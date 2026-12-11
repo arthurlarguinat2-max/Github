@@ -4,7 +4,9 @@
 const $ = (sel) => document.querySelector(sel);
 const S = { devices: [], scenes: [], rules: [], drivers: [], tab: "devices", room: "" };
 const ACTION_LABELS = { on: "Allumer", off: "Éteindre", toggle: "Inverser", brightness: "Luminosité (%)",
-  color: "Couleur", wake: "Réveiller (WoL)", press: "Bouton" };
+  color: "Couleur", wake: "Réveiller (WoL)", press: "Bouton", key: "Touche télé", app: "Lancer une appli" };
+const TV_APPS = [["netflix", "Netflix"], ["youtube", "YouTube"], ["prime", "Prime Video"], ["disney", "Disney+"], ["spotify", "Spotify"]];
+const openRemotes = new Set();
 const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const SENSOR_LABELS = { temperature: ["🌡️", "°C"], humidity: ["💧", "%"], battery: ["🔋", "%"],
   power_w: ["⚡", " W"], power: ["⚡", " W"], energy: ["∑", " kWh"], illuminance_lux: ["☀️", " lx"],
@@ -185,8 +187,13 @@ function deviceCard(d) {
   const st = d.state || {};
   const caps = d.capabilities || [];
   const run = (action, params) => safe(async () => {
+    if (d.type === "samsung_tv" && !d.paired_hint) {
+      d.paired_hint = true;
+      toast("Si la télé demande d'autoriser « Maison », choisis Autoriser");
+    }
     const state = await api("POST", `/devices/${d.id}/command`, { action, params });
     if (action === "wake") toast(`Paquet de réveil envoyé à ${d.name}`);
+    if (action === "key") return;  // touche de télécommande : rien à redessiner
     d.state = { ...d.state, ...state };
     renderDevices();
   });
@@ -208,6 +215,24 @@ function deviceCard(d) {
   }
   if (caps.includes("wake")) {
     controls.push(el("button", { type: "button", class: "ghost", onclick: () => run("wake") }, "⏻ Allumer à distance"));
+  }
+  if (caps.includes("apps")) {
+    controls.push(el("div", { class: "apps" }, ...TV_APPS.map(([id, label]) =>
+      el("button", { type: "button", class: "ghost small app-" + id, onclick: () => run("app", { id }) }, label))));
+  }
+  if (caps.includes("remote")) {
+    const k = (name, label, cls = "") => el("button", { type: "button", class: "ghost " + cls,
+      "aria-label": name, onclick: () => run("key", { name }) }, label);
+    const pad = el("details", { class: "remote", open: openRemotes.has(d.id),
+      ontoggle: (e) => e.target.open ? openRemotes.add(d.id) : openRemotes.delete(d.id) },
+      el("summary", {}, "🎮 Télécommande"),
+      el("div", { class: "remote-grid" },
+        k("vol_up", "🔊 +"), k("up", "▲"), k("ch_up", "CH +"),
+        k("left", "◀"), k("enter", "OK", "ok"), k("right", "▶"),
+        k("vol_down", "🔉 −"), k("down", "▼"), k("ch_down", "CH −"),
+        k("back", "↩ Retour"), k("home", "⌂ Accueil"), k("mute", "🔇"),
+        k("source", "Source"), k("play", "▶︎ ❚❚"), k("guide", "Guide")));
+    controls.push(pad);
   }
   if (caps.includes("buttons")) {
     controls.push(el("div", { class: "row" }, ...Object.keys(d.config.buttons || {}).map((name) =>
@@ -322,6 +347,29 @@ function renderScan(result) {
   }));
 }
 
+function connectTuya() {
+  const region = el("select", {}, ...[["eu", "Europe centrale (France : choix habituel)"], ["weu", "Europe de l'Ouest"],
+    ["us", "Amérique"], ["cn", "Chine"], ["in", "Inde"]].map(([v, l]) => el("option", { value: v }, l)));
+  const id = el("input", { autocomplete: "off", placeholder: "ex. 7x4y…" });
+  const secret = el("input", { type: "password", autocomplete: "off" });
+  const steps = el("ol", { class: "help" },
+    el("li", {}, "Sur ", el("b", {}, "platform.tuya.com"), " (Safari), crée un compte développeur gratuit."),
+    el("li", {}, "Cloud → Development → ", el("b", {}, "Create Cloud Project"), " : secteur « Smart Home », centre de données ",
+      el("b", {}, "Central Europe"), "."),
+    el("li", {}, "Copie l'", el("b", {}, "Access ID"), " et l'", el("b", {}, "Access Secret"), " (onglet Overview)."),
+    el("li", {}, "Onglet Devices → ", el("b", {}, "Link App Account"), " → scanne le QR code avec l'app Smart Life ",
+      el("b", {}, "sur ton iPhone"), " (Moi → icône de scan en haut). L'iPad ne peut pas scanner son propre écran."),
+    el("li", {}, "Reviens ici, colle les deux codes et valide : tes ampoules apparaissent."));
+  openDialog("Connecter Smart Life / Tuya",
+    el("div", {}, el("p", { class: "muted" }, "Les ampoules Smart Life chiffrent leurs échanges avec une clé que seul le cloud Tuya connaît : la maison passe donc par l'API officielle de Tuya (gratuite)."),
+      steps, field("Centre de données", region), field("Access ID", id), field("Access Secret", secret)),
+    async () => {
+      const res = await api("POST", "/tuya/import", { region: region.value, access_id: id.value.trim(), access_secret: secret.value.trim() });
+      toast(`${res.found} appareil(s) Smart Life trouvé(s), ${res.added.length} ajouté(s)`);
+      showTab("devices");
+    }, "Importer mes appareils");
+}
+
 function pairHue(host) {
   openDialog("Appairer le pont Philips Hue",
     el("p", {}, "1. Appuie sur le gros bouton rond au centre du pont Hue.", el("br"), "2. Dans les 30 secondes, clique sur « Appairer »."),
@@ -363,15 +411,18 @@ function stepRow(step = {}) {
     if (caps.includes("color")) acts.push("color");
     if (caps.includes("wake")) acts.push("wake");
     if (caps.includes("buttons")) acts.push("press");
+    if (caps.includes("apps")) acts.push("app");
+    if (caps.includes("remote")) acts.push("key");
     action.replaceChildren(...acts.map((a) => el("option", { value: a, selected: a === step.action }, ACTION_LABELS[a])));
     drawValue();
   };
   const drawValue = () => {
     const a = action.value;
     value.type = a === "color" ? "color" : a === "brightness" ? "number" : "text";
-    value.classList.toggle("hidden", !["brightness", "color", "press"].includes(a));
+    value.classList.toggle("hidden", !["brightness", "color", "press", "key", "app"].includes(a));
+    value.placeholder = a === "app" ? "netflix, youtube, prime…" : a === "key" ? "vol_up, mute, home…" : "valeur";
     const p = step.params || {};
-    value.value = p.value ?? p.name ?? (a === "color" ? "#ffffff" : a === "brightness" ? 50 : "");
+    value.value = p.value ?? p.name ?? p.id ?? (a === "color" ? "#ffffff" : a === "brightness" ? 50 : a === "app" ? "netflix" : "");
   };
   dev.onchange = drawActions; action.onchange = drawValue;
   drawActions();
@@ -379,7 +430,8 @@ function stepRow(step = {}) {
     el("button", { type: "button", class: "ghost small", onclick: () => row.remove() }, "✕"));
   row.read = () => {
     const a = action.value;
-    const params = a === "brightness" ? { value: +value.value } : a === "color" ? { value: value.value } : a === "press" ? { name: value.value } : undefined;
+    const params = a === "brightness" ? { value: +value.value } : a === "color" ? { value: value.value }
+      : a === "press" || a === "key" ? { name: value.value.trim() } : a === "app" ? { id: value.value.trim().toLowerCase() } : undefined;
     return { device_id: dev.value, action: a, params };
   };
   return row;
@@ -477,6 +529,7 @@ $("#all-off").addEventListener("click", () => {
 $("#pair-device").addEventListener("click", showPairingCode);
 $("#add-device").addEventListener("click", () => deviceForm());
 $("#start-scan").addEventListener("click", startScan);
+$("#connect-tuya").addEventListener("click", connectTuya);
 $("#add-scene").addEventListener("click", () => sceneForm());
 $("#add-rule").addEventListener("click", () => ruleForm());
 $("#refresh").addEventListener("click", () => safe(async () => {

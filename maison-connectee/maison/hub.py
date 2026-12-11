@@ -11,7 +11,8 @@ from .drivers.hue import HueDriver
 
 log = logging.getLogger("maison")
 
-ACTIONS = {"on", "off", "toggle", "brightness", "color", "wake", "press"}
+ACTIONS = {"on", "off", "toggle", "brightness", "color", "wake", "press", "key", "app"}
+HIDDEN_KEYS = {"token"}  # jamais renvoyés à l'interface
 
 
 class Hub:
@@ -65,7 +66,8 @@ class Hub:
         """Copie sans les secrets, avec capacités et dernier état."""
         cls = DRIVERS.get(device.get("type"))
         secret = {f["name"] for f in (cls.fields if cls else []) if f.get("secret")}
-        cfg = {k: ("••••••" if k in secret and v else v) for k, v in device.get("config", {}).items()}
+        cfg = {k: ("••••••" if k in secret and v else v) for k, v in device.get("config", {}).items()
+               if k not in HIDDEN_KEYS}
         try:
             caps = driver_for(device).get_capabilities()
         except DeviceError:
@@ -76,20 +78,36 @@ class Hub:
     def devices(self):
         return [self.public_device(d) for d in self.store.list("devices")]
 
+    def _save_learned(self, device, driver):
+        """Enregistre ce que le pilote a appris (jeton de la télé, fonctions détectées…)."""
+        if driver.config_changed:
+            self.store.update("devices", device["id"], {"config": driver.cfg})
+            driver.config_changed = False
+
     def refresh(self, device_id):
         device = self.store.get("devices", device_id)
         if device is None:
             raise KeyError(device_id)
+        driver = None
         try:
-            state = driver_for(device).state()
+            driver = driver_for(device)
+            state = driver.state()
         except DeviceError as e:
             state = {"online": False, "error": str(e)}
+        if driver is not None:
+            self._save_learned(device, driver)
         state["updated"] = time.time()
         self.states[device_id] = state
         return state
 
-    def refresh_all(self):
-        ids = [d["id"] for d in self.store.list("devices")]
+    def refresh_all(self, force=False):
+        now = time.time()
+        ids = []
+        for d in self.store.list("devices"):
+            interval = getattr(DRIVERS.get(d.get("type")), "poll_interval", 0)
+            last = self.states.get(d["id"], {}).get("updated", 0)
+            if force or not interval or now - last >= interval:
+                ids.append(d["id"])
         list(self._pool.map(self.refresh, ids))
 
     def command(self, device_id, action, params=None):
@@ -98,7 +116,11 @@ class Hub:
         device = self.store.get("devices", device_id)
         if device is None:
             raise KeyError(device_id)
-        state = driver_for(device).command(action, params or {})
+        driver = driver_for(device)
+        try:
+            state = driver.command(action, params or {}) or {}
+        finally:
+            self._save_learned(device, driver)
         state = {**self.states.get(device_id, {}), **state, "updated": time.time()}
         state.pop("error", None)
         self.states[device_id] = state
@@ -139,6 +161,15 @@ class Hub:
             return self.last_scan
         finally:
             self._scan_lock.release()
+
+    def import_tuya(self, region, access_id, access_secret):
+        from .drivers.tuya import import_devices
+        if not access_id or not access_secret:
+            raise ValueError("Access ID et Access Secret obligatoires")
+        found = import_devices(region or "eu", access_id.strip(), access_secret.strip())
+        known = {d["config"].get("device_id") for d in self.store.list("devices") if d["type"] == "tuya"}
+        added = [self.add_device({**dev, "room": ""}) for dev in found if dev["config"]["device_id"] not in known]
+        return {"found": len(found), "added": added}
 
     def pair_hue(self, host):
         username, lights = HueDriver.pair(host)

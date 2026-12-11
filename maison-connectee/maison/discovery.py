@@ -24,7 +24,7 @@ PORT_HINTS = {
     1400: "Enceinte Sonos", 7000: "Apple TV / AirPlay", 62078: "iPhone / iPad",
     9100: "Imprimante", 631: "Imprimante (IPP)", 8123: "Home Assistant",
     1883: "Serveur MQTT", 8443: None, 9123: "Freebox", 55443: "Ampoule Yeelight",
-    6668: "Prise Tuya / Smart Life", 4343: "Freebox", 8060: "Roku",
+    6668: "Appareil Smart Life / Tuya", 8001: "TV Samsung", 8002: "TV Samsung", 4343: "Freebox", 8060: "Roku",
 }
 SCAN_PORTS = list(PORT_HINTS)
 
@@ -123,9 +123,11 @@ def _reverse_dns(ip):
         return ""
 
 
-def identify(ip, timeout=1.5):
+def identify(ip, timeout=1.5, open_ports=None):
     """Essaie chaque pilote ; renvoie (type, infos) pour le premier qui reconnaît l'hôte."""
     for cls in PROBE_ORDER:
+        if open_ports is not None and not set(cls.probe_ports) & set(open_ports):
+            continue
         try:
             info = cls.probe(ip, timeout=timeout)
         except Exception:  # un appareil exotique ne doit jamais faire échouer le scan
@@ -167,8 +169,8 @@ def scan(subnet=None, ports=None, timeout=0.4, workers=128, use_ssdp=True, progr
         if ip in ssdp and ssdp_hint(ssdp[ip]):
             hints.insert(0, ssdp_hint(ssdp[ip]))
         dtype, info = (None, None)
-        if any(p in open_ports for p in (80, 8080)) or ip in ssdp:
-            dtype, info = identify(ip)
+        if any(p in open_ports for p in (80, 8080, 8001, 8002)) or ip in ssdp:
+            dtype, info = identify(ip, open_ports=open_ports if open_ports else [80])
         return {
             "ip": ip, "mac": arp.get(ip, ""), "hostname": _reverse_dns(ip),
             "open_ports": open_ports, "hints": list(dict.fromkeys(hints)),

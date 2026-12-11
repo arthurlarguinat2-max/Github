@@ -5,16 +5,18 @@ from .base import Driver
 from .http_generic import HttpDriver
 from .hue import HueDriver
 from .mqtt import MqttDriver
+from .samsung_tv import SamsungTvDriver
 from .shelly import ShellyDriver
 from .tasmota import TasmotaDriver
+from .tuya import TuyaDriver
 from .wled import WledDriver
 from .wol import WakeOnLanDriver
 
-DRIVERS = {d.type: d for d in (ShellyDriver, TasmotaDriver, WledDriver, HueDriver,
-                               MqttDriver, WakeOnLanDriver, HttpDriver)}
+DRIVERS = {d.type: d for d in (ShellyDriver, TasmotaDriver, WledDriver, HueDriver, TuyaDriver,
+                               SamsungTvDriver, MqttDriver, WakeOnLanDriver, HttpDriver)}
 
 # Ordre des tentatives d'identification lors d'un scan (du plus spécifique au plus général).
-PROBE_ORDER = [ShellyDriver, WledDriver, HueDriver, TasmotaDriver]
+PROBE_ORDER = [SamsungTvDriver, ShellyDriver, WledDriver, HueDriver, TasmotaDriver]
 
 
 def driver_for(device):

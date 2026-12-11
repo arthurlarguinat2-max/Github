@@ -126,3 +126,18 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
   transform: translateX(-50%); background: #000d; padding: 12px 18px; border-radius: 12px;
   opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; z-index: 20; }
 #toast.show { opacity: 1; }
+
+/* ---------- télé ---------- */
+.apps { display: flex; flex-wrap: wrap; gap: 6px; }
+.apps button { flex: 1 1 auto; }
+.app-netflix { color: #ff4d57 !important; } .app-youtube { color: #ff5c5c !important; }
+.app-prime { color: #38bdf8 !important; } .app-disney { color: #93c5fd !important; } .app-spotify { color: #4ade80 !important; }
+.remote summary { cursor: pointer; color: var(--muted); font-weight: 600; padding: 4px 0; list-style: none; }
+.remote summary::-webkit-details-marker { display: none; }
+.remote summary::after { content: " ▾"; } .remote[open] summary::after { content: " ▴"; }
+.remote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.remote-grid button { padding: 12px 4px; min-height: 48px; font-size: .95rem; }
+.remote-grid .ok { background: var(--accent); color: #111; }
+.cloud { margin: 6px 0 4px; border: 1px dashed #475569; }
+.help { padding-left: 20px; margin: 8px 0; line-height: 1.5; font-size: .92rem; }
+.help li { margin-bottom: 4px; }

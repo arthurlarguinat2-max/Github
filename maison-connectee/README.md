@@ -18,6 +18,8 @@ Aucune dépendance obligatoire : il suffit de Python 3.9 ou plus récent.
 | **Tasmota** | prises, ampoules, relais flashés Tasmota | allumer, luminosité, couleur |
 | **WLED** | rubans et lampes LED (ESP8266/ESP32) | allumer, luminosité, couleur |
 | **Philips Hue** | toutes les ampoules du pont Hue | allumer, luminosité, couleur |
+| **Smart Life / Tuya** | ampoules, prises, rubans Smart Life, Tuya, Lidl Home, Calex, Konyks… | allumer, luminosité, couleur, consommation (via le cloud Tuya) |
+| **Télé Samsung** | Smart TV Samsung 2016 et après | allumer, éteindre, télécommande, volume, chaînes, Netflix/YouTube/Prime/Disney+ |
 | **MQTT / Zigbee2MQTT** | **tous les appareils Zigbee** (Ikea, Aqara, Sonoff, Lidl…), ESPHome | allumer, luminosité, couleur, capteurs (température, humidité, porte, mouvement, fuite…) |
 | **Wake-on-LAN** | PC, NAS, console | allumer à distance, savoir s'il est allumé |
 | **HTTP générique** | tout appareil pilotable par une URL | allumer / éteindre, boutons personnalisés |
@@ -25,9 +27,36 @@ Aucune dépendance obligatoire : il suffit de Python 3.9 ou plus récent.
 Le scan identifie aussi (sans les piloter) : Chromecast, Sonos, Apple TV, iPhone, imprimantes, caméras,
 NAS, Freebox/Livebox, TV Samsung/LG/Sony, prises Tuya, Home Assistant…
 
-> **Appareils « cloud » (Tuya/Smart Life, Alexa, Google Home…)** : ils n'ont souvent pas d'API locale.
-> La solution la plus fiable est de les reflasher (Tasmota/ESPHome) ou de passer par un dongle Zigbee
-> + Zigbee2MQTT, qui couvre des milliers de modèles.
+### Ampoules Smart Life / Tuya : connexion du compte (une seule fois)
+
+Ces ampoules chiffrent leurs échanges locaux avec une clé que seul le cloud Tuya connaît : la maison
+passe donc par l'**API cloud officielle de Tuya** (gratuite, il faut Internet). Tout se fait dans Safari :
+
+1. Crée un compte sur **platform.tuya.com**.
+2. *Cloud → Development → Create Cloud Project* : secteur « Smart Home », centre de données
+   **Central Europe** (pour un compte Smart Life créé en France).
+3. Note l'**Access ID** et l'**Access Secret** (onglet *Overview*).
+4. Onglet *Devices → Link App Account* : un QR code s'affiche ; scanne-le avec l'app **Smart Life sur
+   ton iPhone** (onglet Moi → icône de scan). L'iPad ne peut pas scanner son propre écran.
+5. Dans la maison : **Découverte → Connecter Smart Life**, colle les deux codes → les ampoules arrivent,
+   avec luminosité et couleur si elles les gèrent.
+
+Bon à savoir : l'abonnement gratuit « IoT Core » de Tuya est à renouveler (gratuitement) tous les
+6 mois sur le site ; la maison affiche un message clair quand il a expiré. Pour rester dans le quota
+gratuit, l'état des ampoules est relu toutes les 5 minutes (et aussitôt après chaque commande) :
+un changement fait depuis l'app Smart Life peut donc mettre jusqu'à 5 minutes à apparaître.
+
+### Télé Samsung
+
+Elle est trouvée par **Découverte → Scanner le réseau** (télé allumée). À la première commande, la télé
+affiche « Autoriser Maison ? » : choisis **Autoriser** (une seule fois). Pour pouvoir l'**allumer** quand
+elle est éteinte, active sur la télé : *Réglages → Général → Réseau → Réglages experts →
+Allumer avec mobile*. La carte de la télé propose Netflix, YouTube, Prime Video, Disney+, Spotify et une
+télécommande (volume, chaînes, flèches, OK, retour, accueil, source…), utilisables aussi dans les scènes
+(« Soirée Netflix » : télé sur Netflix + ampoules en couleur tamisée).
+
+> **Autres appareils « cloud » (Alexa, Google Home…)** : sans API locale, la solution la plus fiable
+> est de passer par un dongle Zigbee + Zigbee2MQTT, qui couvre des milliers de modèles.
 
 ## Tu n'as que l'iPad ? Installation sans ordinateur
 
@@ -133,14 +162,16 @@ Toutes les routes `/api/*` demandent l'en-tête `Authorization: Bearer <jeton>` 
 |---|---|---|
 | GET | `/api/devices` | appareils + dernier état |
 | POST | `/api/group` | `{"action": "off", "room": "Salon"}` (sans `room` : toute la maison) |
-| POST | `/api/devices/<id>/command` | `{"action": "on"}`, `{"action": "brightness", "params": {"value": 40}}`, `color`, `toggle`, `wake` |
+| POST | `/api/devices/<id>/command` | `{"action": "on"}`, `{"action": "brightness", "params": {"value": 40}}`, `color`, `toggle`, `wake`, `{"action": "key", "params": {"name": "vol_up"}}`, `{"action": "app", "params": {"id": "netflix"}}` |
+| POST | `/api/tuya/import` | `{"region": "eu", "access_id": "…", "access_secret": "…"}` |
 | POST | `/api/scenes/<id>/run` | lance une scène |
 | POST/GET | `/api/scan` | lance un scan / lit le résultat |
 | GET/POST/PUT/DELETE | `/api/devices`, `/api/scenes`, `/api/rules` | gestion |
 
 ## Sécurité
 
-- Tout reste chez toi : aucune donnée ne sort du réseau local.
+- Tout reste chez toi : aucune donnée ne sort du réseau local, sauf les commandes des appareils
+  Smart Life, qui passent obligatoirement par le cloud Tuya.
 - L'accès est protégé par un jeton aléatoire stocké dans `data/maison.json` (fichier en lecture seule
   pour ton utilisateur ; il contient aussi les mots de passe des appareils, ne le partage pas).
 - N'ouvre **pas** le port 8080 sur Internet. Pour piloter la maison de l'extérieur, utilise un VPN
