@@ -83,10 +83,11 @@ $("#login-form").addEventListener("submit", async (ev) => {
 
 function showPairingCode() {
   safe(async () => {
-    const { code } = await api("GET", "/pairing-code");
+    const [{ code }, info] = await Promise.all([api("GET", "/pairing-code"), api("GET", "/info")]);
+    const url = ["localhost", "127.0.0.1"].includes(location.hostname) ? info.lan_url : location.origin;
     openDialog("Connecter un appareil", el("div", {},
       el("p", {}, "Sur l'iPad, l'iPhone ou l'ordinateur à connecter (même Wi-Fi), ouvre :"),
-      el("p", { style: "text-align:center;font-weight:700;font-size:1.2rem" }, location.origin),
+      el("p", { style: "text-align:center;font-weight:700;font-size:1.2rem" }, url),
       el("p", {}, "puis saisis ce code :"),
       el("div", { class: "big-code" }, code),
       el("p", { class: "muted" }, "Le code change dès qu'il a servi. Astuce iPad : Partager → « Sur l'écran d'accueil » pour l'ouvrir comme une app, en plein écran.")));

@@ -13,9 +13,14 @@ def send_magic_packet(mac, broadcast="255.255.255.255", port=9):
     if len(digits) != 12:
         raise DeviceError(f"adresse MAC invalide : {mac}")
     packet = b"\xff" * 6 + bytes.fromhex(digits) * 16
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        s.sendto(packet, (broadcast, int(port)))
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            s.sendto(packet, (broadcast, int(port)))
+    except OSError as e:
+        raise DeviceError(f"envoi du paquet de réveil impossible ({e}). Sur iPad/iPhone, iOS peut "
+                          "bloquer la diffusion réseau : essaie l'adresse de diffusion de ton réseau "
+                          "(ex. 192.168.1.255)") from e
     return packet
 
 

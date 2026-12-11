@@ -58,7 +58,7 @@ def read_arp_table():
         pass
     try:
         out = subprocess.run(["arp", "-a"], capture_output=True, text=True, timeout=5).stdout
-    except (OSError, subprocess.SubprocessError):
+    except Exception:  # pas de commande arp (iPad, conteneur…) : on s'en passe
         return table
     for m in re.finditer(r"\(?(\d+\.\d+\.\d+\.\d+)\)?\s+(?:at\s+)?([0-9a-fA-F]{1,2}(?:[:-][0-9a-fA-F]{1,2}){5})", out):
         mac = ":".join(p.zfill(2) for p in re.split("[:-]", m.group(2))).lower()

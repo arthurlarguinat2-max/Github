@@ -29,6 +29,38 @@ NAS, Freebox/Livebox, TV Samsung/LG/Sony, prises Tuya, Home Assistant…
 > La solution la plus fiable est de les reflasher (Tasmota/ESPHome) ou de passer par un dongle Zigbee
 > + Zigbee2MQTT, qui couvre des milliers de modèles.
 
+## Tu n'as que l'iPad ? Installation sans ordinateur
+
+Le serveur peut tourner **sur l'iPad lui-même** (il n'utilise que Python, sans rien d'autre).
+
+**Option A — Pythonista 3** (App Store, payant, recommandé) : le tableau de bord s'ouvre en plein
+écran dans l'app et l'iPad ne se met plus en veille.
+
+1. Installe Pythonista 3, ouvre la **console** (glisser depuis la droite) et colle cette ligne :
+   ```python
+   import urllib.request; exec(urllib.request.urlopen("https://raw.githubusercontent.com/arthurlarguinat2-max/Github/claude/amazing-hawking-xl1l8v/maison-connectee/installer_ipad.py").read())
+   ```
+2. Dans la liste des fichiers, ouvre `maison-connectee/ipad.py` et touche **▶**.
+3. Accepte l'accès au **réseau local** quand iOS le demande (sinon : Réglages → Pythonista → Réseau local).
+
+**Option B — a-Shell** (App Store, gratuit) :
+
+1. Colle ces commandes dans a-Shell :
+   ```sh
+   python3 -c 'import urllib.request; exec(urllib.request.urlopen("https://raw.githubusercontent.com/arthurlarguinat2-max/Github/claude/amazing-hawking-xl1l8v/maison-connectee/installer_ipad.py").read())'
+   cd ~/Documents/maison-connectee && python3 ipad.py
+   ```
+2. Ouvre **Safari en écran partagé** (Split View) à côté d'a-Shell, sur l'adresse `http://localhost:8080/?token=…` affichée.
+
+Pour mettre à jour plus tard, relance simplement la ligne d'installation (tes appareils sont conservés).
+
+**Limites, à connaître :** iOS met en pause une app qui n'est plus à l'écran. Le tableau de bord et les
+automatismes ne fonctionnent donc **que tant que l'app est ouverte** (avec Pythonista, l'iPad posé
+sur son support et branché fait une très bonne tablette murale). iOS peut aussi bloquer la découverte
+UPnP et le Wake-on-LAN. Pour une maison qui tourne 24 h/24, il faut une petite machine toujours allumée :
+un **vieux téléphone Android** avec l'app Termux (gratuit, s'installe sans ordinateur), ou un
+Raspberry Pi (voir ci-dessous).
+
 ## Installation (Raspberry Pi, PC ou NAS restant allumé)
 
 ```bash

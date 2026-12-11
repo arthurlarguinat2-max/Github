@@ -208,7 +208,10 @@ def pairing_code(h, body):
 
 @route("GET", "/api/info")
 def info(h, body):
-    return {"version": __version__, "devices": len(h.hub.store.list("devices"))}
+    from .discovery import local_ipv4
+    port = h.server.server_address[1]
+    return {"version": __version__, "devices": len(h.hub.store.list("devices")),
+            "lan_url": f"http://{local_ipv4()}:{port}"}
 
 
 # -- gestionnaire HTTP -------------------------------------------------------------
