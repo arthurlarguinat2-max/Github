@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appartement en 3D</title>
+<meta name="claude:search" content="Maquette 3D interactive d'un appartement, issue d'un plan DXF. On fait tourner la maquette à la souris, on abaisse les murs pour voir les meubles et on affiche ou masque chaque pièce. Visionneuse d'architecture façon maquette en carton, sur fond clair ou sombre.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#141517,#eceef0);--mute:light-dark(#5d6168,#9ba0a8);--line:light-dark(#d3d5d9,#2c2f34);--acc:#ff4f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr) 280px;height:100vh}
+#view{position:relative;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+#hint{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--mute)}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:20px;overflow-y:auto}
+h1{font-size:28px;line-height:1.05;font-weight:500;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 20px}
+h2{font-size:14px;font-weight:500;color:var(--mute);margin:20px 0 8px}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit;font-size:14px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.cut{display:flex;justify-content:space-between;font-size:14px}
+.cut b{font-weight:500;color:var(--acc)}
+label.l{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px;cursor:pointer}
+label.l input{width:18px;height:18px;accent-color:var(--acc)}
+.sw{width:14px;height:14px;border-radius:3px;flex:none}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:60vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<main>
+<div id="view"><div id="msg">Chargement de la maquette…</div><div id="hint">Glisser pour tourner · clic droit ou deux doigts pour déplacer · molette pour zoomer</div></div>
+<aside>
+<h1>Appartement</h1>
+<p class="sub">Maquette 3D du fichier appartement.dxf · 8,6 × 13,5 m, murs de 2,75 m</p>
+<h2>Vues</h2>
+<div class="views">
+<button data-v="iso">Perspective</button><button data-v="top">Dessus</button>
+<button data-v="left">Côté balcon</button><button data-v="right">Côté opposé</button>
+</div>
+<h2>Hauteur des murs</h2>
+<div class="cut"><span>Coupe à</span><b id="cutv">2,75 m</b></div>
+<input type="range" id="cut" min="0.3" max="2.8" step="0.05" value="2.8" aria-label="Hauteur de coupe">
+<h2>Calques</h2>
+<div id="layers"></div>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const names={Murs:'Murs',Sols:'Sols',Fenetres:'Fenêtres',Portes:'Portes',Balcon:'Balcon',Salon__K:'Salon',Cuisine__I:'Cuisine',Entree__J:'Entrée',Chambre__A:'Chambre',Chambre_2__B:'Chambre 2',Placard__H:'Placard',Couloir__C_G:'Couloir',WC__D:'WC',Salle_de_bain__F:'Salle de bain'};
+const cols={Murs:'#e8e3d8',Sols:'#a7845c',Fenetres:'#8cc8ea',Portes:'#6e4424',Balcon:'#9aa3ab',Salon__K:'#7b5cc4',Cuisine__I:'#2f9e57',Entree__J:'#8bcf72',Chambre__A:'#f07c1e',Chambre_2__B:'#7fa6dc',Placard__H:'#d0342c',Couloir__C_G:'#f2b467',WC__D:'#b79dd6',Salle_de_bain__F:'#ee8a8a'};
+const order=Object.keys(names);
+const view=document.getElementById('view'),msg=document.getElementById('msg');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.localClippingEnabled=true;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+view.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,0.1,200);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8070,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(-8,14,10);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});scene.add(sun);
+const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),2.8);
+const groups={};let center=new THREE.Vector3(),size=10;
+function bg(){scene.background=new THREE.Color(getComputedStyle(document.body).backgroundColor)}
+new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);bg();
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(view);
+function go(v){const d=size*1.35,c=center;const p={iso:[-0.7,0.75,0.9],top:[0,1,0.001],left:[-1,0.45,0.1],right:[1,0.55,-0.1]}[v];
+cam.position.set(c.x+p[0]*d,c.y+p[1]*d,c.z+p[2]*d);ctl.target.copy(c);ctl.update()}
+fetch('faces.json').then(r=>r.json()).then(data=>{
+const box=new THREE.Box3();
+for(const k of order.concat(Object.keys(data).filter(k=>!names[k]))){
+if(!data[k])continue;const a=data[k],pos=new Float32Array(a.length);
+for(let i=0;i<a.length;i+=3){pos[i]=a[i];pos[i+1]=a[i+2];pos[i+2]=-a[i+1]}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();
+const glass=k==='Fenetres';
+const m=new THREE.MeshLambertMaterial({color:cols[k]||'#999',side:THREE.DoubleSide,clippingPlanes:[clip],transparent:glass,opacity:glass?0.45:1,depthWrite:!glass});
+const mesh=new THREE.Mesh(g,m);mesh.castShadow=!glass;mesh.receiveShadow=true;
+const grp=new THREE.Group();grp.add(mesh);
+if(k==='Murs'||k==='Portes'){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,30),new THREE.LineBasicMaterial({color:0x5a5248,transparent:true,opacity:0.35,clippingPlanes:[clip]}));grp.add(e)}
+scene.add(grp);groups[k]=grp;box.expandByObject(grp)}
+box.getCenter(center);size=box.getSize(new THREE.Vector3()).length();
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:0.18}));
+ground.rotation.x=-Math.PI/2;ground.position.y=box.min.y-0.005;ground.receiveShadow=true;scene.add(ground);
+sun.target.position.copy(center);scene.add(sun.target);
+document.getElementById('layers').innerHTML=Object.keys(groups).map(k=>`<label class="l"><input type="checkbox" checked data-k="${k}"><span class="sw" style="background:${cols[k]||'#999'}"></span>${names[k]||k}</label>`).join('');
+msg.remove();resize();go('iso');
+}).catch(()=>{msg.textContent='Impossible de charger la maquette.'});
+document.getElementById('layers').addEventListener('change',e=>{const k=e.target.dataset.k;if(groups[k])groups[k].visible=e.target.checked});
+document.querySelector('.views').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)go(v)});
+const cut=document.getElementById('cut'),cutv=document.getElementById('cutv');
+cut.addEventListener('input',()=>{const h=+cut.value;clip.constant=h;cutv.textContent=h>=2.8?'2,75 m':h.toFixed(2).replace('.',',')+' m'});
+(function loop(){requestAnimationFrame(loop);ctl.update();renderer.render(scene,cam)})();
+}
+</script>
+</body>
+</html>
