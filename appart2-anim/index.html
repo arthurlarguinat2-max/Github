@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appartement animé</title>
+<meta name="claude:search" content="Animation 3D d'un appartement issu d'un modèle SketchUp : le sol apparaît, les murs montent, puis le lit, la table et les étagères tombent à leur place pendant que la caméra tourne autour. On peut rejouer, mettre en pause et faire tourner la maquette à la souris. Maquette d'architecture animée, façon construction en accéléré.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#141517,#eceef0);--mute:light-dark(#5d6168,#9ba0a8);--chip:light-dark(#ffffffd9,#1d1f22d9);--line:light-dark(#d3d5d9,#2c2f34);--acc:#ff4f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+header{position:fixed;top:16px;left:16px;right:16px;pointer-events:none}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;font-weight:500;margin:0}
+#step{color:var(--mute);margin:6px 0 0;font-size:16px}
+#msg{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute)}
+.bar{position:fixed;left:16px;right:16px;bottom:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:8px;backdrop-filter:blur(8px);max-width:720px;margin:0 auto}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.track{flex:1 1 160px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--acc)}
+.hint{width:100%;font-size:13px;color:var(--mute);text-align:center}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="msg">Chargement de la maquette…</div>
+<header><h1>Appart‑2</h1><p id="step">Préparation</p></header>
+<div class="bar">
+<button id="replay">Rejouer</button>
+<button id="pause">Pause</button>
+<button id="tour">Caméra auto : oui</button>
+<div class="track"><i id="prog"></i></div>
+<div class="hint">Glisser pour tourner · molette ou pincer pour zoomer</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const view=document.getElementById('view'),msg=document.getElementById('msg'),stepEl=document.getElementById('step'),prog=document.getElementById('prog');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+view.append(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(38,1,0.1,300);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;
+scene.add(new THREE.HemisphereLight(0xffffff,0xb8b0a0,1.0));
+const sun=new THREE.DirectionalLight(0xfff4e6,0.45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;
+Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,far:60});scene.add(sun);scene.add(sun.target);
+function bg(){scene.background=new THREE.Color(getComputedStyle(document.body).backgroundColor)}
+new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);bg();
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+const furnCol={'Bed_140x210':'#d8cbb4','IKEA Sinnerlig Table':'#c9a77c','Kallax':'#f1efe9','IKEA+KALLAX+Shelving+Unit+1120x390x1470mm':'#f1efe9','Salvador#1':'#3b4a5e'};
+const label={'Bed_140x210':'Le lit','IKEA Sinnerlig Table':'La table','Kallax':'Le meuble Kallax','IKEA+KALLAX+Shelving+Unit+1120x390x1470mm':'L’étagère Kallax','Salvador#1':'Un habitant'};
+// face -> triangles in Y-up world
+function tri(face,pos){
+  const L=face.l.map(a=>{const p=[];for(let i=0;i<a.length;i+=3)p.push(new THREE.Vector3(a[i],a[i+2],-a[i+1]));return p});
+  const o=L[0];if(o.length<3)return null;
+  const n=new THREE.Vector3();for(let i=0;i<o.length;i++){const a=o[i],b=o[(i+1)%o.length];n.x+=(a.y-b.y)*(a.z+b.z);n.y+=(a.z-b.z)*(a.x+b.x);n.z+=(a.x-b.x)*(a.y+b.y)}
+  n.normalize();const u=Math.abs(n.y)<0.9?new THREE.Vector3(0,1,0).cross(n).normalize():new THREE.Vector3(1,0,0).cross(n).normalize();const v=n.clone().cross(u);
+  const to2=p=>new THREE.Vector2(p.dot(u),p.dot(v));
+  const c2=o.map(to2),h2=L.slice(1).filter(h=>h.length>2).map(h=>h.map(to2));
+  let t;try{t=THREE.ShapeUtils.triangulateShape(c2,h2)}catch(e){return null}
+  const all=o.concat(...L.slice(1).filter(h=>h.length>2));
+  for(const [a,b,c] of t)for(const k of [a,b,c])pos.push(all[k].x,all[k].y,all[k].z);
+  const xs=o.map(p=>p.x),zs=o.map(p=>p.z);
+  return {n,ys:o.map(p=>p.y),area:Math.abs(THREE.ShapeUtils.area(c2)),w:Math.min(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))};
+}
+function meshFrom(groups){ // groups: Map color -> positions
+  const g=new THREE.Group();
+  for(const [c,pos] of groups){if(!pos.length)continue;
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
+    const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide,transparent:true}));m.castShadow=m.receiveShadow=true;g.add(m);
+    if(pos.length<60000){const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),new THREE.LineBasicMaterial({color:0x4b453d,transparent:true,opacity:0.3}));g.add(e)}}
+  return g;
+}
+const add=(m,c,arr)=>{if(!m.has(c))m.set(c,[]);return m.get(c)};
+let parts=null,T=0,playing=true,auto=true,center=new THREE.Vector3(),radius=10;
+const steps=[[0,'Le sol se pose'],[1.6,'Les murs montent'],[4.2,'Les meubles arrivent'],[8.4,'Bienvenue dans l’appartement']];
+const END=9.5;
+fetch('model.json').then(r=>r.json()).then(objs=>{
+  const floor=new Map(),walls=new Map(),furn=[];
+  const box=new THREE.Box3();
+  for(const o of objs){
+    if(o.name==='structure'){
+      for(const f of o.f){const tmp=[];const r=tri(f,tmp);if(!r)continue;
+        const hor=Math.abs(r.n.y)>0.98,y=Math.max(...r.ys);
+        if(hor&&y>2.6&&r.w>0.5)continue; // plafond retiré pour voir l'intérieur
+        const tgt=hor&&y<0.05?add(floor,'#b99a76'):add(walls,'#f2efe8');tgt.push(...tmp)}
+    }else{
+      const m=new Map();for(const f of o.f){const tmp=[];if(tri(f,tmp))add(m,f.c||furnCol[o.name]||'#c08a50').push(...tmp)}
+      furn.push({name:o.name,g:meshFrom(m)})
+    }
+  }
+  const F=meshFrom(floor),W=meshFrom(walls);scene.add(F,W);
+  box.setFromObject(W).union(new THREE.Box3().setFromObject(F));
+  furn.forEach((f,i)=>{scene.add(f.g);f.t0=4.4+i*0.75;f.box=new THREE.Box3().setFromObject(f.g)});
+  box.getCenter(center);radius=box.getSize(new THREE.Vector3()).length()*0.5;
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.ShadowMaterial({opacity:0.16}));ground.rotation.x=-Math.PI/2;ground.position.y=box.min.y-0.01;ground.receiveShadow=true;scene.add(ground);
+  sun.position.set(center.x-10,center.y+16,center.z+8);sun.target.position.copy(center);
+  ctl.target.copy(center);parts={F,W,furn,minY:box.min.y};
+  msg.remove();if(reduce)T=END;
+}).catch(()=>{msg.textContent='Impossible de charger la maquette.'});
+
+const ease=t=>t<=0?0:t>=1?1:1-Math.pow(1-t,3);
+const bounce=t=>{if(t<=0)return 0;if(t>=1)return 1;const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d)return n*(t-=1.5/d)*t+.75;if(t<2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375};
+function setOpacity(g,a){g.visible=a>0.001;g.traverse(o=>{if(o.material){o.material.opacity=o.isLineSegments?0.3*a:a;o.material.depthWrite=a>0.99}})}
+function pose(){
+  if(!parts)return;
+  const {F,W,furn,minY}=parts;
+  const a=ease(T/1.4);setOpacity(F,a);F.scale.set(0.9+0.1*a,1,0.9+0.1*a);F.position.set(center.x*(1-F.scale.x),0,center.z*(1-F.scale.z));
+  const w=ease((T-1.6)/2.4);W.visible=w>0.001;W.scale.y=Math.max(w,0.001);W.position.y=minY*(1-W.scale.y);
+  for(const f of furn){const k=(T-f.t0)/0.9;setOpacity(f.g,Math.min(1,Math.max(0,k*3)));f.g.position.y=(1-bounce(k))*4}
+  prog.style.width=Math.min(100,T/END*100)+'%';
+  let s=steps[0][1];for(const [t,l] of steps)if(T>=t)s=l;
+  const cur=furn.find(f=>T>=f.t0&&T<f.t0+0.75);if(cur&&label[cur.name])s='Les meubles arrivent · '+label[cur.name];
+  stepEl.textContent=s;
+}
+// camera: lente spirale descendante pendant la construction, puis orbite
+let ang=-2.3,user=false;
+ctl.addEventListener('start',()=>{user=true});
+function camAuto(dt){
+  if(!auto||user)return;
+  ang+=dt*(T<END?0.22:0.12);
+  const k=ease(T/END),r=radius*(2.3-0.75*k),h=radius*(1.9-0.9*k);
+  cam.position.set(center.x+Math.cos(ang)*r,center.y+h,center.z+Math.sin(ang)*r);ctl.target.copy(center);
+}
+cam.position.set(center.x-radius*2,radius*2,radius*2);
+let last=performance.now();
+(function loop(now){requestAnimationFrame(loop);const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(playing&&parts&&T<END)T+=dt;pose();camAuto(dt);ctl.update();renderer.render(scene,cam)})(last);
+const pb=document.getElementById('pause'),tb=document.getElementById('tour');
+document.getElementById('replay').addEventListener('click',()=>{T=0;playing=true;pb.textContent='Pause';if(auto)user=false});
+pb.addEventListener('click',()=>{playing=!playing;pb.textContent=playing?'Pause':'Lecture'});
+tb.addEventListener('click',()=>{auto=!auto;user=false;tb.textContent='Caméra auto : '+(auto?'oui':'non')});
+}
+</script>
+</body>
+</html>
