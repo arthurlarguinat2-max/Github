@@ -303,12 +303,14 @@ async function openFiles(list) {
   if (!list || !list.length) return;
   status('Chargement du modèle…');
   try {
-    const { object, name, zUp, missing } = await loadFiles(list);
+    const { object, name, zUp, missing, warnings } = await loadFiles(list);
     converted.clear();
     setModel(object, name, zUp);
     if (state.photo) rebuildPhoto();
-    status(missing.length ? `Textures introuvables : ${missing.slice(0, 4).join(', ')}${missing.length > 4 ? '…' : ''}. Ajoute-les avec le modèle, ou dans un .zip.` : '');
-    if (missing.length) setTimeout(() => status(''), 7000);
+    const notes = [...warnings];
+    if (missing.length) notes.push(`Textures introuvables : ${missing.slice(0, 4).join(', ')}${missing.length > 4 ? '…' : ''}. Ajoute-les avec le modèle, ou dans un .zip.`);
+    status(notes.join(' '));
+    if (notes.length) setTimeout(() => status(''), 7000);
   } catch (err) {
     console.error(err);
     status(err.message || 'Ce fichier n’a pas pu être lu.', true);

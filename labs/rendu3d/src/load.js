@@ -6,16 +6,17 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { unzipSync } from 'three/examples/jsm/libs/fflate.module.js';
+import { parseSkp } from './skp.js';
 
-export const MODEL_EXT = ['dae', 'obj', 'glb', 'gltf', 'stl', 'fbx'];
-const PRIORITY = ['dae', 'glb', 'gltf', 'fbx', 'obj', 'stl'];
+export const MODEL_EXT = ['skp', 'dae', 'obj', 'glb', 'gltf', 'stl', 'fbx'];
+const PRIORITY = ['dae', 'glb', 'gltf', 'fbx', 'obj', 'skp', 'stl'];
 
 const ext = (name) => name.split('.').pop().toLowerCase();
 const base = (path) => decodeURIComponent(path.split(/[\\/]/).pop().split('?')[0]).toLowerCase();
 
 /**
  * Charge un modèle à partir de fichiers choisis par l'utilisateur.
- * Accepte le modèle seul, le modèle + ses textures (et .mtl), ou un .zip qui contient le tout.
+ * Accepte un .skp SketchUp 2021+ (lecture expérimentale), le modèle seul, le modèle + ses textures (et .mtl), ou un .zip qui contient le tout.
  * Renvoie { object, name, zUp } ; zUp indique un format dont l'axe vertical est souvent Z.
  */
 export async function loadFiles(fileList) {
@@ -36,9 +37,6 @@ export async function loadFiles(fileList) {
   const candidates = [...files.values()].filter((f) => MODEL_EXT.includes(ext(f.name)));
   if (candidates.length === 0) {
     const names = [...files.values()].map((f) => f.name).join(', ');
-    if ([...files.values()].some((f) => ext(f.name) === 'skp')) {
-      throw new Error('Le format .skp ne peut pas être lu directement. Dans SketchUp, exporte le modèle en .dae (Collada), .obj, .fbx, .glb ou .stl.');
-    }
     throw new Error(`Aucun modèle 3D reconnu dans : ${names}`);
   }
   candidates.sort((a, b) => PRIORITY.indexOf(ext(a.name)) - PRIORITY.indexOf(ext(b.name)));
@@ -63,8 +61,15 @@ export async function loadFiles(fileList) {
   const text = () => new TextDecoder().decode(main.bytes);
   const buffer = () => main.bytes.buffer.slice(main.bytes.byteOffset, main.bytes.byteOffset + main.bytes.byteLength);
   let object, zUp = false;
+  const warnings = [];
 
   switch (ext(main.name)) {
+    case 'skp': {
+      const res = parseSkp(main.bytes);
+      object = res.object;
+      warnings.push(...res.warnings);
+      break;
+    }
     case 'dae': {
       object = new ColladaLoader(manager).parse(text(), '').scene;
       break;
@@ -115,5 +120,5 @@ export async function loadFiles(fileList) {
     for (const m of mats) if (m?.map) m.map.colorSpace = SRGBColorSpace;
   });
 
-  return { object, name: main.name, zUp, missing: [...missing] };
+  return { object, name: main.name, zUp, missing: [...missing], warnings };
 }

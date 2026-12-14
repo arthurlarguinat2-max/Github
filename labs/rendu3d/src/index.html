@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rendu 3D SketchUp</title>
-<meta name="claude:search" content="Outil de rendu 3D d'architecture dans le navigateur : on ouvre un modèle exporté de SketchUp (.dae, .obj, .fbx, .glb, .stl ou un .zip avec ses textures) et on le visualise avec un soleil réglé à l'heure, à la date, à l'orientation et à la latitude. Styles réaliste, maquette blanche et croquis, coupe horizontale, et un mode rendu photo par lancer de rayons (path tracing). Une maison d'exemple s'affiche au départ.">
+<meta name="claude:search" content="Outil de rendu 3D d'architecture dans le navigateur : on ouvre un fichier SketchUp .skp ou un modèle exporté (.dae, .obj, .fbx, .glb, .stl ou un .zip avec ses textures) et on le visualise avec un soleil réglé à l'heure, à la date, à l'orientation et à la latitude. Styles réaliste, maquette blanche et croquis, coupe horizontale, et un mode rendu photo par lancer de rayons (path tracing). Une maison d'exemple s'affiche au départ.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
@@ -113,7 +113,8 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
   <section>
     <details>
       <summary>Ouvrir un modèle SketchUp</summary>
-      <p>Le format .skp ne se lit pas directement. Dans SketchUp : Fichier › Exporter › Modèle 3D, puis choisis .dae (Collada), .obj, .fbx, .glb ou .stl, selon ta version.</p>
+      <p>Ouvre directement ton .skp (SketchUp 2021 ou plus récent). Cette lecture est expérimentale : les textures ne sont pas reprises, seulement les couleurs.</p>
+      <p style="margin-top:8px">Si un .skp ne s’ouvre pas, exporte-le depuis SketchUp (Fichier › Exporter › Modèle 3D) en .dae, .obj, .fbx, .glb ou .stl.</p>
       <p style="margin-top:8px">Pour garder les textures, sélectionne le modèle avec ses images, ou mets le tout dans un .zip.</p>
       <p style="margin-top:8px">Si le modèle arrive couché, utilise Pivoter de 90°.</p>
     </details>
