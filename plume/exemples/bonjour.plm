@@ -1,0 +1,32 @@
+# Premier programme en Plume
+soit prenom = "Monde"
+affiche("Bonjour, " + prenom + " !")
+
+# Fonctions et récursion
+fonction factorielle(n)
+    si n <= 1 alors
+        retourne 1
+    fin
+    retourne n * factorielle(n - 1)
+fin
+
+pour i dans intervalle(1, 6) faire
+    affiche(i, "! =", factorielle(i))
+fin
+
+# Conditions en cascade
+fonction appreciation(note)
+    si note >= 16 alors
+        retourne "très bien"
+    sinon si note >= 12 alors
+        retourne "bien"
+    sinon si note >= 10 alors
+        retourne "passable"
+    sinon
+        retourne "à retravailler"
+    fin
+fin
+
+pour note dans [18, 13, 10, 7] faire
+    affiche(note, "→", appreciation(note))
+fin

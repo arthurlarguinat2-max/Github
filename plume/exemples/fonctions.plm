@@ -1,0 +1,50 @@
+# Les fonctions sont des valeurs : on peut les passer, les renvoyer, les ranger.
+
+# Une fermeture (closure) : le compteur se souvient de sa variable « n »
+fonction fabrique_compteur()
+    soit n = 0
+    retourne fonction()
+        n += 1
+        retourne n
+    fin
+fin
+
+soit compteur = fabrique_compteur()
+compteur()
+compteur()
+affiche("Le compteur vaut", compteur())
+
+# Fonctions d'ordre supérieur
+soit nombres = intervalle(1, 11)
+soit carres = applique(fonction(x) retourne x * x fin, nombres)
+soit pairs = filtre(fonction(x) retourne x % 2 == 0 fin, carres)
+affiche("Carrés pairs :", pairs, "— somme :", somme(pairs))
+
+# Dictionnaires
+soit inventaire = {pommes: 12, poires: 4}
+inventaire["cerises"] = 30
+inventaire.poires -= 1
+pour fruit dans inventaire faire
+    affiche(fruit, ":", inventaire[fruit])
+fin
+
+# Tri rapide, récursif
+fonction tri_rapide(liste)
+    si longueur(liste) <= 1 alors
+        retourne liste
+    fin
+    soit pivot = liste[0]
+    soit petits = []
+    soit grands = []
+    pour x dans liste faire
+        si x < pivot alors
+            ajoute(petits, x)
+        sinon si x > pivot alors
+            ajoute(grands, x)
+        fin
+    fin
+    soit egaux = filtre(fonction(x) retourne x == pivot fin, liste)
+    retourne tri_rapide(petits) + egaux + tri_rapide(grands)
+fin
+
+affiche(tri_rapide([33, 4, 15, 8, 42, 16, 23, 4]))

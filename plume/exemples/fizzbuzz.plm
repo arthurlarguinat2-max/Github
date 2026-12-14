@@ -1,0 +1,14 @@
+# FizzBuzz à la française : « Pif » pour 3, « Paf » pour 5
+soit i = 1
+tant que i <= 15 faire
+    si i % 15 == 0 alors
+        affiche("PifPaf")
+    sinon si i % 3 == 0 alors
+        affiche("Pif")
+    sinon si i % 5 == 0 alors
+        affiche("Paf")
+    sinon
+        affiche(i)
+    fin
+    i += 1
+fin
