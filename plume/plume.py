@@ -91,13 +91,13 @@ def decouper(source: str) -> list[Jeton]:
         elif c == "#":  # commentaire jusqu'à la fin de la ligne
             while i < len(source) and source[i] != "\n":
                 i += 1
-        elif c.isdigit():
+        elif c in "0123456789":
             debut = i
-            while i < len(source) and source[i].isdigit():
+            while i < len(source) and source[i] in "0123456789":
                 i += 1
-            if i + 1 < len(source) and source[i] == "." and source[i + 1].isdigit():
+            if i + 1 < len(source) and source[i] == "." and source[i + 1] in "0123456789":
                 i += 1
-                while i < len(source) and source[i].isdigit():
+                while i < len(source) and source[i] in "0123456789":
                     i += 1
                 ajouter("NOMBRE", float(source[debut:i]))
             else:
@@ -652,6 +652,33 @@ class Interprete:
 
     # ── fonctions fournies par le langage ─────────────────────────
     def _installer_natives(self) -> None:
+        import math
+        import random
+
+        def verifie(condition: bool, message: str) -> None:
+            if not condition:
+                raise ErreurExecution(message)
+
+        def est_nombre(v):
+            return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+        def est_entier(v):
+            return (isinstance(v, int) and not isinstance(v, bool)) or \
+                (isinstance(v, float) and v.is_integer())
+
+        def liste_(nom, l):
+            verifie(isinstance(l, list), f"{nom}() attend une liste, pas un {nom_type(l)}")
+
+        def texte_(nom, t):
+            verifie(isinstance(t, str), f"{nom}() attend un texte, pas un {nom_type(t)}")
+
+        def nombre_(nom, n):
+            verifie(est_nombre(n), f"{nom}() attend un nombre, pas un {nom_type(n)}")
+
+        def comparables(nom, l):
+            verifie(all(est_nombre(e) for e in l) or all(isinstance(e, str) for e in l),
+                    f"{nom}() ne peut comparer que des éléments du même type")
+
         def affiche(*args):
             self.sortie(" ".join(en_texte(a) for a in args))
 
@@ -664,71 +691,118 @@ class Interprete:
             raise ErreurExecution(f"longueur() n'accepte pas un {nom_type(x)}")
 
         def nombre(x):
+            if est_nombre(x):
+                return x
             if isinstance(x, bool):
                 raise ErreurExecution("impossible de convertir un booléen en nombre")
+            erreur = ErreurExecution(f"impossible de convertir {en_texte(x, True)} en nombre")
+            if not isinstance(x, str):
+                raise erreur
             try:
-                f = float(x)
-            except (TypeError, ValueError):
-                raise ErreurExecution(f"impossible de convertir {en_texte(x, True)} en nombre")
-            return int(f) if f.is_integer() and "." not in str(x) else f
+                f = float(x.strip())
+            except ValueError:
+                raise erreur
+            verifie(math.isfinite(f), erreur.message)
+            return int(f) if f.is_integer() else f
 
         def intervalle(a, b=None, pas=1):
             if b is None:
                 a, b = 0, a
-            for v in (a, b, pas):
-                if not isinstance(v, int) or isinstance(v, bool):
-                    raise ErreurExecution("intervalle() attend des nombres entiers")
-            if pas == 0:
-                raise ErreurExecution("le pas de intervalle() ne peut pas être 0")
-            return list(range(a, b, pas))
+            verifie(all(est_entier(v) for v in (a, b, pas)), "intervalle() attend des nombres entiers")
+            verifie(pas != 0, "le pas de intervalle() ne peut pas être 0")
+            return list(range(int(a), int(b), int(pas)))
 
-        def ajoute(liste, valeur):
-            if not isinstance(liste, list):
-                raise ErreurExecution(f"ajoute() attend une liste, pas un {nom_type(liste)}")
-            liste.append(valeur)
-            return liste
+        def ajoute(l, valeur):
+            liste_("ajoute", l)
+            l.append(valeur)
+            return l
 
-        def retire(liste, position=-1):
-            if not isinstance(liste, list):
-                raise ErreurExecution(f"retire() attend une liste, pas un {nom_type(liste)}")
-            if not liste:
-                raise ErreurExecution("impossible de retirer d'une liste vide")
-            return liste.pop(position)
+        def retire(l, position=-1):
+            liste_("retire", l)
+            verifie(len(l) > 0, "impossible de retirer d'une liste vide")
+            verifie(est_entier(position) and -len(l) <= position < len(l),
+                    f"indice {en_texte(position)} hors limites (longueur {len(l)})")
+            return l.pop(int(position))
 
         def cles(d):
-            if not isinstance(d, dict):
-                raise ErreurExecution(f"clés() attend un dictionnaire, pas un {nom_type(d)}")
+            verifie(isinstance(d, dict), f"clés() attend un dictionnaire, pas un {nom_type(d)}")
             return list(d.keys())
 
         def contient(conteneur, valeur):
-            if isinstance(conteneur, (str, list, dict)):
+            if isinstance(conteneur, str):
+                texte_("contient", valeur)
+                return valeur in conteneur
+            if isinstance(conteneur, list):
+                return any(Interprete._egal(e, valeur) for e in conteneur)
+            if isinstance(conteneur, dict):
                 return valeur in conteneur
             raise ErreurExecution(f"contient() n'accepte pas un {nom_type(conteneur)}")
 
-        def joint(liste, separateur=""):
-            return en_texte(separateur).join(en_texte(e) for e in liste)
+        def joint(l, separateur=""):
+            liste_("joint", l)
+            return en_texte(separateur).join(en_texte(e) for e in l)
 
-        def decoupe(texte, separateur=" "):
-            return texte.split(separateur)
+        def decoupe(t, separateur=" "):
+            texte_("découpe", t)
+            texte_("découpe", separateur)
+            verifie(separateur != "", "découpe() : le séparateur ne peut pas être vide")
+            return t.split(separateur)
+
+        def majuscules(t):
+            texte_("majuscules", t)
+            return t.upper()
+
+        def minuscules(t):
+            texte_("minuscules", t)
+            return t.lower()
 
         def arrondi(x, chiffres=0):
-            r = round(x, chiffres)
-            return int(r) if chiffres == 0 else r
+            # 2.5 → 3 et -2.5 → -3 (pas l'arrondi « bancaire » de Python)
+            nombre_("arrondi", x)
+            verifie(est_entier(chiffres), "arrondi() attend un nombre entier de chiffres")
+            f = 10 ** int(chiffres)
+            r = math.copysign(math.floor(abs(x) * f + 0.5), x) / f
+            r = r + 0.0  # -0.0 → 0.0
+            return int(r) if r.is_integer() else r
 
-        def applique(f, liste):
-            return [self.appeler(f, [e], 0) for e in liste]
+        def racine(x):
+            nombre_("racine", x)
+            verifie(x >= 0, "racine() n'accepte pas un nombre négatif")
+            r = math.sqrt(x)
+            return int(r) if r.is_integer() else r
 
-        def filtre(f, liste):
-            return [e for e in liste if est_vrai(self.appeler(f, [e], 0))]
+        def absolu(x):
+            nombre_("absolu", x)
+            return abs(x)
 
-        def trie(liste):
-            try:
-                return sorted(liste)
-            except TypeError:
-                raise ErreurExecution("trie() ne peut comparer que des éléments du même type")
+        def hasard(a, b):
+            verifie(est_entier(a) and est_entier(b), "hasard() attend deux nombres entiers")
+            verifie(a <= b, "hasard(a, b) demande a ≤ b")
+            return random.randint(int(a), int(b))
 
-        import random
-        import math
+        def extremum(nom, choix, args):
+            l = args[0] if len(args) == 1 and isinstance(args[0], list) else list(args)
+            verifie(len(l) > 0, f"{nom}() a besoin d'au moins une valeur")
+            comparables(nom, l)
+            return choix(l)
+
+        def somme(l):
+            liste_("somme", l)
+            verifie(all(est_nombre(e) for e in l), "somme() n'additionne que des nombres")
+            return sum(l)
+
+        def applique(f, l):
+            liste_("applique", l)
+            return [self.appeler(f, [e], 0) for e in l]
+
+        def filtre(f, l):
+            liste_("filtre", l)
+            return [e for e in l if est_vrai(self.appeler(f, [e], 0))]
+
+        def trie(l):
+            liste_("trie", l)
+            comparables("trie", l)
+            return sorted(l)
 
         natives = {
             "affiche": affiche,
@@ -746,15 +820,15 @@ class Interprete:
             "joint": joint,
             "découpe": decoupe,
             "decoupe": decoupe,
-            "majuscules": lambda t: t.upper(),
-            "minuscules": lambda t: t.lower(),
+            "majuscules": majuscules,
+            "minuscules": minuscules,
             "arrondi": arrondi,
-            "racine": math.sqrt,
-            "absolu": abs,
-            "hasard": lambda a, b: random.randint(a, b),
-            "min": lambda *a: min(a[0]) if len(a) == 1 else min(a),
-            "max": lambda *a: max(a[0]) if len(a) == 1 else max(a),
-            "somme": lambda l: sum(l),
+            "racine": racine,
+            "absolu": absolu,
+            "hasard": hasard,
+            "min": lambda *a: extremum("min", min, a),
+            "max": lambda *a: extremum("max", max, a),
+            "somme": somme,
             "applique": applique,
             "filtre": filtre,
             "trie": trie,

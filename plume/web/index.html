@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Éditeur Plume</title>
+<meta name="claude:search" content="Éditeur de code pour Plume, un petit langage de programmation aux mots-clés français (si, pour, tant que, fonction). On écrit un programme avec coloration syntaxique, une barre de touches pour iPhone et une vérification en direct, puis on l'exécute et on lit le résultat dans une console. Ressemble à un IDE ou un bac à sable de programmation, avec exemples, aide et programmes enregistrés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#fff;--ink:#14110f;--muted:#6b6f7b;--line:#e4e5ec;--soft:#f3f4f8;
+  --blue:#1d2bd8;--blue-ink:#fff;--coral:#ff5a3c;--err:#d0182b;--err-bg:#fde8ea;
+  --k:#1d2bd8;--s:#b5302a;--n:#a3510a;--c:#7d818d;--b:#7a1fa2;--f:#0b6e86;
+  --con:#14110f;--con-ink:#f2f2f2;--con-muted:#9a9cab;--con-err:#ff8a8a;--con-in:#9fb0ff;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0d0e18;--ink:#ecedf5;--muted:#8d90a3;--line:#23263a;--soft:#161829;
+  --blue:#1d2bd8;--err:#ff6b78;--err-bg:#3a1520;
+  --k:#9aa5ff;--s:#ff9d8a;--n:#ffc46b;--c:#7c8096;--b:#e0a3ff;--f:#6fd3e8;
+  --con:#06070d;
+}}
+:root[data-theme=dark]{
+  --bg:#0d0e18;--ink:#ecedf5;--muted:#8d90a3;--line:#23263a;--soft:#161829;
+  --blue:#1d2bd8;--err:#ff6b78;--err-bg:#3a1520;
+  --k:#9aa5ff;--s:#ff9d8a;--n:#ffc46b;--c:#7c8096;--b:#e0a3ff;--f:#6fd3e8;
+  --con:#06070d;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--coral);outline-offset:2px}
+
+#app{position:fixed;left:0;right:0;top:var(--top,0px);height:var(--h,100%);display:flex;flex-direction:column}
+
+/* En-tête */
+header{background:var(--blue);color:var(--blue-ink);display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))}
+.marque{display:flex;align-items:center;gap:6px;font:italic 600 26px/1 Fraunces,Georgia,serif;letter-spacing:-.01em}
+.marque svg{width:26px;height:26px;flex:none}
+.fichier{flex:1 1 0;display:flex}
+#nomFichier{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;border:0;border-radius:10px;
+  background:rgba(255,255,255,.14);color:#fff;font-weight:600;max-width:100%}
+#nomFichier span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nomFichier svg{flex:none;width:16px;height:16px}
+#lancer{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--coral);color:#1a0800;font-weight:700;
+  display:flex;align-items:center;gap:8px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#lancer svg{width:14px;height:14px}
+#lancer.court{background:#fff;color:var(--blue)}
+#onglets{display:flex;gap:4px;order:5;width:100%;background:rgba(0,0,0,.18);border-radius:12px;padding:3px}
+#onglets button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:rgba(255,255,255,.82);font-weight:600;font-size:15px}
+#onglets button[aria-selected=true]{background:#fff;color:var(--blue)}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
+main>section{grid-row:1;grid-column:1;min-height:0;display:none;flex-direction:column}
+#app[data-v=code] #vue-code,#app[data-v=sortie] #vue-sortie,#app[data-v=aide] #vue-aide{display:flex}
+
+/* Éditeur */
+#defile{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ed{position:relative;min-height:100%;counter-reset:n}
+#hl,#src{margin:0;border:0;font:16px/1.6 var(--mono);tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;
+  padding:14px 14px 40vh 46px;letter-spacing:0;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+#hl{pointer-events:none;color:var(--ink);min-height:100%}
+#hl .l{display:block;position:relative}
+#hl .l::before{counter-increment:n;content:counter(n);position:absolute;left:-46px;width:34px;text-align:right;color:var(--muted);opacity:.7;font-size:13px}
+#hl .l.err{background:var(--err-bg);box-shadow:-46px 0 0 var(--err-bg)}
+#hl .l.err::before{color:var(--err);opacity:1;font-weight:600}
+#src{position:absolute;inset:0;width:100%;height:100%;resize:none;overflow:hidden;background:transparent;color:transparent;
+  -webkit-text-fill-color:transparent;caret-color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;border-radius:0}
+#src::selection{background:rgba(29,43,216,.28);-webkit-text-fill-color:transparent}
+.k{color:var(--k);font-weight:600}.s{color:var(--s)}.n{color:var(--n)}.c{color:var(--c);font-style:italic}.b{color:var(--b)}.f{color:var(--f)}
+
+#diag{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);min-height:32px}
+#diag.ko{color:var(--err)}
+#diag button{border:0;background:none;padding:0;color:inherit;font-weight:600;text-decoration:underline;font-size:13px}
+#diag .pastille{width:8px;height:8px;border-radius:50%;background:#2fa65a;flex:none}
+#diag.ko .pastille{background:var(--err)}
+
+#touches{display:flex;gap:6px;overflow-x:auto;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
+  background:var(--soft);border-top:1px solid var(--line);scrollbar-width:none;flex:none}
+#touches::-webkit-scrollbar{display:none}
+#touches button{flex:none;min-width:44px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);
+  font:600 17px var(--mono);box-shadow:0 1px 0 var(--line)}
+#touches button.mot{font:600 15px var(--sans);color:var(--k)}
+#touches .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+
+/* Console */
+#vue-sortie{background:var(--con);color:var(--con-ink)}
+.barre{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px;color:var(--con-muted);min-height:48px}
+.barre h2{font:600 14px var(--sans);margin:0;flex:1}
+.barre button{min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:none;color:var(--con-ink);font-size:14px}
+#console{flex:1;overflow:auto;padding:12px 14px 24px;font:15px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain}
+#console .meta{color:var(--con-muted);font-family:var(--sans);font-size:13px;margin:2px 0 6px}
+#console .meta+.meta{margin-top:-2px}
+#console .err{color:var(--con-err);margin-top:6px}
+#console .err button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;padding:0}
+#console .rep{color:var(--con-in)}
+#console .vide{color:var(--con-muted);font-family:var(--sans);font-size:15px;white-space:normal;max-width:34ch;line-height:1.5;margin-top:8px}
+#saisie{display:flex;gap:8px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+#saisie[hidden]{display:none}
+#saisie label{font:14px var(--mono);color:var(--con-in);flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#saisie input{flex:1;min-height:44px;font:16px var(--mono);padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#000;color:#fff}
+#saisie button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--coral);color:#1a0800;font-weight:700}
+
+/* Aide */
+#vue-aide{overflow:auto;background:var(--bg)}
+.aide{padding:18px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));max-width:760px}
+.aide h2{font:italic 600 30px/1.1 Fraunces,Georgia,serif;margin:4px 0 6px;color:var(--blue)}
+:root[data-theme=dark] .aide h2{color:#9aa5ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .aide h2{color:#9aa5ff}}
+.aide h3{font:700 18px/1.3 var(--sans);margin:26px 0 8px}
+.aide p,.aide li{max-width:64ch;color:var(--ink)}
+.aide p{margin:6px 0}
+.carte{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+.carte pre{margin:0;padding:12px 14px;font:14px/1.6 var(--mono);background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
+.carte .pied{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-top:1px solid var(--line)}
+.carte .pied button{flex:none;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-weight:600;font-size:14px}
+.carte .pied .copie{background:none;border:1px solid var(--line);color:var(--ink)}
+.carte output{flex:1;font:13.5px/1.5 var(--mono);white-space:pre-wrap;color:var(--muted);padding-top:7px}
+.natives{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:6px 18px;padding:0;list-style:none;margin:8px 0}
+.natives li{font-size:15px}
+.natives code{font:600 14px var(--mono);color:var(--b)}
+
+/* Tiroir des programmes */
+#voile{position:fixed;inset:0;background:rgba(5,6,20,.45);display:flex;justify-content:flex-start;z-index:10}
+#voile[hidden]{display:none}
+#tiroir{width:min(380px,92vw);height:100%;overflow:auto;background:var(--bg);color:var(--ink);
+  padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-shadow:8px 0 30px rgba(0,0,0,.25)}
+#tiroir .tete{display:flex;align-items:center;justify-content:space-between}
+#tiroir h2{font:italic 600 28px/1 Fraunces,Georgia,serif;margin:0;color:var(--ink)}
+#tiroir h3{font:600 13px var(--sans);color:var(--muted);margin:22px 0 8px}
+#tiroir ul{list-style:none;padding:0;margin:12px 0 0}
+#tiroir li button{width:100%;text-align:left;min-height:46px;padding:8px 12px;border:0;border-radius:10px;background:none;display:flex;justify-content:space-between;gap:8px;align-items:center}
+#tiroir li button small{color:var(--muted);font-size:13px;flex:none}
+#tiroir li button[aria-current=true]{background:var(--soft);font-weight:700;box-shadow:inset 3px 0 0 var(--blue)}
+.btn,.actions button,#tiroir .tete button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;font-size:15px;display:inline-flex;align-items:center}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.actions .primaire{background:var(--blue);border-color:var(--blue);color:#fff}
+.actions .danger{color:var(--err)}
+.ligne-form{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.ligne-form[hidden]{display:none}
+.ligne-form input{flex:1 1 160px;min-height:44px;font:16px var(--sans);padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.ligne-form p{margin:0;flex:1 1 100%}
+#exemples{display:grid;gap:6px}
+#exemples button{text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#exemples small{display:block;color:var(--muted);font-size:13px}
+#note{min-height:20px;font-size:13px;color:var(--muted);margin-top:8px}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+
+/* Grand écran : éditeur à gauche, résultat ou aide à droite */
+@media (min-width:860px){
+  #onglets{order:0;width:auto;flex:none;margin-left:auto}
+  #onglets button{flex:none;padding:0 14px}
+  #onglets button[data-v=code]{display:none}
+  main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  #vue-code{display:flex!important;grid-column:1}
+  #vue-sortie,#vue-aide{grid-column:2}
+  #app[data-v=code] #vue-sortie{display:flex}
+  #vue-aide{border-left:1px solid var(--line)}
+  #hl,#src{font-size:15px}
+}
+#console,.carte pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+@media (max-width:519px){.marque .mot{display:none}}
+@media (pointer:fine) and (min-width:860px){#touches{display:none}}
+@media (prefers-reduced-motion:no-preference){#lancer{transition:transform .1s}#lancer:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+<div id="app" data-v="code">
+  <header>
+    <div class="marque" aria-label="Plume">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M28 3C17 3 9 10 7.5 20.5L6 23l1.5 1.5L10 23c10.5-1.5 17.5-9.5 18-20z" fill="#fff"/><path d="M27 4 9 22" stroke="#1d2bd8" stroke-width="1.4" stroke-linecap="round"/><path d="M7.5 24.5 4 28" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="mot">Plume</span>
+    </div>
+    <div class="fichier"><button id="nomFichier" aria-haspopup="dialog" aria-label="Programmes"><span id="nomTxt">…</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <nav id="onglets" role="tablist" aria-label="Vues">
+      <button role="tab" data-v="code" aria-selected="true">Code</button>
+      <button role="tab" data-v="sortie" aria-selected="false">Résultat</button>
+      <button role="tab" data-v="aide" aria-selected="false">Aide</button>
+    </nav>
+    <button id="lancer"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z" fill="currentColor"/></svg><span>Exécuter</span></button>
+  </header>
+
+  <main>
+    <section id="vue-code" aria-label="Code">
+      <div id="defile">
+        <div class="ed">
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="src" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Code du programme"></textarea>
+        </div>
+      </div>
+      <div id="diag" role="status"><span class="pastille"></span><span id="diagTxt">Prêt</span></div>
+      <div id="touches" aria-label="Touches rapides"></div>
+    </section>
+
+    <section id="vue-sortie" aria-label="Résultat">
+      <div class="barre"><h2>Résultat</h2><button id="effacer">Effacer</button></div>
+      <div id="console" aria-live="polite"><div class="vide">Appuie sur « Exécuter » : ce que ton programme affiche apparaîtra ici.</div></div>
+      <form id="saisie" hidden>
+        <label for="reponse" id="question"></label>
+        <input id="reponse" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button type="submit">Envoyer</button>
+      </form>
+    </section>
+
+    <section id="vue-aide" aria-label="Aide">
+      <div class="aide">
+        <h2>Écrire en Plume</h2>
+        <p>Chaque bloc s'ouvre par un mot (<b>si</b>, <b>pour</b>, <b>tant que</b>, <b>fonction</b>) et se ferme par <b>fin</b>. Les lignes commençant par <b>#</b> sont des commentaires. Appuie sur « Essayer » pour lancer un exemple, ou sur « Copier » pour le reprendre dans ton programme.</p>
+        <div id="cartes"></div>
+        <h3>Fonctions intégrées</h3>
+        <ul class="natives" id="natives"></ul>
+        <h3>Bon à savoir</h3>
+        <ul>
+          <li>Seuls <b>faux</b> et <b>rien</b> sont faux : 0, "" et [] comptent comme vrais.</li>
+          <li>Pour coller un nombre à un texte, convertis-le : <code>"Score : " + texte(10)</code>, ou passe-les séparément à <code>affiche</code>.</li>
+          <li>Les indices commencent à 0, et <code>liste[-1]</code> donne le dernier élément.</li>
+          <li>Chaque bloc a sa propre portée : un <code>soit</code> dans un <code>si</code> reste dans ce <code>si</code>.</li>
+          <li>Un programme qui tourne trop longtemps s'arrête avec le bouton « Arrêter ».</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="voile" hidden>
+  <div id="tiroir" role="dialog" aria-modal="true" aria-labelledby="titreTiroir">
+    <div class="tete"><h2 id="titreTiroir">Programmes</h2><button id="fermer">Fermer</button></div>
+    <ul id="liste"></ul>
+    <div class="actions">
+      <button id="nouveau" class="primaire">Nouveau</button>
+      <button id="renommer">Renommer</button>
+      <button id="dupliquer">Dupliquer</button>
+      <button id="supprimer" class="danger">Supprimer</button>
+    </div>
+    <form class="ligne-form" id="formRenom" hidden>
+      <input id="champNom" aria-label="Nouveau nom" maxlength="60" enterkeyhint="done">
+      <button class="btn" type="submit">Valider</button>
+      <button class="btn" type="button" id="annulerRenom">Annuler</button>
+    </form>
+    <div class="ligne-form" id="formSuppr" hidden>
+      <p id="questionSuppr"></p>
+      <button class="btn" id="okSuppr" style="color:var(--err)">Supprimer</button>
+      <button class="btn" id="annulerSuppr">Annuler</button>
+    </div>
+    <h3>Exemples</h3>
+    <div id="exemples"></div>
+    <h3>Échanger</h3>
+    <div class="actions">
+      <button id="copier">Copier le code</button>
+      <label class="btn" for="importer">Importer un fichier<input type="file" id="importer" accept=".plm,.txt,text/plain"></label>
+    </div>
+    <div id="note" role="status"></div>
+  </div>
+</div>
+
+<script src="plume.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const app = $("#app"), ta = $("#src"), hl = $("#hl"), defile = $("#defile"), con = $("#console");
+
+// ─── Exemples (copies de plume/exemples/*.plm) ───────────────────
+const EXEMPLES = [
+{ nom: "Bienvenue", desc: "Variables, fonction récursive et boucle", code:
+`# Bienvenue dans Plume !
+# Appuie sur « Exécuter » pour lancer ce programme.
+
+soit prenom = "Ada"
+affiche("Bonjour, " + prenom + " !")
+
+fonction factorielle(n)
+    si n <= 1 alors
+        retourne 1
+    fin
+    retourne n * factorielle(n - 1)
+fin
+
+pour i dans intervalle(1, 6) faire
+    affiche(i, "! =", factorielle(i))
+fin
+` },
+{ nom: "Sapin de Noël", desc: "Dessin en texte avec deux boucles", code:
+`# Un sapin de Noël en texte
+soit hauteur = 8
+pour i dans intervalle(hauteur) faire
+    soit ligne = ""
+    pour j dans intervalle(2 * i + 1) faire
+        si (i + j) % 5 == 0 alors
+            ligne += "o"
+        sinon
+            ligne += "*"
+        fin
+    fin
+    affiche(" " * (hauteur - i - 1) + ligne)
+fin
+affiche(" " * (hauteur - 2) + "|||")
+affiche("Joyeux Noël !")
+` },
+{ nom: "Devine le nombre", desc: "Un jeu qui pose des questions avec saisis()", code:
+`# Devine le nombre : saisis() pose une question et attend la réponse
+soit secret = hasard(1, 100)
+soit essais = 0
+affiche("J'ai choisi un nombre entre 1 et 100.")
+tant que vrai faire
+    soit proposition = nombre(saisis("Ta proposition ? "))
+    essais += 1
+    si proposition < secret alors
+        affiche(proposition, ": c'est plus !")
+    sinon si proposition > secret alors
+        affiche(proposition, ": c'est moins !")
+    sinon
+        affiche("Bravo, trouvé en", essais, "essais !")
+        arrête
+    fin
+fin
+` },
+{ nom: "Pif Paf", desc: "FizzBuzz avec tant que et sinon si", code:
+`# FizzBuzz à la française : « Pif » pour 3, « Paf » pour 5
+soit i = 1
+tant que i <= 15 faire
+    si i % 15 == 0 alors
+        affiche("PifPaf")
+    sinon si i % 3 == 0 alors
+        affiche("Pif")
+    sinon si i % 5 == 0 alors
+        affiche("Paf")
+    sinon
+        affiche(i)
+    fin
+    i += 1
+fin
+` },
+{ nom: "Fonctions", desc: "Fermetures, dictionnaires, tri rapide", code:
+`# Les fonctions sont des valeurs : on peut les passer, les renvoyer, les ranger.
+
+# Une fermeture (closure) : le compteur se souvient de sa variable « n »
+fonction fabrique_compteur()
+    soit n = 0
+    retourne fonction()
+        n += 1
+        retourne n
+    fin
+fin
+
+soit compteur = fabrique_compteur()
+compteur()
+compteur()
+affiche("Le compteur vaut", compteur())
+
+# Fonctions d'ordre supérieur
+soit nombres = intervalle(1, 11)
+soit carres = applique(fonction(x) retourne x * x fin, nombres)
+soit pairs = filtre(fonction(x) retourne x % 2 == 0 fin, carres)
+affiche("Carrés pairs :", pairs, "— somme :", somme(pairs))
+
+# Dictionnaires
+soit inventaire = {pommes: 12, poires: 4}
+inventaire["cerises"] = 30
+inventaire.poires -= 1
+pour fruit dans inventaire faire
+    affiche(fruit, ":", inventaire[fruit])
+fin
+
+# Tri rapide, récursif
+fonction tri_rapide(liste)
+    si longueur(liste) <= 1 alors
+        retourne liste
+    fin
+    soit pivot = liste[0]
+    soit petits = []
+    soit grands = []
+    pour x dans liste faire
+        si x < pivot alors
+            ajoute(petits, x)
+        sinon si x > pivot alors
+            ajoute(grands, x)
+        fin
+    fin
+    soit egaux = filtre(fonction(x) retourne x == pivot fin, liste)
+    retourne tri_rapide(petits) + egaux + tri_rapide(grands)
+fin
+
+affiche(tri_rapide([33, 4, 15, 8, 42, 16, 23, 4]))
+` },
+];
+
+const AIDE = [
+  ["Variables", `soit nom = "Ada"\nsoit age = 36\nage += 1\naffiche(nom, "a", age, "ans")`],
+  ["Conditions", `soit note = 13\nsi note >= 16 alors\n    affiche("très bien")\nsinon si note >= 10 alors\n    affiche("admis")\nsinon\n    affiche("à retravailler")\nfin`],
+  ["Boucle « pour »", `pour i dans intervalle(1, 4) faire\n    affiche(i, "×", i, "=", i * i)\nfin`],
+  ["Boucle « tant que »", `soit n = 1\ntant que n < 100 faire\n    n = n * 2\nfin\naffiche(n)`],
+  ["Fonctions", `fonction salue(qui)\n    retourne "Bonjour " + qui + " !"\nfin\naffiche(salue("Lune"))\n\nsoit double = fonction(x) retourne x * 2 fin\naffiche(applique(double, [1, 2, 3]))`],
+  ["Listes", `soit fruits = ["pomme", "poire"]\najoute(fruits, "kiwi")\nfruits[0] = "prune"\naffiche(fruits, longueur(fruits), fruits[-1])`],
+  ["Dictionnaires", `soit planete = {nom: "Mars", lunes: 2}\nplanete.lunes += 1\nplanete["couleur"] = "rouge"\naffiche(planete.nom, planete["lunes"], clés(planete))`],
+  ["Textes", `soit mot = "plume"\naffiche(majuscules(mot), longueur(mot), mot[0])\naffiche(découpe("a,b,c", ","), joint([1, 2, 3], " + "))`],
+];
+
+const NATIVES = [
+  ["affiche(a, b…)", "écrit les valeurs dans le résultat"],
+  ["saisis(question)", "pose une question, renvoie la réponse (texte)"],
+  ["longueur(x)", "taille d'un texte, d'une liste, d'un dictionnaire"],
+  ["texte(x) · nombre(x)", "convertit en texte ou en nombre"],
+  ["type(x)", "« nombre », « texte », « liste »…"],
+  ["intervalle(fin) · (début, fin, pas)", "liste de nombres entiers"],
+  ["ajoute(liste, x) · retire(liste)", "ajoute à la fin, retire le dernier"],
+  ["clés(dico) · contient(c, x)", "clés d'un dictionnaire, présence d'un élément"],
+  ["joint(liste, sép) · découpe(texte, sép)", "liste ↔ texte"],
+  ["majuscules(t) · minuscules(t)", "change la casse"],
+  ["arrondi(x, chiffres) · racine(x) · absolu(x)", "calcul"],
+  ["hasard(a, b)", "entier au hasard entre a et b inclus"],
+  ["min · max · somme · trie", "sur une liste de nombres ou de textes"],
+  ["applique(f, liste) · filtre(f, liste)", "transforme ou garde certains éléments"],
+];
+
+// ─── Coloration syntaxique ───────────────────────────────────────
+const MOTS = new Set([...Plume.MOTS_CLES, "arrete"]);
+const FONCS = new Set(["affiche","saisis","longueur","texte","nombre","type","intervalle","ajoute","retire","clés","cles","contient","joint","découpe","decoupe","majuscules","minuscules","arrondi","racine","absolu","hasard","min","max","somme","applique","filtre","trie"]);
+const RE = /(#.*)|("(?:[^"\\]|\\.)*"?)|([\p{L}_][\p{L}\p{N}_]*)|(\d+(?:\.\d+)?)|([\s\S])/gu;
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function colorer(ligne) {
+  let h = "";
+  for (const m of ligne.matchAll(RE)) {
+    const [t, com, str, id, num] = m, e = esc(t);
+    if (com) h += `<span class="c">${e}</span>`;
+    else if (str) h += `<span class="s">${e}</span>`;
+    else if (id) {
+      if (MOTS.has(id)) h += `<span class="k">${e}</span>`;
+      else if (FONCS.has(id)) h += `<span class="b">${e}</span>`;
+      else if (ligne[m.index + t.length] === "(") h += `<span class="f">${e}</span>`;
+      else h += e;
+    } else if (num) h += `<span class="n">${e}</span>`;
+    else h += e;
+  }
+  return h;
+}
+
+let ligneErreur = 0;
+function rendre() {
+  hl.innerHTML = ta.value.split("\n")
+    .map((l, i) => `<span class="l${i + 1 === ligneErreur ? " err" : ""}">${colorer(l) || " "}</span>`).join("");
+}
+
+function suivreCurseur() {
+  requestAnimationFrame(() => {
+    const i = ta.value.slice(0, ta.selectionEnd).split("\n").length - 1;
+    const el = hl.children[i];
+    if (!el) return;
+    const r = el.getBoundingClientRect(), z = defile.getBoundingClientRect();
+    if (r.top < z.top + 8) defile.scrollTop += r.top - z.top - 8;
+    else if (r.bottom > z.bottom - 8) defile.scrollTop += r.bottom - z.bottom + 8 + 24;
+  });
+}
+
+// ─── Programmes enregistrés ──────────────────────────────────────
+const CLE = "plume.fichiers.v1";
+let store = null;
+const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const actif = () => store.liste.find((f) => f.id === store.actif) || store.liste[0];
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(store)); } catch (_) {} }
+let minuteurSauve = 0;
+function sauverBientot() { clearTimeout(minuteurSauve); minuteurSauve = setTimeout(sauver, 300); }
+
+function ouvrir(f) {
+  store.actif = f.id;
+  ta.value = f.code;
+  $("#nomTxt").textContent = f.nom;
+  ligneErreur = 0;
+  pile = [{ v: ta.value, s: 0, e: 0 }]; pos = 0; dernierT = 0;
+  rendre(); diagnostiquer(); sauver();
+  defile.scrollTop = 0;
+}
+
+// ─── Historique (annuler / refaire) ──────────────────────────────
+let pile = [], pos = -1, dernierT = 0;
+function memoriser(force) {
+  const now = Date.now(), etat = { v: ta.value, s: ta.selectionStart, e: ta.selectionEnd };
+  if (pos >= 0 && pile[pos].v === etat.v) { pile[pos] = etat; dernierT = force ? 0 : now; return; }
+  if (!force && pos >= 0 && now - dernierT < 800) pile[pos] = etat;
+  else { pile = pile.slice(0, pos + 1); pile.push(etat); if (pile.length > 300) pile.shift(); pos = pile.length - 1; }
+  dernierT = force ? 0 : now;
+}
+function appliquer(etat) {
+  ta.value = etat.v; ta.setSelectionRange(etat.s, etat.e);
+  dernierT = 0; apresChangement(false);
+}
+function annuler() { if (pos > 0) appliquer(pile[--pos]); }
+function refaire() { if (pos < pile.length - 1) appliquer(pile[++pos]); }
+
+function apresChangement(historiser = true, force = false) {
+  ligneErreur = 0;
+  actif().code = ta.value;
+  if (historiser) memoriser(force);
+  rendre(); sauverBientot(); diagnostiquerBientot(); suivreCurseur();
+}
+ta.addEventListener("input", () => apresChangement());
+
+// ─── Édition assistée ────────────────────────────────────────────
+function inserer(texte, curseur) {
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  memoriser(true);
+  ta.setRangeText(texte, s, e, "end");
+  if (curseur != null) ta.setSelectionRange(s + curseur, s + curseur);
+  apresChangement(true, true);
+}
+const debutLigne = (v, s) => v.lastIndexOf("\n", s - 1) + 1;
+const indentation = (l) => l.match(/^[ \t]*/)[0];
+function estOuvrant(mot) {
+  if (/(^|\s)fin$/.test(mot)) return false;
+  return /^(si|tant que|pour|fonction)(\s|\(|$)/.test(mot) || /(alors|faire|sinon)$/.test(mot) || /fonction\s*\([^)]*\)$/.test(mot);
+}
+function lignePrecedente(v, deb) {
+  let fin = deb - 1;
+  while (fin > 0) {
+    const d = debutLigne(v, fin), l = v.slice(d, fin);
+    if (l.trim()) return l;
+    fin = d - 1;
+  }
+  return null;
+}
+// « fin » et « sinon » se remettent au niveau du bloc qu'ils ferment.
+function niveauFermeture(v, deb) {
+  const prec = lignePrecedente(v, deb);
+  if (prec == null) return 0;
+  const ind = indentation(prec).length;
+  return estOuvrant(prec.trim()) ? ind : Math.max(0, ind - 4);
+}
+function dedenterLigne() {
+  const v = ta.value, s = ta.selectionStart, deb = debutLigne(v, s);
+  const ind = indentation(v.slice(deb, s)).length, cible = niveauFermeture(v, deb);
+  if (ind > cible) {
+    ta.setRangeText(" ".repeat(cible), deb, deb + ind, "preserve");
+    const n = s - (ind - cible);
+    ta.setSelectionRange(n, n);
+  }
+}
+function nouvelleLigne() {
+  memoriser(true);
+  let v = ta.value, s = ta.selectionStart;
+  const deb = debutLigne(v, s), mot = v.slice(deb, s).trim();
+  if (/^(fin|sinon)\b/.test(mot)) { dedenterLigne(); v = ta.value; s = ta.selectionStart; }
+  const ligne = v.slice(deb, s);
+  const ind = indentation(ligne) + (estOuvrant(ligne.trim()) ? "    " : "");
+  inserer("\n" + ind);
+}
+function modele(m) {
+  const v = ta.value, s = ta.selectionStart, deb = debutLigne(v, s);
+  const avant = v.slice(deb, s);
+  if (/^(fin|sinon)/.test(m) && !avant.trim()) dedenterLigne();
+  const ind = indentation(ta.value.slice(debutLigne(ta.value, ta.selectionStart), ta.selectionStart));
+  let t = m.replace(/\n/g, "\n" + ind);
+  const c = t.indexOf("|");
+  t = t.replace("|", "");
+  inserer(t, c < 0 ? t.length : c);
+}
+
+ta.addEventListener("keydown", (ev) => {
+  const k = ev.key;
+  if ((ev.metaKey || ev.ctrlKey) && !ev.altKey) {
+    const l = k.toLowerCase();
+    if (l === "z") { ev.preventDefault(); ev.shiftKey ? refaire() : annuler(); }
+    else if (l === "y") { ev.preventDefault(); refaire(); }
+    else if (k === "Enter") { ev.preventDefault(); executer(); }
+    return;
+  }
+  if (k === "Tab" && !ev.shiftKey) { ev.preventDefault(); inserer("    "); }
+  else if (k === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); nouvelleLigne(); }
+});
+ta.addEventListener("click", suivreCurseur);
+
+// ─── Barre de touches (iPhone) ───────────────────────────────────
+const TOUCHES = [
+  ["↶", annuler, "Annuler"], ["↷", refaire, "Refaire"], ["⇥", () => inserer("    "), "Indenter"], "|",
+  ["si", "si | alors\n    \nfin"], ["pour", "pour i dans intervalle(|) faire\n    \nfin"],
+  ["tant que", "tant que | faire\n    \nfin"], ["fonction", "fonction |()\n    \nfin"],
+  ["affiche", "affiche(|)"], ["soit", "soit | = "], ["sinon", "sinon\n    |"], ["fin", "fin"],
+  ["retourne", "retourne |"], "|",
+  ["( )", "(|)"], ['" "', '"|"'], ["=", " = "], ["[ ]", "[|]"], [",", ", "], [":", ": "],
+  ["+", " + "], ["-", " - "], ["*", " * "], ["/", " / "], ["%", " % "],
+  ["<", " < "], [">", " > "], ["==", " == "], ["{ }", "{|}"], ["#", "# "],
+];
+$("#touches").innerHTML = TOUCHES.map((t, i) => t === "|" ? '<span class="sep"></span>'
+  : `<button type="button" data-i="${i}" class="${/^[a-zé]/.test(t[0]) ? "mot" : ""}" aria-label="${esc(t[2] || t[0])}">${esc(t[0])}</button>`).join("");
+let selection = [0, 0];
+ta.addEventListener("blur", () => { selection = [ta.selectionStart, ta.selectionEnd]; });
+$("#touches").addEventListener("mousedown", (ev) => ev.preventDefault()); // garde le clavier ouvert
+$("#touches").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (document.activeElement !== ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(...selection); }
+  const [, action] = TOUCHES[+b.dataset.i];
+  typeof action === "function" ? action() : modele(action);
+});
+
+// ─── Vérification en direct ──────────────────────────────────────
+let minuteurDiag = 0;
+function diagnostiquerBientot() { clearTimeout(minuteurDiag); minuteurDiag = setTimeout(diagnostiquer, 600); }
+function diagnostiquer() {
+  const d = $("#diag"), txt = $("#diagTxt");
+  try {
+    Plume.analyser(ta.value);
+    d.classList.remove("ko"); txt.textContent = "Syntaxe correcte";
+  } catch (e) {
+    if (!(e instanceof Plume.Erreur)) throw e;
+    d.classList.add("ko");
+    txt.textContent = "";
+    if (e.ligne) {
+      const b = document.createElement("button");
+      b.textContent = "Ligne " + e.ligne; b.onclick = () => allerLigne(e.ligne);
+      txt.append(b, " : ");
+    }
+    txt.append(e.message);
+  }
+}
+
+function allerLigne(n) {
+  allerVue("code");
+  const lignes = ta.value.split("\n");
+  const deb = lignes.slice(0, n - 1).reduce((a, l) => a + l.length + 1, 0);
+  ligneErreur = n; rendre();
+  ta.focus({ preventScroll: true });
+  ta.setSelectionRange(deb, deb + (lignes[n - 1] || "").length);
+  hl.children[n - 1]?.scrollIntoView({ block: "center" });
+}
+
+// ─── Vues ────────────────────────────────────────────────────────
+const large = matchMedia("(min-width:860px)");
+function allerVue(v) {
+  app.dataset.v = v;
+  const visible = large.matches && v === "code" ? "sortie" : v;
+  for (const b of document.querySelectorAll("#onglets button")) b.setAttribute("aria-selected", b.dataset.v === visible);
+}
+$("#onglets").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) allerVue(b.dataset.v); });
+large.addEventListener?.("change", () => allerVue(app.dataset.v));
+
+// ─── Exécution ───────────────────────────────────────────────────
+let exec = null, tampon = [], repondre = null;
+function ligne(texte, classe) {
+  const d = document.createElement("div");
+  if (classe) d.className = classe;
+  d.textContent = texte;
+  con.append(d);
+  return d;
+}
+function viderTampon() {
+  if (!tampon.length) return;
+  const bas = con.scrollHeight - con.scrollTop - con.clientHeight < 60;
+  const frag = document.createDocumentFragment();
+  for (const t of tampon) { const d = document.createElement("div"); d.textContent = t; frag.append(d); }
+  tampon = [];
+  con.append(frag);
+  while (con.childElementCount > 4000) con.firstChild.remove();
+  if (bas) con.scrollTop = con.scrollHeight;
+}
+function afficherErreur(e) {
+  if (!(e instanceof Plume.Erreur)) { ligne("Erreur interne : " + (e && e.message), "err"); console.error(e); return; }
+  const d = ligne("", "err");
+  d.append(e.genre === "syntaxe" ? "Erreur de syntaxe — " : "Erreur — ");
+  if (e.ligne) {
+    const b = document.createElement("button");
+    b.textContent = "Ligne " + e.ligne; b.onclick = () => allerLigne(e.ligne);
+    d.append(b, " : ");
+    ligneErreur = e.ligne; rendre();
+  }
+  d.append(e.message);
+  con.scrollTop = con.scrollHeight;
+}
+function etatBouton(enCours) {
+  const b = $("#lancer");
+  b.classList.toggle("court", enCours);
+  b.querySelector("span").textContent = enCours ? "Arrêter" : "Exécuter";
+  b.querySelector("svg").innerHTML = enCours ? '<rect x="2" y="2" width="10" height="10" rx="1.5" fill="currentColor"/>' : '<path d="M2 1l11 6-11 6z" fill="currentColor"/>';
+}
+function terminer() { exec = null; repondre = null; $("#saisie").hidden = true; etatBouton(false); }
+
+function executer() {
+  if (exec) { exec.arreter(); viderTampon(); ligne("— programme arrêté", "meta"); terminer(); return; }
+  con.textContent = "";
+  ligneErreur = 0; rendre();
+  allerVue("sortie");
+  ligne("▶ " + actif().nom, "meta");
+  const t0 = performance.now();
+  try { exec = Plume.lancer(ta.value, { sortie: (t) => tampon.push(t) }); }
+  catch (e) { afficherErreur(e); exec = null; return; }
+  etatBouton(true);
+  const moi = exec;
+  const pas = (reponse) => {
+    if (exec !== moi) return;
+    let r;
+    try { r = exec.suivant(reponse); }
+    catch (e) { viderTampon(); afficherErreur(e); terminer(); return; }
+    viderTampon();
+    if (r.etat === "pause") setTimeout(pas, 0);
+    else if (r.etat === "saisie") demander(r.question, pas);
+    else {
+      const ms = Math.round(performance.now() - t0);
+      if (con.childElementCount === 1) ligne("(rien n'a été affiché)", "meta");
+      ligne(`— terminé en ${ms < 1000 ? ms + " ms" : (ms / 1000).toFixed(1) + " s"}`, "meta");
+      terminer();
+    }
+  };
+  pas();
+}
+function demander(question, suite) {
+  const f = $("#saisie");
+  $("#question").textContent = question || "Réponse :";
+  f.hidden = false;
+  $("#reponse").value = "";
+  repondre = (v) => { ligne(question + v, "rep"); f.hidden = true; repondre = null; suite(v); };
+  con.scrollTop = con.scrollHeight;
+  try { $("#reponse").focus({ preventScroll: true }); } catch (_) {}
+}
+$("#saisie").addEventListener("submit", (ev) => { ev.preventDefault(); if (repondre) repondre($("#reponse").value); });
+$("#lancer").addEventListener("click", executer);
+$("#effacer").addEventListener("click", () => { if (!exec) con.textContent = ""; });
+
+// ─── Tiroir des programmes ───────────────────────────────────────
+const voile = $("#voile");
+function note(t) { $("#note").textContent = t; }
+function listerFichiers() {
+  const ul = $("#liste");
+  ul.textContent = "";
+  for (const f of store.liste) {
+    const li = document.createElement("li"), b = document.createElement("button");
+    const nom = document.createElement("span"), info = document.createElement("small");
+    nom.textContent = f.nom;
+    info.textContent = f.code.split("\n").length + " lignes";
+    b.append(nom, info);
+    if (f.id === store.actif) b.setAttribute("aria-current", "true");
+    b.onclick = () => { ouvrir(f); fermerTiroir(); };
+    li.append(b); ul.append(li);
+  }
+}
+function ouvrirTiroir() {
+  $("#formRenom").hidden = true; $("#formSuppr").hidden = true; note("");
+  listerFichiers(); voile.hidden = false; $("#fermer").focus();
+}
+function fermerTiroir() { voile.hidden = true; }
+$("#nomFichier").onclick = ouvrirTiroir;
+$("#fermer").onclick = fermerTiroir;
+voile.addEventListener("click", (ev) => { if (ev.target === voile) fermerTiroir(); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !voile.hidden) fermerTiroir(); });
+
+function nomLibre(base) {
+  const noms = new Set(store.liste.map((f) => f.nom));
+  if (!noms.has(base)) return base;
+  let i = 2; while (noms.has(`${base} ${i}`)) i++;
+  return `${base} ${i}`;
+}
+function ajouterFichier(nom, code) {
+  const f = { id: nouvelId(), nom: nomLibre(nom), code };
+  store.liste.push(f); ouvrir(f); fermerTiroir(); allerVue("code");
+  return f;
+}
+$("#nouveau").onclick = () => ajouterFichier("Programme", '# Mon programme\n\naffiche("Bonjour !")\n');
+$("#dupliquer").onclick = () => ajouterFichier(actif().nom + " (copie)", actif().code);
+$("#renommer").onclick = () => {
+  $("#formSuppr").hidden = true;
+  const f = $("#formRenom"); f.hidden = false;
+  $("#champNom").value = actif().nom; $("#champNom").focus(); $("#champNom").select();
+};
+$("#annulerRenom").onclick = () => { $("#formRenom").hidden = true; };
+$("#formRenom").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const nom = $("#champNom").value.trim();
+  if (nom) { actif().nom = nom; $("#nomTxt").textContent = nom; sauver(); listerFichiers(); }
+  $("#formRenom").hidden = true;
+});
+$("#supprimer").onclick = () => {
+  $("#formRenom").hidden = true;
+  $("#questionSuppr").textContent = `Supprimer « ${actif().nom} » ? Cette action est définitive.`;
+  $("#formSuppr").hidden = false;
+};
+$("#annulerSuppr").onclick = () => { $("#formSuppr").hidden = true; };
+$("#okSuppr").onclick = () => {
+  const id = store.actif;
+  store.liste = store.liste.filter((f) => f.id !== id);
+  if (!store.liste.length) store.liste.push({ id: nouvelId(), nom: "Programme", code: "" });
+  ouvrir(store.liste[0]);
+  $("#formSuppr").hidden = true; listerFichiers(); note("Programme supprimé.");
+};
+$("#exemples").innerHTML = EXEMPLES.map((e, i) =>
+  `<button type="button" data-i="${i}">${esc(e.nom)}<small>${esc(e.desc)}</small></button>`).join("");
+$("#exemples").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button");
+  if (b) { const e = EXEMPLES[+b.dataset.i]; ajouterFichier(e.nom, e.code); }
+});
+$("#copier").onclick = async () => {
+  try { await navigator.clipboard.writeText(ta.value); note("Code copié dans le presse-papiers."); }
+  catch (_) { fermerTiroir(); allerVue("code"); ta.focus(); ta.select(); note("Texte sélectionné : copie-le avec le menu."); }
+};
+$("#importer").addEventListener("change", async (ev) => {
+  const fichier = ev.target.files[0];
+  if (!fichier) return;
+  const code = await fichier.text();
+  ajouterFichier(fichier.name.replace(/\.(plm|txt)$/i, ""), code);
+  ev.target.value = "";
+});
+
+// ─── Aide ────────────────────────────────────────────────────────
+$("#cartes").innerHTML = AIDE.map(([titre, code], i) => `
+  <h3>${esc(titre)}</h3>
+  <div class="carte"><pre>${code.split("\n").map(colorer).join("\n")}</pre>
+  <div class="pied"><button type="button" data-essai="${i}">Essayer</button><button type="button" class="copie" data-copie="${i}">Copier</button><output></output></div></div>`).join("");
+$("#cartes").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  const out = b.parentElement.querySelector("output");
+  if (b.dataset.essai != null) {
+    const lignes = [];
+    try { Plume.executer(AIDE[+b.dataset.essai][1], { sortie: (t) => lignes.push(t) }); out.textContent = lignes.join("\n") || "(rien d'affiché)"; }
+    catch (e) { out.textContent = "Erreur — " + e; }
+  } else {
+    const code = AIDE[+b.dataset.copie][1];
+    allerVue("code");
+    ta.focus();
+    const fin = ta.value.length;
+    ta.setSelectionRange(fin, fin);
+    inserer((ta.value.endsWith("\n") || !ta.value ? "" : "\n") + "\n" + code + "\n");
+  }
+});
+$("#natives").innerHTML = NATIVES.map(([n, d]) => `<li><code>${esc(n)}</code><br>${esc(d)}</li>`).join("");
+
+// ─── Clavier de l'iPhone : l'appli suit la zone visible ──────────
+const vv = window.visualViewport;
+function ajuster() {
+  if (!vv) return;
+  document.documentElement.style.setProperty("--h", vv.height + "px");
+  document.documentElement.style.setProperty("--top", vv.offsetTop + "px");
+}
+vv?.addEventListener("resize", ajuster);
+vv?.addEventListener("scroll", ajuster);
+ajuster();
+
+// ─── Démarrage ───────────────────────────────────────────────────
+function demarrer(data) {
+  let premiere = false;
+  if (data && data.store && Array.isArray(data.store.liste)) store = data.store;
+  else {
+    try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && Array.isArray(s.liste) && s.liste.length) store = s; } catch (_) {}
+  }
+  if (!store) {
+    premiere = true;
+    const id = nouvelId();
+    store = { liste: [{ id, nom: "Bienvenue", code: EXEMPLES[0].code }], actif: id };
+  }
+  ouvrir(actif());
+  allerVue("code");
+  if (premiere && large.matches) executer();
+}
+window.claude?.hot?.snapshot?.(() => ({ store }));
+window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

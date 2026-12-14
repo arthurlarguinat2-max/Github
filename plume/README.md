@@ -5,8 +5,19 @@ Un petit langage de programmation aux **mots-clés français**, interprété en 
 ```
 python3 plume.py                       # invite interactive
 python3 plume.py exemples/bonjour.plm  # exécuter un programme
-python3 -m unittest test_plume         # tests
+python3 -m unittest test_plume test_parite   # tests
 ```
+
+## Éditeur dans le navigateur (iPhone)
+
+`web/index.html` est un éditeur complet qui fonctionne hors ligne : coloration syntaxique,
+barre de touches rapides (`si`, `pour`, `( )`, `" "`…), indentation automatique,
+vérification de la syntaxe en direct, console avec `saisis()`, bouton Arrêter, programmes
+enregistrés dans le navigateur, exemples et aide. Ouvre-le simplement dans Safari.
+
+Il utilise `web/plume.js`, un portage JavaScript de l'interprète. `test_parite.py` vérifie que
+les deux versions donnent exactement les mêmes résultats et les mêmes erreurs
+(`node web/cli.js programme.plm` exécute un programme avec la version JavaScript).
 
 ## Aperçu
 

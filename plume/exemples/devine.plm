@@ -1,0 +1,16 @@
+# Devine le nombre : saisis() pose une question et attend la réponse
+soit secret = hasard(1, 100)
+soit essais = 0
+affiche("J'ai choisi un nombre entre 1 et 100.")
+tant que vrai faire
+    soit proposition = nombre(saisis("Ta proposition ? "))
+    essais += 1
+    si proposition < secret alors
+        affiche(proposition, ": c'est plus !")
+    sinon si proposition > secret alors
+        affiche(proposition, ": c'est moins !")
+    sinon
+        affiche("Bravo, trouvé en", essais, "essais !")
+        arrête
+    fin
+fin

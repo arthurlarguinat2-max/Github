@@ -1,0 +1,15 @@
+# Un sapin de Noël en texte
+soit hauteur = 8
+pour i dans intervalle(hauteur) faire
+    soit ligne = ""
+    pour j dans intervalle(2 * i + 1) faire
+        si (i + j) % 5 == 0 alors
+            ligne += "o"
+        sinon
+            ligne += "*"
+        fin
+    fin
+    affiche(" " * (hauteur - i - 1) + ligne)
+fin
+affiche(" " * (hauteur - 2) + "|||")
+affiche("Joyeux Noël !")
