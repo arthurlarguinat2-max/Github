@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rendu 3D SketchUp</title>
+<meta name="claude:search" content="Outil de rendu 3D d'architecture dans le navigateur : on ouvre un modèle exporté de SketchUp (.dae, .obj, .fbx, .glb, .stl ou un .zip avec ses textures) et on le visualise avec un soleil réglé à l'heure, à la date, à l'orientation et à la latitude. Styles réaliste, maquette blanche et croquis, coupe horizontale, et un mode rendu photo par lancer de rayons (path tracing). Une maison d'exemple s'affiche au départ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--dim:light-dark(#55606b,#9aa6b2);--line:light-dark(#e3e6ea,#262d35);--soft:light-dark(#f2f4f6,#1a2027);--accent:#ffd84a;--on-accent:#101418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 330px;height:100dvh}
+main{position:relative;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:18px;line-height:1.1;margin:0;margin-inline-end:auto}
+header h1 small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+.stage{position:relative;min-height:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button,.btn{font:600 15px Manrope,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+#photo[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+aside{border-left:1px solid var(--line);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+h2{font-size:15px;margin:0 0 8px}
+label{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
+label output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px;accent-color:#101418}
+@media (prefers-color-scheme:dark){input[type=range]{accent-color:var(--accent)}}
+:root[data-theme=dark] input[type=range]{accent-color:var(--accent)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{border:0;background:transparent;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+p{margin:0;color:var(--dim);font-size:13.5px}
+.info{font-size:13px;color:var(--dim);margin-top:4px}
+#samples{position:absolute;left:12px;top:12px;background:rgba(16,20,24,.78);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+#status{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:min(560px,calc(100% - 24px));background:#101418;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px}
+#status.error{background:#b42318}
+#shot{position:fixed;inset:0;background:rgba(10,12,14,.88);display:grid;place-items:center;padding:20px;z-index:5}
+#shot figure{margin:0;display:grid;gap:12px;justify-items:center;max-width:100%}
+#shot img{max-width:100%;max-height:72dvh;border-radius:8px;-webkit-touch-callout:default}
+#shot figcaption{color:#fff;font-size:14px;text-align:center}
+[hidden]{display:none!important}
+#panelToggle{display:none}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+@media (max-width:860px){
+  body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  aside{border-left:0;border-top:1px solid var(--line);max-height:44dvh}
+  body.collapsed aside{display:none}
+  #panelToggle{display:inline-flex}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span id="modelName">Maison d’exemple</span><small id="modelInfo"></small></h1>
+    <label class="btn primary" for="file">Ouvrir un fichier<input id="file" type="file" multiple></label>
+    <button id="photo" aria-pressed="false">Rendu photo</button>
+    <button id="capture">Capturer</button>
+    <button id="panelToggle" aria-expanded="true" aria-controls="panel">Masquer</button>
+  </header>
+  <div class="stage">
+    <canvas id="view" aria-label="Vue 3D du modèle : un doigt pour tourner, deux pour zoomer et déplacer"></canvas>
+    <div id="samples" hidden></div>
+    <div id="status" role="status" hidden></div>
+  </div>
+</main>
+<aside id="panel">
+  <section>
+    <h2>Soleil</h2>
+    <label for="hour">Heure <output id="hourOut"></output></label>
+    <input id="hour" type="range" min="5" max="21" step="0.25">
+    <label for="month">Date <output id="monthOut"></output></label>
+    <input id="month" type="range" min="1" max="12" step="1">
+    <label for="north">Orientation du nord <output id="northOut"></output></label>
+    <input id="north" type="range" min="0" max="359" step="1">
+    <label for="lat">Latitude <output id="latOut"></output></label>
+    <input id="lat" type="range" min="-60" max="70" step="1">
+    <p id="sunInfo" class="info"></p>
+  </section>
+  <section>
+    <h2>Style</h2>
+    <div class="seg" id="styleSeg" role="group" aria-label="Style">
+      <button data-v="reel" aria-pressed="true">Réaliste</button>
+      <button data-v="maquette" aria-pressed="false">Maquette</button>
+      <button data-v="croquis" aria-pressed="false">Croquis</button>
+    </div>
+  </section>
+  <section>
+    <h2>Sol</h2>
+    <div class="seg" id="groundSeg" role="group" aria-label="Sol">
+      <button data-v="herbe" aria-pressed="true">Herbe</button>
+      <button data-v="beton" aria-pressed="false">Béton</button>
+      <button data-v="blanc" aria-pressed="false">Blanc</button>
+    </div>
+  </section>
+  <section>
+    <h2>Coupe horizontale</h2>
+    <label for="cut">Hauteur de coupe <output id="cutOut"></output></label>
+    <input id="cut" type="range" min="0" max="100" step="1">
+    <p>Pour voir l’intérieur. La coupe n’apparaît pas en rendu photo.</p>
+  </section>
+  <section>
+    <h2>Modèle</h2>
+    <div class="row"><button id="reframe">Recadrer</button><button id="rotate">Pivoter de 90°</button></div>
+  </section>
+  <section>
+    <details>
+      <summary>Ouvrir un modèle SketchUp</summary>
+      <p>Le format .skp ne se lit pas directement. Dans SketchUp : Fichier › Exporter › Modèle 3D, puis choisis .dae (Collada), .obj, .fbx, .glb ou .stl, selon ta version.</p>
+      <p style="margin-top:8px">Pour garder les textures, sélectionne le modèle avec ses images, ou mets le tout dans un .zip.</p>
+      <p style="margin-top:8px">Si le modèle arrive couché, utilise Pivoter de 90°.</p>
+    </details>
+  </section>
+</aside>
+<div id="shot" hidden>
+  <figure>
+    <img id="shotImg" alt="Image capturée du rendu">
+    <figcaption>Appuie longuement sur l’image pour l’enregistrer dans Photos.</figcaption>
+    <button id="closeShot">Fermer</button>
+  </figure>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
