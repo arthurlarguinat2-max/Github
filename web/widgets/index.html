@@ -57,7 +57,7 @@ svg{display:block}
 .lb{flex:none;line-height:16px;font-size:12px;font-weight:500;max-width:calc(100% + 14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:var(--hsh)}
 .nolab .grid .lb{display:none}
 .ico{display:grid;place-items:center;flex:none;width:var(--icon);height:var(--icon);border-radius:var(--ish,23%);background:linear-gradient(var(--g1),var(--g2));box-shadow:0 2px 8px -3px rgb(0 0 0/.35)}
-.ico svg{width:56%;height:56%;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ico svg{width:56%;height:56%;fill:none;stroke:var(--gi,#fff);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tap:active .ico{filter:brightness(.82)}
 .is-min .ico{background:light-dark(#fff,#1c1c1e)}.is-min .ico svg{stroke:var(--g2)}
 .is-tint .ico{background:color-mix(in srgb,var(--acc) 18%,light-dark(#fff,#101012))}.is-tint .ico svg{stroke:var(--acc)}
@@ -84,8 +84,12 @@ svg{display:block}
 @keyframes jig{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
 @keyframes jigw{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
 .editing .it.drg{animation:none;z-index:60;cursor:grabbing;transform:translate(var(--dx,0),var(--dy,0)) scale(1.06);filter:drop-shadow(0 16px 24px rgb(0 0 0/.3))}
-.ico.v-grad{background:linear-gradient(var(--g1),var(--g2))}.ico.v-grad svg{stroke:#fff}
-.ico.v-flat{background:var(--g2)}.ico.v-flat svg{stroke:#fff}
+.ico.v-grad{background:linear-gradient(var(--g1),var(--g2))}.ico.v-grad svg{stroke:var(--gi,#fff)}
+.ico.v-flat{background:var(--g2)}.ico.v-flat svg{stroke:var(--gi,#fff)}
+.fb{fill:currentColor}.ico svg.fb{width:50%;height:50%;fill:var(--gi,#fff);stroke:none}
+.is-min .ico svg.fb,.ico.v-light svg.fb{fill:var(--g2)}.is-tint .ico svg.fb{fill:var(--acc)}.is-glass .ico svg.fb{fill:light-dark(#1c1c1e,#fff)}
+.ico.v-grad svg.fb,.ico.v-flat svg.fb{fill:var(--gi,#fff)}
+#isq{width:100%;text-align:left}#isr{display:grid;gap:10px}#isr:empty{display:none}#isr .sub{margin:0}
 .ico.v-light{background:light-dark(#fff,#1c1c1e)}.ico.v-light svg{stroke:var(--g2)}
 .ico.v-grad,.ico.v-flat,.ico.v-light{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 2px 8px -3px rgb(0 0 0/.35)}
 .ico.im,.ico.im[class]{background:var(--im) center/cover no-repeat;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -624,7 +628,23 @@ const g2=c=>[`color-mix(in srgb,${c} 70%,#fff)`,c];
 function icBase(it){if(it.k==='a'){const a=APPS[it.t];return{g:a.g,ic:a.ic,n:a.n,c:a.g[1]}}const s=scById(it.t)||{c:SCOL[6],ic:'bolt',n:'Raccourci'};return{g:g2(s.c),ic:GLY[s.ic]||GLY.bolt,n:s.n,c:s.c}}
 function icoHTML(it){const b=icBase(it),x=it.x||{};
   if(x.img)return `<i class="ico im" style="--im:url('${x.img}')"></i>`;
-  const g=x.c?g2(x.c):b.g;return `<i class="ico${x.v?' v-'+x.v:''}" style="--g1:${g[0]};--g2:${g[1]}">${svg(ICG[x.gl]||b.ic,'')}</i>`}
+  const g=x.c?g2(x.c):b.g,gi=x.c&&lum(x.c)>.6?';--gi:#1c1c1e':'';return `<i class="ico${x.v?' v-'+x.v:''}" style="--g1:${g[0]};--g2:${g[1]}${gi}">${x.ws?wsHTML(x.ws,x.ws.k==='b'?'fb':''):svg(ICG[x.gl]||b.ic,'')}</i>`}
+/* icônes venues d’internet : Lucide (symboles) et Simple Icons (logos) */
+const TAG=/^(path|circle|rect|line|ellipse|polyline|polygon)$/,ATT=/^(d|cx|cy|r|rx|ry|x|y|x1|x2|y1|y2|width|height|points|fill)$/;
+function wsHTML(w,cls){if(w.k==='b')return `<svg viewBox="0 0 24 24" class="${cls}"><path d="${esc(w.d)}"/></svg>`;
+  return `<svg viewBox="0 0 24 24" class="${cls}">${w.e.map(([t,a])=>TAG.test(t)?`<${t} ${Object.entries(a).filter(([k])=>ATT.test(k)).map(([k,v])=>`${k}="${esc(v)}"`).join(' ')}/>`:'').join('')}</svg>`}
+const LU='https://cdn.jsdelivr.net/npm/lucide@1.85.0/dist/umd/lucide.min.js',SI='https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/index.mjs';
+const LIB={l:null,b:null,p:null};
+function loadLib(){if(LIB.p)return LIB.p;
+  const l=new Promise((ok,ko)=>{if(window.lucide?.icons)return ok(window.lucide.icons);const s=document.createElement('script');s.src=LU;s.onload=()=>window.lucide?.icons?ok(window.lucide.icons):ko();s.onerror=ko;document.head.appendChild(s)})
+    .then(ic=>{LIB.l=Object.entries(ic).map(([k,e])=>({k:'l',n:k.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/([A-Z])([A-Z][a-z])/g,'$1 $2').toLowerCase(),e}))});
+  const b=import(SI).then(m=>{LIB.b=Object.values(m).filter(x=>x&&x.path&&x.title).map(x=>({k:'b',n:x.title,s:norm(x.title),d:x.path,h:x.hex}))});
+  LIB.p=Promise.allSettled([l,b]).then(()=>{if(!LIB.l&&!LIB.b){LIB.p=null;throw new Error('hors ligne')}});return LIB.p}
+const FR={maison:'house home',accueil:'house home',chat:'cat message',chien:'dog',oiseau:'bird',poisson:'fish',lapin:'rabbit',cheval:'horse',musique:'music',note:'music note',son:'volume speaker',casque:'headphones',micro:'mic',photo:'camera image',appareil:'camera',image:'image',video:'video film',film:'film clapperboard',tele:'tv',television:'tv',jeu:'gamepad dice',jeux:'gamepad dice',manette:'gamepad',livre:'book',lecture:'book',ecole:'school graduation',etude:'graduation book',crayon:'pencil',stylo:'pen',ecrire:'pen pencil',dessin:'brush palette',peinture:'paint palette brush',couleur:'palette',calendrier:'calendar',agenda:'calendar',horloge:'clock',heure:'clock',temps:'clock timer',minuteur:'timer',alarme:'alarm',reveil:'alarm',meteo:'cloud sun',soleil:'sun',lune:'moon',nuit:'moon',etoile:'star',nuage:'cloud',pluie:'cloud rain umbrella',neige:'snowflake',vent:'wind',feu:'flame',eau:'droplet waves',mer:'waves',plage:'umbrella palmtree',montagne:'mountain',arbre:'tree',fleur:'flower',plante:'leaf sprout',feuille:'leaf',coeur:'heart',amour:'heart',sante:'heart pulse',sport:'dumbbell bike trophy',velo:'bike',course:'footprints',voiture:'car',train:'train',avion:'plane',bateau:'ship sailboat',bus:'bus',voyage:'plane luggage map',valise:'luggage',carte:'map card',plan:'map',localisation:'map pin',lieu:'map pin',argent:'wallet banknote coins',banque:'landmark wallet',portefeuille:'wallet',achat:'shopping cart bag',courses:'shopping cart',panier:'shopping basket',magasin:'store',boutique:'store',cadeau:'gift',fete:'party gift cake',gateau:'cake',cafe:'coffee',the:'coffee cup',boisson:'cup',vin:'wine',biere:'beer',pizza:'pizza',manger:'utensils',repas:'utensils',cuisine:'chef hat utensils',pomme:'apple',fruit:'apple cherry',bebe:'baby',famille:'users',ami:'users',amis:'users',personne:'user',profil:'user',contact:'contact user',telephone:'phone',appel:'phone',message:'message',messages:'message',mail:'mail',courrier:'mail',lettre:'mail',envoyer:'send',lien:'link',internet:'globe',web:'globe',monde:'globe earth',navigateur:'globe compass',recherche:'search',chercher:'search',reglages:'settings',parametres:'settings',outil:'wrench hammer',outils:'wrench tool',cle:'key',cadenas:'lock',securite:'shield lock',fichier:'file',dossier:'folder',document:'file text',notes:'notebook sticky',liste:'list',taches:'list check',tache:'check',valider:'check',idee:'lightbulb',ampoule:'lightbulb',lumiere:'lightbulb lamp',travail:'briefcase',bureau:'briefcase laptop',ordinateur:'laptop computer monitor',ecran:'monitor',clavier:'keyboard',souris:'mouse',code:'code terminal',batterie:'battery',wifi:'wifi',telechargement:'download',partage:'share',poubelle:'trash',corbeille:'trash',cloche:'bell',notification:'bell',drapeau:'flag',trophee:'trophy',medaille:'medal',couronne:'crown',diamant:'gem',fusee:'rocket',robot:'bot',magie:'wand sparkles',etincelle:'sparkles',eclair:'zap',energie:'zap battery',sommeil:'bed moon',lit:'bed',douche:'shower',sourire:'smile',triste:'frown',fantome:'ghost',crane:'skull',chapeau:'hat',vetement:'shirt',tshirt:'shirt',lunettes:'glasses',montre:'watch',calcul:'calculator',calculatrice:'calculator',calculette:'calculator',graphique:'chart',stats:'chart',statistiques:'chart',meditation:'flower lotus',zen:'flower lotus',main:'hand',pouce:'thumbs up',oeil:'eye',cerveau:'brain',medicament:'pill',hopital:'hospital',docteur:'stethoscope',pied:'footprints',boussole:'compass',ancre:'anchor',parapluie:'umbrella',cible:'target',objectif:'target goal',jardin:'flower shovel',chantier:'construction'};
+function icSearch(q){q=norm(q).trim();if(!q)return[];const words=q.split(/\s+/),T=[...new Set([q,...words,...words.flatMap(w=>(FR[w]||'').split(' ').filter(Boolean))])];
+  const B=[];if(LIB.b){for(const x of LIB.b){const s=x.s===q?0:x.s.startsWith(q)?1:q.length>2&&x.s.includes(q)?2:9;if(s<9)B.push([s,x])}B.sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length)}
+  const L=[];if(LIB.l){for(const x of LIB.l){let s=9;const ws=x.n.split(' ');for(const t of T){if(t.length<2)continue;const v=x.n===t?0:ws.includes(t)?1:ws.some(w=>w.startsWith(t))?2:t.length>3&&x.n.includes(t)?3:9;if(v<s)s=v}if(s<9)L.push([s,x])}L.sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length)}
+  const bb=B.slice(0,30).map(r=>r[1]),ll=L.slice(0,90).map(r=>r[1]);return B.length&&B[0][0]<1?[...bb,...ll]:[...ll,...bb]}
 function itName(it){return it.k==='w'?(it.cfg.ttl||W[it.t].n):(it.x?.n||icBase(it).n)}
 const rmBtn=it=>`<button class="rm" data-act="rm" aria-label="Retirer ${esc(itName(it))}">${svg(IC.minus,'gl')}</button>`;
 function itemHTML(it){
@@ -762,20 +782,28 @@ function cfgSet(k,v,soft){const it=findIt(CFG.id);it.cfg[k]=v;save();const el=no
   if(soft){const p=$('#sh .pvb');if(p)p.outerHTML=pvBox(it,it.sz)}else renderCfg()}
 
 /* personnalisation d’une icône */
-let ICF=null;
+let ICF=null;const IS={q:'',res:[],st:'',t:0};
+const isSel=(x,r)=>!!x.ws&&x.ws.k===r.k&&x.ws.n===r.n;
+function isrHTML(x){if(IS.st==='load')return '<p class="sub">Chargement des icônes…</p>';if(IS.st==='err')return '<p class="sub">Recherche indisponible : vérifie ta connexion internet.</p>';if(!IS.q.trim())return '';if(!IS.res.length)return '<p class="sub">Aucun résultat. Essaie un autre mot, en français ou en anglais.</p>';
+  return `<div class="icg">${IS.res.map((r,i)=>`<button data-ir="${i}" aria-label="${esc(r.n)}${r.k==='b'?' (logo)':''}" title="${esc(r.n)}" aria-pressed="${isSel(x,r)}">${wsHTML(r,r.k==='b'?'fb':'gl')}</button>`).join('')}</div>`}
+async function runIS(){const up=()=>{const el=$('#isr');if(el&&ICF)el.innerHTML=isrHTML(findIt(ICF.id)?.x||{})};
+  if(!IS.q.trim()){IS.res=[];up();return}
+  if(!LIB.l&&!LIB.b){IS.st='load';up();try{await loadLib()}catch(e){IS.st='err';up();return}}
+  IS.st='';IS.res=icSearch(IS.q);up()}
 const icpv=it=>`${icoHTML(it)}<span>${esc(itName(it))}</span>`;
-function iconSheet(id,first=true){const it=findIt(id);if(!it)return;if(first)ICF={id,old:clone(it)};const x=it.x||{},b=icBase(it),sh=$('#sh'),st=sh.scrollTop;
+function iconSheet(id,first=true){const it=findIt(id);if(!it)return;if(first){ICF={id,old:clone(it)};IS.q='';IS.res=[];IS.st=''}const x=it.x||{},b=icBase(it),sh=$('#sh'),st=sh.scrollTop;
   let h=shHead('Icône','Annuler','OK')+`<div class="pvw"><div class="icpv">${icpv(it)}</div></div>`;
   h+=`<div class="grp"><label class="row"><span class="l">Nom</span><input class="inp" data-ik="n" value="${esc(x.n||'')}" placeholder="${esc(b.n)}" maxlength="24"></label></div>`;
   h+=`<p class="ghd">Image</p><div class="grp"><div class="row"><span class="l">Ta propre image<small>Remplace la couleur et le symbole.</small></span><button class="btn g sm" data-sa="iimg">${x.img?'Changer':'Choisir'}</button>${x.img?'<button class="btn g sm red" data-sa="iimgx">Retirer</button>':''}<input type="file" accept="image/*" id="iimgf" hidden></div></div>`;
   if(!x.img){const cc=x.c||b.c;let o=0;
+    h+=`<p class="ghd">Chercher sur internet</p><div class="grp"><div class="row col"><input type="search" class="inp" id="isq" placeholder="Ex. : musique, maison, Spotify…" value="${esc(IS.q)}" autocomplete="off" enterkeyhint="search" aria-label="Chercher une icône sur internet"><div id="isr" style="--c:${cc}">${isrHTML(x)}</div></div></div><p class="gft">Plus de 2 500 symboles et 3 000 logos de marques, cherchés en ligne. Un logo prend aussi la couleur de sa marque.</p>`;
     h+=`<p class="ghd">Apparence</p><div class="grp"><div class="row col"><span class="l">Couleur</span>${sws(SCOL,x.c||'','data-ik="c"',`<input type="color" data-ik="c" value="${hexOk(cc)?cc:'#007aff'}" aria-label="Autre couleur"><button data-ik="c" data-v="" class="sys" aria-label="Couleur d’origine" aria-pressed="${!x.c}"></button>`)}</div>`;
     h+=rowSeg('Rendu',ICV,x.v||'','data-ik="v"');
-    h+=`<div class="row col" style="--c:${cc}"><span class="l">Symbole</span><div class="icg">${Object.entries(ICG).map(([k,p])=>`<button data-ik="gl" data-v="${k}" aria-label="Symbole ${k.replace('a-','')}" aria-pressed="${x.gl?x.gl===k:(p===b.ic&&!o++)}">${svg(p)}</button>`).join('')}</div></div></div>`}
+    h+=`<div class="row col" style="--c:${cc}"><span class="l">Symbole</span><div class="icg">${Object.entries(ICG).map(([k,p])=>`<button data-ik="gl" data-v="${k}" aria-label="Symbole ${k.replace('a-','')}" aria-pressed="${x.ws?false:x.gl?x.gl===k:(p===b.ic&&!o++)}">${svg(p)}</button>`).join('')}</div></div></div>`}
   h+=`<div class="grp">${it.k==='s'?'<button class="row act" data-sa="iesc">Modifier les actions du raccourci</button>':''}<button class="row act" data-sa="ireset">Rétablir l’icône d’origine</button><button class="row danger" data-sa="idel">Retirer de l’écran d’accueil</button></div>`;
   if(first)sheet(h,()=>{ICF=null});else{sh.innerHTML=h;sh.scrollTop=st}}
 function icNode(it){const el=nodeOf(it.id);if(!el)return;const t=el.querySelector('.tap');t.querySelector('.ico').outerHTML=icoHTML(it);t.querySelector('.lb').textContent=itName(it);t.setAttribute('aria-label',itName(it)+(it.k==='s'?' (raccourci)':''))}
-function icSet(k,v,soft){const it=findIt(ICF.id);if(!it)return;const x=Object.assign({},it.x);if(typeof v==='string'&&!v.trim())delete x[k];else x[k]=v;if(Object.keys(x).length)it.x=x;else delete it.x;save();icNode(it);
+function icSet(k,v,soft){const it=findIt(ICF.id);if(!it)return;const x=Object.assign({},it.x);if(k==='gl')delete x.ws;if(k==='ws'){delete x.gl;if(v.k==='b'){if(hexOk('#'+v.h))x.c='#'+v.h;v={k:'b',n:v.n,d:v.d}}else v={k:'l',n:v.n,e:v.e}}if(typeof v==='string'&&!v.trim())delete x[k];else x[k]=v;if(Object.keys(x).length)it.x=x;else delete it.x;save();icNode(it);
   if(soft){const p=$('#sh .icpv');if(p)p.innerHTML=icpv(it)}else iconSheet(it.id,false)}
 
 /* gestion des pages */
@@ -787,6 +815,7 @@ $('#sh').addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(d.sa==='cancel'&&ICF){const it=findIt(ICF.id);if(it){delete it.x;Object.assign(it,clone(ICF.old));icNode(it);save()}closeSheet();return}
   if(ICF){const it=findIt(ICF.id);if(!it)return;
     if(d.ik&&d.v!=null){icSet(d.ik,d.v);return}
+    if(d.ir!=null){const r=IS.res[+d.ir];if(r)icSet('ws',r);return}
     if(d.sa==='iimg'){$('#iimgf').click();return}
     if(d.sa==='iimgx'){icSet('img','');return}
     if(d.sa==='ireset'){delete it.x;save();icNode(it);iconSheet(it.id,false);return}
@@ -810,6 +839,7 @@ $('#sh').addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(SCD)scClick(b,d)});
 $('#sh').addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(CFG&&d.wk){let v=t.value;if(t.type==='number')v=lim(Math.round(+v||0),+t.min||0,+t.max||99999);cfgSet(d.wk,v,t.type!=='color'||true);return}
+  if(ICF&&t.id==='isq'){IS.q=t.value;clearTimeout(IS.t);IS.t=setTimeout(runIS,250);return}
   if(ICF&&d.ik){icSet(d.ik,d.ik==='n'?t.value.slice(0,24):t.value,true);return}
   if(SCD)scInput(t,d)});
 $('#sh').addEventListener('change',e=>{const t=e.target;
@@ -1046,7 +1076,10 @@ function cleanUI(o){const u=UI0();if(!o||typeof o!=='object')return u;
   const E={mode:['auto','light','dark'],font:['sys','round','serif','mono'],wt:['grad','flat','img'],ico:['color','min','tint','glass'],ish:['sq','ci','ca'],wdef:['auto','light','dark','color','glass','clear']},d0=UI0();for(const k in E)if(!E[k].includes(u[k]))u[k]=d0[k];
   if(!(u.wp in WALLS))u.wp='custom';u.isz=lim(u.isz,.7,1.3);u.rad=lim(u.rad,0,40);u.blur=lim(u.blur,0,50);u.wdim=lim(u.wdim,0,.7);u.wang=lim(u.wang,0,360);if(![0,4,5,6,8].includes(u.cols))u.cols=0;
   if(isFinite(+o.wlum))u.wlum=lim(+o.wlum,0,1);return u}
-function cleanX(x){if(!x||typeof x!=='object')return;const o={};if(typeof x.n==='string'&&x.n.trim())o.n=x.n.slice(0,24);if(hexOk(x.c))o.c=x.c;if(ICG[x.gl])o.gl=x.gl;if(['grad','flat','light'].includes(x.v))o.v=x.v;if(typeof x.img==='string'&&/^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(x.img))o.img=x.img;return Object.keys(o).length?o:undefined}
+function cleanX(x){if(!x||typeof x!=='object')return;const o={};if(typeof x.n==='string'&&x.n.trim())o.n=x.n.slice(0,24);if(hexOk(x.c))o.c=x.c;if(ICG[x.gl])o.gl=x.gl;if(['grad','flat','light'].includes(x.v))o.v=x.v;if(x.ws&&typeof x.ws==='object'){const w=x.ws,n=String(w.n||'').slice(0,40);
+    if(w.k==='b'&&typeof w.d==='string'&&w.d.length<30000&&/^[MmLlHhVvCcSsQqTtAaZz0-9.,\s+eE-]+$/.test(w.d))o.ws={k:'b',n,d:w.d};
+    else if(w.k==='l'&&Array.isArray(w.e)&&w.e.length<60){const e=w.e.filter(p=>Array.isArray(p)&&TAG.test(p[0])&&p[1]&&typeof p[1]==='object').map(([t,a])=>[t,Object.fromEntries(Object.entries(a).filter(([k,v])=>ATT.test(k)&&/^[-0-9A-Za-z.,\s#]{0,4000}$/.test(String(v))))]);if(e.length)o.ws={k:'l',n,e}}}
+  if(typeof x.img==='string'&&/^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(x.img))o.img=x.img;return Object.keys(o).length?o:undefined}
 function cleanItem(x){if(!x||typeof x!=='object')return null;const id=typeof x.id==='string'?x.id:uid();
   if(x.k==='a')return APPS[x.t]?{id,k:'a',t:x.t,x:cleanX(x.x)}:null;if(x.k==='s')return typeof x.t==='string'?{id,k:'s',t:x.t,x:cleanX(x.x)}:null;
   if(x.k==='w'&&W[x.t]){const w=W[x.t],c=Object.assign(GEN(),clone(w.def),x.cfg&&typeof x.cfg==='object'?x.cfg:{});if(!hexOk(c.col))c.col='#fff4b8';if(c.wa&&!hexOk(c.wa))c.wa='';if(c.img&&!/^data:image\//.test(c.img))c.img='';if(!Array.isArray(c.ids))c.ids=[];
