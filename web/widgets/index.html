@@ -54,7 +54,7 @@ svg{display:block}
 .it.ic{grid-column:span 1;grid-row:span 1}
 .s-s{grid-column:span 2;grid-row:span 2}.s-m{grid-column:span 4;grid-row:span 2}.s-l{grid-column:span 4;grid-row:span 4}
 .tap{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;height:100%;color:var(--hink)}
-.lb{flex:none;line-height:16px;font-size:12px;font-weight:500;max-width:calc(100% + 14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:var(--hsh)}
+.lb{flex:none;line-height:1.35;font-size:var(--lsz,12px);font-weight:500;max-width:calc(100% + 14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:var(--hsh)}
 .nolab .grid .lb{display:none}
 .ico{display:grid;place-items:center;flex:none;width:var(--icon);height:var(--icon);border-radius:var(--ish,23%);background:linear-gradient(var(--g1),var(--g2));box-shadow:0 2px 8px -3px rgb(0 0 0/.35)}
 .ico svg{width:56%;height:56%;fill:none;stroke:var(--gi,#fff);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -72,6 +72,19 @@ svg{display:block}
 #dock .it{width:var(--icon);height:var(--icon)}
 #dock .lb{display:none}
 .nodock #dock{display:none}
+.dk-solid #dock,.dk-solid .pvd{background:light-dark(#fff,#2c2c2e);backdrop-filter:none;-webkit-backdrop-filter:none}
+.dk-none #dock,.dk-none .pvd{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+.nosh .wd,.nosh .ico,.nosh .ico.v-grad,.nosh .ico.v-flat,.nosh .ico.v-light{box-shadow:none}
+.prv{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;margin:0 0 22px;padding:18px;background:var(--wp);display:grid;gap:16px;--icon:46px;color:var(--hink)}
+.prv::after{content:"";position:absolute;inset:0;z-index:-1;background:rgb(0 0 0/var(--wdim,0))}
+.pvh{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.pva{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:12px 8px}
+.pva span{display:grid;justify-items:center;gap:4px;min-width:0}.pva .lb{font-style:normal;max-width:100%}
+.pvd{justify-self:center;display:flex;gap:12px;padding:9px 12px;border-radius:26px;background:light-dark(rgb(255 255 255/.32),rgb(40 40 44/.36));backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+.tht i{display:grid;grid-template-columns:repeat(2,1fr);align-content:start;gap:5px;padding:9px;position:relative}
+.tht b{aspect-ratio:1;border-radius:28%;background:rgb(255 255 255/.72)}.tht b:first-child{background:var(--a)}
+.tht em{position:absolute;left:9px;bottom:6px;font-style:normal;font-size:16px;font-weight:600}
+.thm{flex:none;width:30px;height:44px;border-radius:7px;background:var(--p);box-shadow:inset 0 0 0 1px rgb(0 0 0/.08),inset 0 -8px 0 var(--a)}
 /* mode édition */
 .rm{display:none;position:absolute;z-index:3;top:-7px;left:-7px;width:24px;height:24px;border-radius:50%;place-items:center;background:light-dark(#e3e3e8,#48484c);color:var(--ink);box-shadow:0 1px 4px rgb(0 0 0/.25)}
 .it.ic .rm{left:calc(50% - var(--icon)/2 - 8px)}
@@ -102,9 +115,9 @@ svg{display:block}
 .editing .page .grid:empty::before{content:"Glisse ici des icônes ou des widgets";grid-column:1/-1;grid-row:1/3;display:grid;place-items:center;color:var(--hink);opacity:.7;font-size:15px;text-shadow:var(--hsh)}
 
 /* widgets */
-.wd{position:absolute;inset:0;border-radius:var(--rad);overflow:hidden;container-type:size;background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.06),0 10px 30px -14px rgb(0 0 0/.35);text-align:left}
-.st-light{color-scheme:light;background:#fff}.st-dark{color-scheme:dark;background:#1c1c1e}
-.st-color{background:var(--wc);color:var(--wt);--sub:color-mix(in srgb,currentColor 64%,transparent);--fill:color-mix(in srgb,currentColor 16%,transparent);--sep:color-mix(in srgb,currentColor 18%,transparent)}
+.wd{position:absolute;inset:0;border-radius:var(--rad);overflow:hidden;container-type:size;background:color-mix(in srgb,var(--card) calc(var(--wop,1)*100%),transparent);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.06),0 10px 30px -14px rgb(0 0 0/.35);text-align:left}
+.st-light{color-scheme:light;background:rgb(255 255 255/var(--wop,1))}.st-dark{color-scheme:dark;background:rgb(28 28 30/var(--wop,1))}
+.st-color{background:color-mix(in srgb,var(--wc) calc(var(--wop,1)*100%),transparent);color:var(--wt);--sub:color-mix(in srgb,currentColor 64%,transparent);--fill:color-mix(in srgb,currentColor 16%,transparent);--sep:color-mix(in srgb,currentColor 18%,transparent)}
 .sch-d{color-scheme:dark}.sch-l{color-scheme:light}
 .st-color .wt{color:inherit;opacity:.8}
 .st-glass{background:light-dark(rgb(255 255 255/.5),rgb(28 28 30/.45));backdrop-filter:blur(var(--blur)) saturate(1.8);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.8)}
@@ -389,7 +402,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 #sres .ico{--icon:34px;border-radius:9px;box-shadow:none}
 #sres span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sres small{color:var(--sub);font-size:13px}
-#toast{position:fixed;z-index:130;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);display:flex;align-items:center;gap:12px;max-width:min(440px,calc(100vw - 20px));min-height:50px;padding:8px 8px 8px 18px;border-radius:999px;background:light-dark(rgb(255 255 255/.96),rgb(44 44 46/.96));box-shadow:0 10px 40px -8px rgb(0 0 0/.35);font-size:15px;font-weight:500;transition:transform .38s cubic-bezier(.2,.9,.25,1)}
+#toast{position:fixed;z-index:130;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(440px,calc(100vw - 20px));min-height:50px;padding:8px 8px 8px 18px;border-radius:999px;background:light-dark(rgb(255 255 255/.96),rgb(44 44 46/.96));box-shadow:0 10px 40px -8px rgb(0 0 0/.35);font-size:15px;font-weight:500;transition:transform .38s cubic-bezier(.2,.9,.25,1)}
 #toast.on{transform:translate(-50%,0)}
 #toast button{min-height:34px;padding:0 14px;border-radius:999px;background:var(--fill);color:var(--acc);font-weight:600;font-size:14px}
 #toast button[hidden]{display:none}
@@ -478,7 +491,7 @@ const WALLS={brume:{n:'Brume',c:['#e9eef4','#c9d6e4']},sable:{n:'Sable',c:['#f4e
   ardoise:{n:'Ardoise',c:['#4a5260','#1f242c']},foret:{n:'Forêt',c:['#2c4234','#101a13']},nuit:{n:'Nuit',c:['#1c1d22','#000000']},ocean:{n:'Océan',c:['#14365a','#05101e']}};
 
 /* ---------- état ---------- */
-const UI0=()=>({mode:'auto',acc:'#007aff',font:'sys',wp:'brume',wt:'grad',wc:WALLS.brume.c.slice(),wang:165,wdim:0,ico:'color',ish:'sq',isz:1,lab:true,cols:0,wdef:'auto',rad:24,blur:24,dots:true,dock:true,h24:true,anim:true});
+const UI0=()=>({mode:'auto',acc:'#007aff',font:'sys',wp:'brume',wt:'grad',wc:WALLS.brume.c.slice(),wang:165,wdim:0,ico:'color',ish:'sq',icc:'',isz:1,lsz:12,wop:1,wsh:true,dks:'glass',ddim:false,lab:true,cols:0,wdef:'auto',rad:24,blur:24,dots:true,dock:true,h24:true,anim:true});
 const GEN=()=>({st:'',col:'#fff4b8',wa:'',f:'sys',b:false,al:'l',tt:true,ttl:''});
 const mkW=(t,sz,c)=>({id:uid(),k:'w',t,sz,cfg:Object.assign(GEN(),clone(W[t].def),c||{},{st:(c&&c.st)||S?.ui?.wdef||'auto'})});
 const mkA=t=>({id:uid(),k:'a',t}),mkS=t=>({id:uid(),k:'s',t});
@@ -628,7 +641,7 @@ const g2=c=>[`color-mix(in srgb,${c} 70%,#fff)`,c];
 function icBase(it){if(it.k==='a'){const a=APPS[it.t];return{g:a.g,ic:a.ic,n:a.n,c:a.g[1]}}const s=scById(it.t)||{c:SCOL[6],ic:'bolt',n:'Raccourci'};return{g:g2(s.c),ic:GLY[s.ic]||GLY.bolt,n:s.n,c:s.c}}
 function icoHTML(it){const b=icBase(it),x=it.x||{};
   if(x.img)return `<i class="ico im" style="--im:url('${x.img}')"></i>`;
-  const g=x.c?g2(x.c):b.g,gi=x.c&&lum(x.c)>.6?';--gi:#1c1c1e':'';return `<i class="ico${x.v?' v-'+x.v:''}" style="--g1:${g[0]};--g2:${g[1]}${gi}">${x.ws?wsHTML(x.ws,x.ws.k==='b'?'fb':''):svg(ICG[x.gl]||b.ic,'')}</i>`}
+  const xc=x.c||(hexOk(S.ui.icc)?S.ui.icc:''),g=xc?g2(xc):b.g,gi=xc&&lum(xc)>.6?';--gi:#1c1c1e':'';return `<i class="ico${x.v?' v-'+x.v:''}" style="--g1:${g[0]};--g2:${g[1]}${gi}">${x.ws?wsHTML(x.ws,x.ws.k==='b'?'fb':''):svg(ICG[x.gl]||b.ic,'')}</i>`}
 /* icônes venues d’internet : Lucide (symboles) et Simple Icons (logos) */
 const TAG=/^(path|circle|rect|line|ellipse|polyline|polygon)$/,ATT=/^(d|cx|cy|r|rx|ry|x|y|x1|x2|y1|y2|width|height|points|fill)$/;
 function wsHTML(w,cls){if(w.k==='b')return `<svg viewBox="0 0 24 24" class="${cls}"><path d="${esc(w.d)}"/></svg>`;
@@ -776,7 +789,7 @@ function renderCfg(first){const it=findIt(CFG.id),w=W[it.t],c=it.cfg,z=it.sz,sh=
     h+=`<div class="row col"><span class="l">Couleur d’accent</span>${sws(SCOL,c.wa,'data-wk="wa"',`<button data-wk="wa" data-v="" class="sys" style="--c:transparent" aria-label="Accent du système" aria-pressed="${!c.wa}"></button>`)}</div>`;
     h+=rowSeg('Police',[['sys','Système'],['round','Arrondie'],['serif','Serif'],['mono','Mono']],c.f,'data-wk="f"')+rowSw('Chiffres et texte en gras',c.b,'data-wk="b"')+rowSeg('Alignement',[['l','À gauche'],['c','Centré']],c.al,'data-wk="al"')+`</div>`;
     h+=`<p class="ghd">Titre</p><div class="grp">${rowSw('Afficher le titre',c.tt,'data-wk="tt"')}${c.tt?`<label class="row"><span class="l">Texte du titre</span><input class="inp" data-wk="ttl" value="${esc(c.ttl)}" placeholder="${esc(w.n)}" maxlength="40"></label>`:''}</div>`}
-  h+=`<div class="grp"><button class="row act" data-sa="wdup">Dupliquer le widget</button><button class="row danger" data-sa="wdel">Retirer le widget</button></div>`;
+  h+=`<div class="grp">${full?'':'<button class="row act" data-sa="wsty">Appliquer ce style à tous les widgets</button>'}<button class="row act" data-sa="wdup">Dupliquer le widget</button><button class="row danger" data-sa="wdel">Retirer le widget</button></div>`;
   if(first)sheet(h,()=>{CFG=null});else{sh.innerHTML=h;sh.scrollTop=st}}
 function cfgSet(k,v,soft){const it=findIt(CFG.id);it.cfg[k]=v;save();const el=nodeOf(it.id);if(el){const h=wHTML(it);el.querySelector('.wd').outerHTML=h;el._h=h}
   if(soft){const p=$('#sh .pvb');if(p)p.outerHTML=pvBox(it,it.sz)}else renderCfg()}
@@ -831,6 +844,7 @@ $('#sh').addEventListener('click',async e=>{const b=e.target.closest('button');i
     if(d.wk){if(b.classList.contains('sw'))cfgSet(d.wk,!it.cfg[d.wk]);else if(d.v!=null)cfgSet(d.wk,d.v);return}
     if(d.sa==='wimg'){$('#wimgf').click();return}
     if(d.sa==='wimgx'){cfgSet('img','');return}
+    if(d.sa==='wsty'){const K=['st','col','wa','f','b','al'],L=allItems().filter(x=>x.k==='w'&&x!==it&&!W[x.t].full),o=L.map(x=>K.map(k=>x.cfg[k]));L.forEach(x=>K.forEach(k=>x.cfg[k]=clone(it.cfg[k])));render();save();toast(`Style appliqué à ${L.length} widget${L.length>1?'s':''}.`,()=>{L.forEach((x,i)=>K.forEach((k,j)=>x.cfg[k]=o[i][j]));render();save()});return}
     if(d.sa==='wdup'){const [arr,j]=loc(it.id),n=clone(it);n.id=uid();arr.splice(j+1,0,n);render();save();closeSheet();toast('Widget dupliqué.');return}
     if(d.sa==='wdel'){CFG=null;closeSheet();removeIt(it.id);return}}
   if(d.pu||d.pd){const i=+(d.pu??d.pd),j=i+(d.pu!=null?-1:1);[S.pages[i],S.pages[j]]=[S.pages[j],S.pages[i]];render();save();pagesSheet();return}
@@ -908,12 +922,13 @@ function applyUI(){const u=S.ui,r=document.documentElement,cl=r.classList,st=r.s
   set('--acc',u.acc);set('--acf',lum(u.acc)>.55?'#000':'#fff');set('--rad',u.rad+'px');set('--blur',u.blur+'px');set('--font',`var(--f-${u.font})`);loadF(u.font);
   set('--ish',{sq:'23%',ci:'50%',ca:'12%'}[u.ish]||'23%');
   ['color','min','tint','glass'].forEach(k=>cl.toggle('is-'+k,u.ico===k));
+  cl.toggle('nosh',!u.wsh);['glass','solid','none'].forEach(k=>cl.toggle('dk-'+k,u.dks===k));set('--wop',u.wop);set('--lsz',u.lsz+'px');
   cl.toggle('nolab',!u.lab);cl.toggle('nodots',!u.dots);cl.toggle('nodock',!u.dock);cl.toggle('noanim',!u.anim);
   let wp,L;
   if(u.wt==='img'&&WIMG){wp=`url("${WIMG}") center/cover no-repeat,#333`;L=u.wlum??.4}
   else if(u.wt==='flat'){wp=u.wc[0];L=lum(u.wc[0])}
   else{wp=`linear-gradient(${u.wang}deg,${u.wc[0]},${u.wc[1]})`;L=(lum(u.wc[0])+lum(u.wc[1]))/2}
-  L*=1-u.wdim;set('--wp',wp);set('--wdim',u.wdim);
+  const dim=Math.min(.8,u.wdim+(u.ddim&&isDark()?.3:0));L*=1-dim;set('--wp',wp);set('--wdim',dim);
   const lt=L>.4;cl.toggle('wlt',lt);cl.toggle('wdk',!lt);set('--hink',lt?'#16161a':'#fff');set('--hsh',lt?'0 0 0 transparent':'0 1px 3px rgb(0 0 0/.35)');
   layoutVars()}
 
@@ -960,21 +975,45 @@ const APPR={
   sc:()=>`<p style="color:var(--sub);margin:0 0 16px;font-size:15px">Un raccourci enchaîne des actions : ouvrir une app, ajouter une tâche, lancer un focus, changer le fond… Lance-le depuis cette page, un widget, une icône de l’écran d’accueil ou au clavier.</p>
     <div class="scs">${S.sc.map(s=>`<div class="sci"><button class="sct" data-act="srun" data-id="${s.id}" style="--c:${s.c}">${scIco(s)}<span>${esc(s.n)}</span></button><button class="ed" data-act="sed" data-id="${s.id}" aria-label="Modifier ${esc(s.n)}">${svg(GLY.pen)}</button>${s.key?`<kbd>Alt + ${s.key.toUpperCase()}</kbd>`:''}</div>`).join('')}<button class="scnew" data-act="snew">${svg(IC.plus)}Nouveau raccourci</button></div>`,
   set:()=>{const u=S.ui,rng=(l,k,a,b,s,f)=>`<div class="row"><span class="l">${l}</span><input type="range" class="rng" data-u="${k}" min="${a}" max="${b}" step="${s}" value="${u[k]}" aria-label="${l}"><output class="v" style="min-width:3.4em;text-align:right">${f(u[k])}</output></div>`,pc=v=>Math.round(v*100)+' %',px=v=>v+' px';
-    return `<p class="ghd">Fond d’écran</p><div class="grp"><div class="row col"><div class="wps">${Object.entries(WALLS).map(([k,w])=>`<button data-act="wp" data-v="${k}" aria-pressed="${u.wt==='grad'&&u.wp===k}"><i style="--p:linear-gradient(${u.wang}deg,${w.c[0]},${w.c[1]})"></i>${w.n}</button>`).join('')}${WIMG?`<button data-act="wimg" aria-pressed="${u.wt==='img'}"><i style="--p:url('${WIMG}') center/cover"></i>Ta photo</button>`:''}</div></div>
+    return `${prvHTML()}<p class="ghd">Thèmes</p><div class="grp"><div class="row col"><div class="wps">${THEMES.map(thTile).join('')}</div></div><button class="row act" data-act="thr">Thème au hasard</button></div><p class="gft">Un thème change le fond, les couleurs, la police, les icônes et le style de tous les widgets. Tu peux annuler juste après.</p>
+      <p class="ghd">Mes thèmes</p><div class="grp">${S.themes.map(t=>`<div class="row"><i class="thm" style="--p:${thBg(t.ui)};--a:${t.ui.acc}"></i><span class="l">${esc(t.n)}</span><button class="btn g sm" data-act="thu" data-id="${t.id}">Appliquer</button><button class="mini" data-act="thx" data-id="${t.id}" aria-label="Supprimer le thème ${esc(t.n)}" style="color:#ff3b30">${svg(IC.x)}</button></div>`).join('')}<button class="row act" data-act="ths">Enregistrer mon style actuel</button></div>
+      <p class="ghd">Fond d’écran</p><div class="grp"><div class="row col"><div class="wps">${Object.entries(WALLS).map(([k,w])=>`<button data-act="wp" data-v="${k}" aria-pressed="${u.wt==='grad'&&u.wp===k}"><i style="--p:linear-gradient(${u.wang}deg,${w.c[0]},${w.c[1]})"></i>${w.n}</button>`).join('')}${WIMG?`<button data-act="wimg" aria-pressed="${u.wt==='img'}"><i style="--p:url('${WIMG}') center/cover"></i>Ta photo</button>`:''}</div></div>
       ${rowSeg('Type de fond',[['grad','Dégradé'],['flat','Uni'],['img','Photo']],u.wt,'data-u="wt"')}
       ${u.wt!=='img'?`<div class="row"><span class="l">Couleur${u.wt==='grad'?'s':''}</span><input type="color" data-u="wc0" value="${u.wc[0]}" aria-label="Première couleur">${u.wt==='grad'?`<input type="color" data-u="wc1" value="${u.wc[1]}" aria-label="Deuxième couleur">`:''}</div>`:`<div class="row"><span class="l">Photo</span><button class="btn g" style="min-height:34px;font-size:14px" data-act="wpick">${WIMG?'Changer':'Choisir'}</button>${WIMG?'<button class="btn g" style="min-height:34px;font-size:14px;color:#ff3b30" data-act="wdel">Retirer</button>':''}</div>`}
-      ${u.wt==='grad'?rng('Angle','wang',0,360,5,v=>v+'°'):''}${rng('Assombrir','wdim',0,.7,.05,pc)}</div>
+      ${u.wt==='grad'?rng('Angle','wang',0,360,5,v=>v+'°'):''}${rng('Assombrir','wdim',0,.7,.05,pc)}${rowSw('Assombrir davantage en mode sombre',u.ddim,'data-u="ddim"')}</div>
       <p class="ghd">Apparence</p><div class="grp">${rowSeg('Mode',[['auto','Auto'],['light','Clair'],['dark','Sombre']],u.mode,'data-u="mode"')}<div class="row col"><span class="l">Couleur d’accent</span>${sws(ACCS,u.acc,'data-u="acc"',`<input type="color" data-u="acc" value="${u.acc}" aria-label="Autre couleur d’accent">`)}</div>${rowSeg('Police',[['sys','Système'],['round','Arrondie'],['serif','Serif'],['mono','Mono']],u.font,'data-u="font"')}</div>
-      <p class="ghd">Écran d’accueil</p><div class="grp">${rowSeg('Icônes',[['color','Couleur'],['min','Minimal'],['tint','Teinte'],['glass','Verre']],u.ico,'data-u="ico"')}${rowSeg('Forme des icônes',[['sq','Arrondie'],['ci','Ronde'],['ca','Carrée']],u.ish,'data-u="ish"')}${rng('Taille des icônes','isz',.7,1.3,.05,pc)}${rowSw('Noms des apps',u.lab,'data-u="lab"')}${rowSeg('Colonnes',[[0,'Auto'],[4,'4'],[5,'5'],[6,'6'],[8,'8']],u.cols,'data-u="cols"')}${rowSw('Points des pages',u.dots,'data-u="dots"')}${rowSw('Dock',u.dock,'data-u="dock"')}<button class="row act" data-act="icall">Rétablir toutes les icônes</button></div><p class="gft">En mode édition, touche une icône pour changer son nom, sa couleur, son symbole ou mettre ta propre image.</p>
+      <p class="ghd">Écran d’accueil</p><div class="grp">${rowSeg('Icônes',[['color','Couleur'],['min','Minimal'],['tint','Teinte'],['glass','Verre']],u.ico,'data-u="ico"')}${rowSeg('Forme des icônes',[['sq','Arrondie'],['ci','Ronde'],['ca','Carrée']],u.ish,'data-u="ish"')}<div class="row col"><span class="l">Couleur de toutes les icônes<small>Les icônes que tu as personnalisées gardent leur couleur.</small></span>${sws(SCOL,u.icc,'data-u="icc"',`<button data-u="icc" data-v="" class="sys" aria-label="Couleurs d’origine" aria-pressed="${!u.icc}"></button>`)}</div>${rng('Taille des icônes','isz',.7,1.3,.05,pc)}${rowSw('Noms des apps',u.lab,'data-u="lab"')}${u.lab?rng('Taille des noms','lsz',10,16,1,px):''}${rowSeg('Colonnes',[[0,'Auto'],[4,'4'],[5,'5'],[6,'6'],[8,'8']],u.cols,'data-u="cols"')}${rowSw('Points des pages',u.dots,'data-u="dots"')}${rowSw('Dock',u.dock,'data-u="dock"')}${u.dock?rowSeg('Style du Dock',[['glass','Verre'],['solid','Opaque'],['none','Invisible']],u.dks,'data-u="dks"'):''}<button class="row act" data-act="icall">Rétablir toutes les icônes</button></div><p class="gft">En mode édition, touche une icône pour changer son nom, sa couleur, son symbole ou mettre ta propre image.</p>
       <p class="gft">Pour déplacer, ajouter ou retirer des éléments, reste appuyé sur l’écran d’accueil ou touche le bouton Modifier.</p>
-      <p class="ghd">Widgets</p><div class="grp">${rngW('Arrondi','rad',0,40,1,px)}${rngW('Flou du verre','blur',0,50,1,px)}${rowSeg('Fond des nouveaux widgets',[['auto','Auto'],['light','Clair'],['dark','Sombre'],['glass','Verre'],['clear','Aucun']],u.wdef,'data-u="wdef"')}<button class="row act" data-act="wall">Appliquer ce fond à tous les widgets</button></div>
+      <p class="ghd">Widgets</p><div class="grp">${rngW('Arrondi','rad',0,40,1,px)}${rngW('Flou du verre','blur',0,50,1,px)}${rng('Opacité du fond','wop',.2,1,.05,pc)}${rowSw('Ombres',u.wsh,'data-u="wsh"','Sous les widgets et les icônes.')}${rowSeg('Fond des nouveaux widgets',[['auto','Auto'],['light','Clair'],['dark','Sombre'],['glass','Verre'],['clear','Aucun']],u.wdef,'data-u="wdef"')}<button class="row act" data-act="wall">Appliquer ce fond à tous les widgets</button></div>
       <p class="ghd">Général</p><div class="grp">${rowSw('Format 24 heures',u.h24,'data-u="h24"')}${rowSw('Animations',u.anim,'data-u="anim"','Tremblement en mode édition, ouverture des apps.')}</div>
       <p class="ghd">Données</p><div class="grp"><button class="row act" data-act="dcp">Copier toutes mes données</button><div class="row col"><textarea class="inp" id="dimp" rows="3" placeholder="Colle ici des données copiées…" aria-label="Données à importer"></textarea><button class="btn g" data-act="dim">Importer</button></div><button class="row danger" data-act="dhm">Réinitialiser l’écran d’accueil</button><button class="row danger" data-act="dall">Tout effacer</button></div>
       <p class="gft" style="margin-top:-12px">Tout reste dans ce navigateur.</p>`
     function rngW(l,k,a,b,s,f){return rng(l,k,a,b,s,f)}}};
 function focusRing(){const P=S.pomo;return `${ring(1-P.left/pTot(),5)}<div class="rc"><b>${fmtS(P.left)}</b><small>${PML[P.mode]} · ${P.cyc%P.set.n+1} sur ${P.set.n}</small></div>`}
 function focusLive(){const r=$('#fring');if(!r)return;r.innerHTML=focusRing();const b=$('#fpp');b.innerHTML=svg(S.pomo.end?IC.pause:IC.play,'');b.setAttribute('aria-label',S.pomo.end?'Mettre en pause':'Démarrer')}
-function setU(k,v){S.ui[k]=v;applyUI();save()}
+function setU(k,v){S.ui[k]=v;applyUI();save();if(k==='icc')render()}
+/* thèmes */
+const THB={mode:'auto',wt:'grad',wang:165,wdim:0,font:'sys',ico:'color',ish:'sq',icc:'',isz:1,lsz:12,wdef:'auto',rad:24,blur:24,wop:1,wsh:true,dks:'glass',ddim:false};
+const TK=Object.keys(THB).concat(['wp','wc','acc']);
+const THEMES=[
+  {n:'Brume',wp:'brume',wc:WALLS.brume.c,acc:'#007aff'},
+  {n:'Minuit',mode:'dark',wp:'nuit',wc:WALLS.nuit.c,wang:200,acc:'#7d7aff',ico:'glass',wdef:'glass',rad:28},
+  {n:'Papier',mode:'light',wt:'flat',wp:'custom',wc:['#f3efe6','#e6dccb'],acc:'#1c1c1e',font:'serif',ico:'min',ish:'ca',wdef:'light',rad:14,wsh:false,dks:'none'},
+  {n:'Menthe',mode:'light',wp:'menthe',wc:WALLS.menthe.c,wang:150,acc:'#28b463',font:'round',ico:'tint',wdef:'glass',rad:30,blur:30},
+  {n:'Pêche',mode:'light',wp:'peche',wc:WALLS.peche.c,acc:'#ff6a3d',font:'round',ish:'ci',wdef:'light',rad:32},
+  {n:'Océan',mode:'dark',wp:'ocean',wc:WALLS.ocean.c,wang:190,acc:'#40c8e0',ico:'glass',ish:'ci',wdef:'glass',rad:26,wop:.85},
+  {n:'Terminal',mode:'dark',wt:'flat',wp:'custom',wc:['#0f1113','#1b1f23'],acc:'#30d158',font:'mono',ico:'min',ish:'ca',wdef:'dark',rad:8,wsh:false,dks:'solid',lsz:11},
+  {n:'Ardoise',mode:'dark',wp:'ardoise',wc:WALLS.ardoise.c,acc:'#ff9f0a',ico:'tint',wdef:'dark',rad:20}];
+const thUI=t=>{const o=Object.assign({},THB,clone(t));delete o.n;return o};
+const thBg=u=>u.wt==='img'&&WIMG?`url('${WIMG}') center/cover`:u.wt==='flat'?u.wc[0]:`linear-gradient(${u.wang??165}deg,${u.wc[0]},${u.wc[1]})`;
+const thOn=u=>['wt','acc','font','ico','ish','wdef','mode'].every(k=>String(u[k])===String(S.ui[k]))&&(u.wt==='img'||u.wc.join()===S.ui.wc.join());
+function thTile(t,i){const u=thUI(t),L=u.wt==='flat'?lum(u.wc[0]):(lum(u.wc[0])+lum(u.wc[1]))/2;
+  return `<button class="tht" data-act="thp" data-v="${i}" aria-pressed="${thOn(u)}"><i style="--p:${thBg(u)};--a:${u.acc}"><b></b><b></b><b></b><b></b><em style="font-family:var(--f-${u.font});color:${L>.35?'#16161a':'#fff'}">Aa</em></i>${esc(t.n)}</button>`}
+function applyTheme(t,n){const old=clone(S.ui),ws=allItems().filter(x=>x.k==='w'&&!W[x.t].full).map(x=>[x,x.cfg.st]),o=thUI(t);if(o.wt==='img'&&!WIMG)o.wt='grad';
+  S.ui=cleanUI(Object.assign({},S.ui,o));ws.forEach(([x])=>x.cfg.st=S.ui.wdef);loadF(S.ui.font);applyUI();render();save();renderApp();
+  toast(`Thème « ${n} » appliqué.`,()=>{S.ui=old;ws.forEach(([x,s])=>x.cfg.st=s);applyUI();render();save();renderApp()})}
+function prvHTML(){const ap=(S.pages[0]?.items||[]).filter(i=>i.k!=='w').slice(0,4),dk=S.dock.slice(0,4),dw={id:'pv',k:'w',t:'date',sz:'s',cfg:Object.assign(GEN(),clone(W.date.def),{st:S.ui.wdef})};
+  return `<div class="prv" aria-hidden="true"><div class="pvh"><div class="pvb" style="--pw:120px;--ph:120px">${wHTML(dw)}</div><div class="pva">${ap.map(i=>`<span>${icoHTML(i)}<em class="lb">${esc(itName(i))}</em></span>`).join('')}</div></div>${S.ui.dock&&dk.length?`<div class="pvd">${dk.map(icoHTML).join('')}</div>`:''}</div>`}
 async function pickWall(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const r=await shrink(f.files[0],1920,.82);if(!r)return;WIMG=r.url;try{localStorage.setItem(IMGK,r.url)}catch(e){toast('Photo trop lourde : elle ne sera pas gardée au rechargement.')}S.ui.wlum=r.lum;setU('wt','img');renderApp()};f.click()}
 function ckey(k){const C=CALC,n=()=>parseFloat(C.cur),op=(a,b,o)=>{const r=o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:b===0?NaN:a/b;return isFinite(r)?String(+r.toPrecision(12)):'Erreur'};
   if(C.cur==='Erreur'&&k!=='AC')CALC=Object.assign(C,{cur:'0',acc:null,op:null,fresh:true});
@@ -1014,6 +1053,11 @@ AP.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-ck],[
     case 'wimg':setU('wt','img');break;case 'wpick':pickWall();return;
     case 'wdel':WIMG='';try{localStorage.removeItem(IMGK)}catch(e){}setU('wt','grad');break;
     case 'icall':{const L=allItems().filter(x=>x.x),o=L.map(x=>x.x);if(!L.length){toast('Les icônes sont déjà d’origine.');return}L.forEach(x=>delete x.x);render();toast('Icônes rétablies.',()=>{L.forEach((x,i)=>x.x=o[i]);render();save()});break}
+    case 'thp':applyTheme(THEMES[+d.v],THEMES[+d.v].n);return;
+    case 'thu':{const t=S.themes.find(x=>x.id===d.id);if(t)applyTheme(t.ui,t.n);return}
+    case 'thr':{const pk=a=>a[Math.floor(Math.random()*a.length)],w=pk(Object.keys(WALLS));applyTheme({mode:S.ui.mode,wp:w,wc:WALLS[w].c.slice(),wang:pk([135,165,200,240]),acc:pk(ACCS),font:pk(['sys','round','serif','mono']),ico:pk(['color','min','tint','glass']),ish:pk(['sq','ci','ca']),wdef:pk(['auto','glass','light','dark']),rad:pk([12,20,26,32])},'au hasard');return}
+    case 'ths':ask('Enregistrer le style','Donne un nom à ce thème.').then(n=>{n=(n||'').trim();if(!n)return;const ui={};TK.forEach(k=>ui[k]=clone(S.ui[k]));S.themes.push({id:uid(),n:n.slice(0,30),ui});save();renderApp();toast('Thème enregistré.')});return;
+    case 'thx':{const i=S.themes.findIndex(x=>x.id===d.id);if(i<0)return;const [t]=S.themes.splice(i,1);toast(`« ${t.n} » supprimé.`,()=>{S.themes.splice(i,0,t);save();renderApp()});break}
     case 'wall':allItems().forEach(x=>{if(x.k==='w')x.cfg.st=S.ui.wdef});render();toast('Fond appliqué à tous les widgets.');break;
     case 'dcp':{const j=JSON.stringify(S);const fail=()=>{$('#dimp').value=j;toast('Copie refusée : les données sont dans le champ.')};try{navigator.clipboard.writeText(j).then(()=>toast('Données copiées.'),fail)}catch(err){fail()}return}
     case 'dim':{let o;try{o=JSON.parse($('#dimp').value)}catch(err){}if(!o||typeof o!=='object'||!o.ui){toast('Ce texte n’est pas une sauvegarde valide.');return}const old=JSON.stringify(S);S=normalize(o);applyUI();render();save();renderApp();toast('Données importées.',()=>{S=normalize(JSON.parse(old));applyUI();render();save();renderApp()});return}
@@ -1031,7 +1075,7 @@ AP.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(d.in==='ntxt'){const n=S.notes.find(x=>x.id===AST.notes.cur);if(!n)return;n.txt=t.value;n.up=Date.now();save();const li=$(`#ab li[data-id="${n.id}"] b`);if(li)li.textContent=nTitle(n);clearTimeout(ntT);ntT=setTimeout(refreshW,500);return}
   if(d.in==='nq'){AST.notes.q=t.value;renderApp();return}
   if(d.pk){const P=S.pomo,v=lim(Math.round(+t.value||0),+t.min,+t.max);if(!t.value)return;P.set[d.pk]=v;if(!P.end)P.left=pTot();save();focusLive();refreshW();return}
-  if(d.u){const k=d.u;if(t.type==='range'){S.ui[k]=+t.value;applyUI();save();const o=t.nextElementSibling;if(o)o.textContent=k==='wang'?t.value+'°':['rad','blur'].includes(k)?t.value+' px':Math.round(t.value*100)+' %';if(k==='wang')$$('#ab .wps i').forEach((i,j)=>{const w=Object.values(WALLS)[j];if(w)i.style.setProperty('--p',`linear-gradient(${t.value}deg,${w.c[0]},${w.c[1]})`)});return}
+  if(d.u){const k=d.u;if(t.type==='range'){S.ui[k]=+t.value;applyUI();save();const o=t.nextElementSibling;if(o)o.textContent=k==='wang'?t.value+'°':['rad','blur','lsz'].includes(k)?t.value+' px':Math.round(t.value*100)+' %';if(k==='wang')$$('#ab .wps i').forEach((i,j)=>{const w=Object.values(WALLS)[j];if(w)i.style.setProperty('--p',`linear-gradient(${t.value}deg,${w.c[0]},${w.c[1]})`)});return}
     if(t.type==='color'){if(k==='acc')S.ui.acc=t.value;else{S.ui.wc[+k.slice(2)]=t.value;S.ui.wp='custom'}applyUI();save();return}}});
 AP.addEventListener('change',e=>{const t=e.target;if(t.dataset.u&&t.type==='color')renderApp();if(t.dataset.pk&&!t.value)renderApp()});
 AP.addEventListener('keydown',e=>{const li=e.target.closest('li[data-act="nop"]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();li.click()}});
@@ -1073,8 +1117,8 @@ addEventListener('keydown',e=>{const ae=document.activeElement,typing=ae&&(ae.ta
 /* ---------- démarrage ---------- */
 function cleanUI(o){const u=UI0();if(!o||typeof o!=='object')return u;
   for(const k in u){const v=o[k],d=u[k];if(v==null)continue;if(typeof d==='number'){if(isFinite(+v))u[k]=+v}else if(typeof d==='boolean')u[k]=!!v;else if(k==='wc'){if(Array.isArray(v)&&v.length===2&&v.every(hexOk))u.wc=v.slice()}else if(k==='acc'){if(hexOk(v))u.acc=v}else if(typeof v==='string')u[k]=v}
-  const E={mode:['auto','light','dark'],font:['sys','round','serif','mono'],wt:['grad','flat','img'],ico:['color','min','tint','glass'],ish:['sq','ci','ca'],wdef:['auto','light','dark','color','glass','clear']},d0=UI0();for(const k in E)if(!E[k].includes(u[k]))u[k]=d0[k];
-  if(!(u.wp in WALLS))u.wp='custom';u.isz=lim(u.isz,.7,1.3);u.rad=lim(u.rad,0,40);u.blur=lim(u.blur,0,50);u.wdim=lim(u.wdim,0,.7);u.wang=lim(u.wang,0,360);if(![0,4,5,6,8].includes(u.cols))u.cols=0;
+  const E={mode:['auto','light','dark'],font:['sys','round','serif','mono'],wt:['grad','flat','img'],ico:['color','min','tint','glass'],ish:['sq','ci','ca'],dks:['glass','solid','none'],wdef:['auto','light','dark','color','glass','clear']},d0=UI0();for(const k in E)if(!E[k].includes(u[k]))u[k]=d0[k];
+  if(!(u.wp in WALLS))u.wp='custom';u.isz=lim(u.isz,.7,1.3);u.rad=lim(u.rad,0,40);u.blur=lim(u.blur,0,50);u.wdim=lim(u.wdim,0,.7);u.wang=lim(u.wang,0,360);if(![0,4,5,6,8].includes(u.cols))u.cols=0;u.wop=lim(u.wop,.2,1);u.lsz=lim(Math.round(u.lsz),10,16);if(u.icc&&!hexOk(u.icc))u.icc='';
   if(isFinite(+o.wlum))u.wlum=lim(+o.wlum,0,1);return u}
 function cleanX(x){if(!x||typeof x!=='object')return;const o={};if(typeof x.n==='string'&&x.n.trim())o.n=x.n.slice(0,24);if(hexOk(x.c))o.c=x.c;if(ICG[x.gl])o.gl=x.gl;if(['grad','flat','light'].includes(x.v))o.v=x.v;if(x.ws&&typeof x.ws==='object'){const w=x.ws,n=String(w.n||'').slice(0,40);
     if(w.k==='b'&&typeof w.d==='string'&&w.d.length<30000&&/^[MmLlHhVvCcSsQqTtAaZz0-9.,\s+eE-]+$/.test(w.d))o.ws={k:'b',n,d:w.d};
@@ -1086,6 +1130,7 @@ function cleanItem(x){if(!x||typeof x!=='object')return null;const id=typeof x.i
     return{id,k:'w',t:x.t,sz:w.sz.includes(x.sz)?x.sz:w.sz[0],cfg:c}}return null}
 function normalize(o){const D=defaults();let s=o&&typeof o==='object'?o:{};if(!o)migrate(D);s=Object.assign(D,s);S=s;S.ui=cleanUI(s.ui);
   for(const k of ['tasks','notes','ev','hab','sc'])if(!Array.isArray(S[k]))S[k]=D[k];
+  S.themes=(Array.isArray(S.themes)?S.themes:[]).filter(t=>t&&t.ui&&typeof t.n==='string').slice(0,30).map(t=>{const c=cleanUI(t.ui),ui={};TK.forEach(k=>ui[k]=c[k]);return{id:String(t.id||uid()),n:t.n.slice(0,30),ui}});
   S.tasks=S.tasks.filter(t=>t&&t.t).map(t=>({id:String(t.id||uid()),t:String(t.t),p:lim(+t.p||0,0,2),d:!!t.d}));
   S.notes=S.notes.filter(n=>n&&typeof n.txt==='string').map(n=>({id:String(n.id||uid()),txt:n.txt,up:+n.up||Date.now(),pin:!!n.pin}));
   S.ev=S.ev.filter(e=>e&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&e.n).map(e=>({id:String(e.id||uid()),d:e.d,t:/^\d\d:\d\d$/.test(e.t)?e.t:'12:00',n:String(e.n)}));
